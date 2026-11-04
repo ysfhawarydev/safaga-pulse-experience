@@ -1,0 +1,1 @@
+Add actual photos from your GIS team here, preserving their exact filenames from the Excel Photo_ID column. Only photo filename references, not the image binaries, were provided. The website will display matches automatically and show 'Photo not supplied' when absent. No external/stock photos are included.

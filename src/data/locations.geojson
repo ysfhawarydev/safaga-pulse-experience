@@ -1,0 +1,3140 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "activity-004",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944777,
+          26.765404
+        ]
+      },
+      "properties": {
+        "uid": "activity-004",
+        "sourceId": "SNK001",
+        "name": "DUNE Red Sea",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Snorkeling - freediving - Scuba Diving - رحلات بحرية",
+        "price": "60$-70$",
+        "hours": "8am-6pm",
+        "description": "A professional diving and snorkeling center offering guided boat trips, reef exploration, and underwater experiences in the Red Sea.",
+        "contact": "20+1030867203",
+        "photoRef": null,
+        "sourceUrl": "https://redsea.dune-world.com/en/egyd/contact?",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 4,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-005",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.935547,
+          26.792484
+        ]
+      },
+      "properties": {
+        "uid": "activity-005",
+        "sourceId": "SNK002",
+        "name": "Blue Submarine Divers",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Snorkeling - Scuba Diving - دورات غوص بالقارب",
+        "price": "31$-37$",
+        "hours": "9am-5pm",
+        "description": "A diving and snorkeling center providing guided sea trips, coral reef exploration, and opportunities to discover the rich marine life of the Red Sea",
+        "contact": "20+1126822226",
+        "photoRef": null,
+        "sourceUrl": "https://www.bluesubmarine.it/en",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 5,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-006",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.066963,
+          26.509714
+        ]
+      },
+      "properties": {
+        "uid": "activity-006",
+        "sourceId": "SNK003",
+        "name": "Chill Tours",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Snorkeling - رحلات بحرية - مشاهدة الشعب المرجانية",
+        "price": "39$-190$",
+        "hours": "9am-6pm",
+        "description": "A tour operator offering marine excursions, including snorkeling trips, glass-bottom boat tours, and opportunities to observe coral reefs and marine wildlife",
+        "contact": "20+1223903909",
+        "photoRef": null,
+        "sourceUrl": "https://chill.tours",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 6,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-007",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.935305,
+          26.791194
+        ]
+      },
+      "properties": {
+        "uid": "activity-007",
+        "sourceId": "SNK004",
+        "name": "MenaDive",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Snorkeling - Scuba Diving - دورات غوص بالقارب",
+        "price": "25",
+        "hours": "8am-5pm",
+        "description": "A diving center offering boat trips for divers and non-divers, allowing visitors to enjoy snorkeling and explore the beautiful coral reefs of the Red Sea.",
+        "contact": "20+1222419795",
+        "photoRef": null,
+        "sourceUrl": "https://www.menadive.com",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 7,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-008",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.978825,
+          26.81779
+        ]
+      },
+      "properties": {
+        "uid": "activity-008",
+        "sourceId": "SNK005",
+        "name": "Utopia Island",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Snorkeling - مشاهدة الشعاب والاسمالك - رحلات بحرية",
+        "price": "25$-50$",
+        "hours": "9am-5:30bm",
+        "description": "A popular sea excursion destination offering boat trips, snorkeling at different reef locations, beach relaxation, and opportunities to enjoy the clear waters of the Red Sea",
+        "contact": "20+1221617037",
+        "photoRef": null,
+        "sourceUrl": "https://utopiaisland.net",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 8,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-009",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.942504,
+          26.798051
+        ]
+      },
+      "properties": {
+        "uid": "activity-009",
+        "sourceId": "SNK006",
+        "name": "Dimensions Bleues-Ducks",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Snorkeling - Scuba Diving - دورات غوص بالقارب",
+        "price": "45$-50$",
+        "hours": "8am-6pm",
+        "description": "A diving and snorkeling center offering guided underwater activities and boat excursions to explore coral reefs and marine life in the Red Sea.",
+        "contact": "20+1005604683",
+        "photoRef": null,
+        "sourceUrl": "https://www.dimensions-bleues.com",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 9,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-010",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.943206,
+          26.766057
+        ]
+      },
+      "properties": {
+        "uid": "activity-010",
+        "sourceId": "SNK006",
+        "name": "Nemo Dive Clup & Hotel",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports & Desert Activities",
+        "activityType": "Snorkeling - Scuba Diving - quad Biking - Horseback Riding - Camel Riding - Safaga City Tour - Luxor trip",
+        "price": "45",
+        "hours": "8am-5pm",
+        "description": "A professional diving and snorkeling center in Safaga offering guided snorkeling boat trips, scuba diving experiences, and opportunities to explore the Red Sea's beautiful coral reefs and diverse marine life.",
+        "contact": "20+1000096054",
+        "photoRef": null,
+        "sourceUrl": "https://www.nemodive.com",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 10,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-011",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.94128,
+          26.79733
+        ]
+      },
+      "properties": {
+        "uid": "activity-011",
+        "sourceId": "DAP001",
+        "name": "Amarina Abu Soma Resort & Aquapark",
+        "kind": "activity",
+        "group": "leisure",
+        "category": "Water Games",
+        "activityType": "Aqua Park",
+        "price": "$35 - $55 USD",
+        "hours": "10:00 AM to 5:00 PM",
+        "description": "Extensive water park featuring 7 adult tower slides (multi-lane racer, open twister, enclosed black hole, and freefall speed slides) alongside 5 outdoor swimming pools (winter heated). Includes a dedicated shallow kids' splash pool with mini slides and water mushrooms. Day-use access runs from 10:00 AM to 5:00 PM (slide operating intervals: 10:30 AM–12:30 PM & 2:00 PM–4:30 PM). Rates range from $35–$55 USD for international visitors (1,200–2,000 EGP for Egyptians), free for in-house all-inclusive guests. Child policy: ages 0–5.99 free, ages 6–11.99 at 50% discount. Minimum height for major slides is 120 cm; proper lycra swimwear required with certified lifeguards on duty.",
+        "contact": "(+20)1004478369",
+        "photoRef": "\"DAP001ـphoto.1.jpg\", \"DAP001ـphoto.2.jpeg\", \"DAP001ـphoto.3.jpeg\", \"DAP001ـphoto.4.jpeg\"",
+        "sourceUrl": "amarinahotels.com",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": "DAP001_JSON.json",
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 11,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-012",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.94255,
+          26.79892
+        ]
+      },
+      "properties": {
+        "uid": "activity-012",
+        "sourceId": "DAP002",
+        "name": "Seven Seas Jolie Bay Resort",
+        "kind": "activity",
+        "group": "leisure",
+        "category": "Leisure",
+        "activityType": "Aqua Park",
+        "price": "$35 - $55 USD",
+        "hours": "10:00 AM to 5:00 PM",
+        "description": "On-site aqua park featuring multi-lane racer slides and curved flume slides alongside a complex of 6 outdoor swimming pools and a dedicated shallow kids' splash pool with mini water features. Day-use access operates from 10:00 AM to 5:00 PM (slide operating intervals: 10:30 AM–12:30 PM & 2:00 PM–4:30 PM). Rates range from $35–$50 USD for international day visitors (approx. 1,200–1,800 EGP for Egyptian residents; subject to hotel occupancy), and free for in-house ultra all-inclusive guests. Child policy: ages 0–5.99 free, ages 6–11.99 at 50% discount. Minimum height for major slides is 120 cm; proper lycra swimwear required with certified lifeguards on duty.",
+        "contact": "(+20)1500123685",
+        "photoRef": "\"DAP002_photo.2.jpg\", \"DAP002_photo.3.jpg\", \"DAP002_photo.1.jpeg\"",
+        "sourceUrl": "sevenseasresorts.com",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": "DAP002_JSON.json",
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 12,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-013",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.8996,
+          26.9886
+        ]
+      },
+      "properties": {
+        "uid": "activity-013",
+        "sourceId": "DAP003",
+        "name": "Dolphin World Makadi Bay",
+        "kind": "activity",
+        "group": "leisure",
+        "category": "Marine Entertainment",
+        "activityType": "Dolphin Show",
+        "price": "$12 - $19 USD",
+        "hours": "1 Hour Show",
+        "description": "Premier outdoor marine delphinarium hosting daily 60-minute interactive shows featuring trained bottlenose dolphins, walruses, and sea lions. Show starts daily at 10:30 AM (closed Saturdays). Show tickets range from $12–$20 USD for foreign visitors ($25–$35 USD including hotel transfers; 100–300 EGP for Egyptian residents). Optional swim sessions ($50–$70 USD for 5–10 minutes) and private in-water photo shoots ($20–$40 USD) available post-show. Child policy: ages 0–5.99 free, ages 6–11.99 at 50% discount. Features tiered covered arena seating, cafeteria, lockers, free swim gear for participants, and round-trip hotel transfers across Safaga and Soma Bay.",
+        "contact": "(+20) 127 398 8881",
+        "photoRef": "\"DAP003_photo.1.jpg\", \"DAP003_photo.2.webp\", \"DAP003_photo.3.webp\", \"DAP003_photo.4.jpg\"",
+        "sourceUrl": "dolphinworldegypt.com",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": "DAP003_JSON.json",
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 13,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-014",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.93666,
+          26.82748
+        ]
+      },
+      "properties": {
+        "uid": "activity-014",
+        "sourceId": "DAP004",
+        "name": "Mövenpick Waterpark Resort & Spa Soma Bay",
+        "kind": "activity",
+        "group": "leisure",
+        "category": "Leisure",
+        "activityType": "Aqua Park",
+        "price": "$40 -$60 USD",
+        "hours": "10:00 AM - Sunset",
+        "description": "Sprawling 18,000 sqm \"Splash Mania\" aqua park structured into 3 age-specific zones: Zone A (toddlers 2–6 yrs), Zone B (kids 6–12 yrs with interactive splash fortress and tipping bucket), and Zone C featuring 8 thrilling tower slides for adults and teens. Complemented by 3 outdoor pools (winter-heated). Open daily from 10:00 AM to sunset with on-site Splash'N Pick food hub (1:00 PM–3:00 PM). Day-use access ranges from $40–$60 USD for foreign visitors (approx. 1,500–2,200 EGP for Egyptians including food and drinks), free for in-house all-inclusive guests. Child policy: ages 0–5.99 free, ages 6–11.99 at 50% discount. Minimum height 120 cm for Zone C slides; proper lycra swimwear strictly enforced.",
+        "contact": "065 3260850",
+        "photoRef": "\"DAP004_photo.1.jpeg\", \"DAP004_photo.2.jpeg\", \"DAP004_photo.3.jpg\", \"DAP004_photo.4.webp\", \"DAP004_photo.5.jpeg\"",
+        "sourceUrl": "movenpick.accor.com",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": "DAP004_JSON.json",
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 14,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-015",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.988,
+          26.8485
+        ]
+      },
+      "properties": {
+        "uid": "activity-015",
+        "sourceId": "DAP005",
+        "name": "Soma Splash Somabay",
+        "kind": "activity",
+        "group": "leisure",
+        "category": "Leisure",
+        "activityType": "Aqua Park",
+        "price": "$20 -$30 USD",
+        "hours": "9:00 AM - 5:00 PM",
+        "description": "Dedicated outdoor water park at Somabay Playpark featuring an interactive multi-level rain fortress, giant tipping bucket, boomerang family slides, and low-depth children's splash pads with water sprinklers. Open daily from 9:00 AM to 5:00 PM. Admission ranges from $20–$30 USD for tourists (approx. 500–800 EGP for Egyptian residents; complimentary passes available for select Somabay resort guests). Child policy: under 4 years free, ages 4–11.99 at 50% discount. Certified lifeguards on site; lycra swimwear required.",
+        "contact": "2016390",
+        "photoRef": "\"DAP005_photo.1.jpeg\", \"DAP005_photo.2.jpg\", \"DAP005_photo.3.jpeg\", \"DAP005_photo.4.jpg\", \"DAP005_photo.5.jpeg\", \"DAP005_photo.6.jpg\"",
+        "sourceUrl": "somabay.com",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": "DAP005_JSON.json",
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 15,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-016",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.94024,
+          26.83264
+        ]
+      },
+      "properties": {
+        "uid": "activity-016",
+        "sourceId": "DAP006",
+        "name": "Sentido Caribbean World Soma Bay",
+        "kind": "activity",
+        "group": "leisure",
+        "category": "Leisure",
+        "activityType": "Water Slides Facility",
+        "price": "$35 - $50 USD",
+        "hours": "10:00 AM - 5:00 PM",
+        "description": "Resort aqua park complex featuring 3 large adult tower slides (multi-lane racer and enclosed flumes) integrated into 4 outdoor freshwater swimming pools (winter heated), alongside a dedicated shallow children's aqua playground with mini slides. Day-use operates from 10:00 AM to 5:00 PM (slide operating shifts: 10:30 AM–12:30 PM & 2:00 PM–4:30 PM). Day passes range from $35–$50 USD for international guests (approx. 1,200–1,800 EGP for Egyptians including buffet lunch and soft drinks), free for in-house all-inclusive guests. Child policy: ages 0–5.99 free, ages 6–11.99 at 50% discount. Minimum height 120 cm for main tower slides; lycra swimwear required with certified lifeguards.",
+        "contact": "20 65 326 0801",
+        "photoRef": "\"DAP006_photo.1.jpg\", \"DAP006_photo.2.jpeg\",\"DAP006_photo.3.jpeg\", \"DAP006_photo.4.jpg\"",
+        "sourceUrl": "caribbeanworldresorts.com",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": "DAP006_JSON.json",
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 16,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-017",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.939769,
+          26.794496
+        ]
+      },
+      "properties": {
+        "uid": "activity-017",
+        "sourceId": "WND001",
+        "name": "Tornado Surf",
+        "kind": "activity",
+        "group": "wind",
+        "category": "Water Sports",
+        "activityType": "Kitesurfing",
+        "price": "50$-100$",
+        "hours": "8am-6pm",
+        "description": "Tornado Surf Center is a specialized water sports center located on the beach of Paradise Abu Soma Beach Resort in Safaga, Egypt. Established in 1996, the center offers various marine activities, including kitesurfing, wingfoiling, windsurfing, and stand-up paddleboarding (SUP). Its services include professional training courses, equipment rental, storage facilities, launching and landing assistance, and rescue services. The center also organizes daily boat trips to Soma Bay, where visitors can enjoy kitesurfing in shallow waters and favorable wind conditions. Additional facilities include relaxation areas, showers, toilets, Wi-Fi, and food and beverage services on board.\n\nOpening Hours: Daily, 8:00 AM – 6:00 PM.\n\nApproximate Price Range:\n- Boat access: €20–35 per day.\n- Freerider access with rescue and beach assistance: €35–45 per day.\n- Training and rental service access: €20–25 per day, in addition to the relevant equipment or lesson charges.\n- Six-day packages are also available.",
+        "contact": "201097502639",
+        "photoRef": "WND001",
+        "sourceUrl": "https://www.tornadosurf.com/en/",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 17,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-018",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.9358,
+          26.7878
+        ]
+      },
+      "properties": {
+        "uid": "activity-018",
+        "sourceId": "WND002",
+        "name": "Hawa Safaga",
+        "kind": "activity",
+        "group": "wind",
+        "category": "Water Sports,Wind Sports",
+        "activityType": "Kitesurfing,Windsurfing",
+        "price": "33$-61$",
+        "hours": "8am-5pm",
+        "description": "Hawa Safaga is a specialized water sports center located inside Menaville Resort, approximately 8 km along the Hurghada–Safaga Road, in Safaga, Egypt. The center offers a variety of marine recreational activities, particularly kitesurfing, wingfoiling, windsurfing, snorkeling, kayaking, and stand-up paddleboarding (SUP). Its services include professional training courses following International Kiteboarding Organization (IKO) standards, equipment rental, private and semi-private lessons, and rescue services. The center also organizes boat trips to nearby locations, including Soma Bay and Tobia Island, which are known for their shallow waters, clear sea, and suitable wind conditions. Additional facilities and activities include wakeboarding, beach volleyball, and recreational excursions, making it an attractive destination for beginners, professional riders, and international tourists.\n\nOpening Hours: Daily, 8:00 AM – 5:00 PM.\n\nApproximate Price Range:\n- Beginner courses: €165–595, depending on the number of lessons.\n- Private lessons: €75 per hour, including equipment.\n- Advanced lessons: €55 per hour, excluding equipment.\n- Semi-private and private coaching: €45–55 per hour.\n- Combined course and equipment rental packages: €523–695.",
+        "contact": "201021786397",
+        "photoRef": "WND002",
+        "sourceUrl": "https://hawasafaga.com/en/",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 18,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-019",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.9473,
+          26.8148
+        ]
+      },
+      "properties": {
+        "uid": "activity-019",
+        "sourceId": "WND003",
+        "name": "Abu Soma Riders Kiteboarding",
+        "kind": "activity",
+        "group": "wind",
+        "category": "Water Sports",
+        "activityType": "Kitesurfing",
+        "price": "45$-72$",
+        "hours": "9am-5pm",
+        "description": "Abu Soma Riders Kiteboarding Center is a specialized kitesurfing school located in the Abu Soma area of Safaga, along the Red Sea coast of Egypt. The center focuses mainly on kitesurfing and provides professional training courses for beginners and advanced participants under the supervision of experienced instructors. Its services include kite and board rental, equipment storage, launching and landing assistance, technical support, and rescue services using safety boats. The center benefits from the area's favorable wind conditions, clear turquoise waters, and relatively shallow riding areas, making it suitable for learning and practicing kitesurfing. It also offers access to nearby flat-water locations and island riding areas, providing visitors with different recreational experiences. Its professional instruction, equipment services, and attractive marine environment make it an important destination for sports and marine tourism in Safaga.\n\nOpening Hours: Daily, 9:00 AM – 5:00 PM.\n\nApproximate Price Range:\n- Kitesurfing lessons: approximately €40 per hour.\n- Full equipment rental: approximately €65 per day.\n- Beginner and advanced training packages are also available, with prices depending on the duration and type of training.",
+        "contact": "201003923536",
+        "photoRef": "WND003",
+        "sourceUrl": "https://kitesurfing-egypt.com/soma-bay/",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 19,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-020",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.9369,
+          26.7758
+        ]
+      },
+      "properties": {
+        "uid": "activity-020",
+        "sourceId": "WND004",
+        "name": "ION CLUB Kite Center",
+        "kind": "activity",
+        "group": "wind",
+        "category": "Water Sports, Wind Sports",
+        "activityType": "Kitesurfing,Windsurfing",
+        "price": "78$-128$",
+        "hours": "8.30am-5pm",
+        "description": "ION CLUB Safaga is a specialized water sports center located next to the Shams hotel complex in Safaga, approximately 50 km south of Hurghada, on the Red Sea coast of Egypt. Established in Safaga in 1991, the center specializes in kitesurfing, windsurfing, and wingfoiling. It offers professional training courses for beginners and advanced participants, complete equipment rental, equipment storage, technical assistance, and marine rescue services. One of its main attractions is organizing water sports trips to Tobia Island, a small sandy island surrounded by clear turquoise waters, located less than 4 km from the center. The surrounding coastal environment provides steady wind conditions and relatively shallow water areas, making it suitable for learning and practicing different water sports. The center also offers stand-up paddleboarding (SUP) during periods of low wind, as well as showers, changing rooms, equipment repair services, and a beach bar. These facilities make ION CLUB an important destination for marine recreational and sports tourism in Safaga.\n\nOpening Hours: Daily, 8:30 AM – 5:00 PM, throughout the year.\n\nApproximate Price Range:\n- Kitesurfing equipment rental: €300–310 for 6 days.\n- Wingfoil equipment rental: €300–310 for 6 days.\n- Kitesurfing beginner course (6 hours): €330–365.\n- Wingfoil introductory course (4 hours): €240–255.\n- Kitesurfing refresher course (2 hours): €125–145.\n- Equipment storage: €70–115 for 6 days, depending on the sport and equipment Address: Near Shams Prestige Hotel, Safaga, Red Sea, Egypt.\n\nContact: +20 109 096 3662.\n\nEmail: safagakite@ion-club.net.\n\nOfficial Website: ION CLUB Safaga.\n\nAdditional Note: Visitors who are not staying at a Shams hotel must pay an entrance fee of €7 per day or €35 per week",
+        "contact": "201090963662",
+        "photoRef": "WND004",
+        "sourceUrl": "https://www.ion-club.net/safaga/",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 20,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-021",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.9539,
+          26.8383
+        ]
+      },
+      "properties": {
+        "uid": "activity-021",
+        "sourceId": "WND005",
+        "name": "Surfpoint Somabay",
+        "kind": "activity",
+        "group": "wind",
+        "category": "Water Sports,Wind Sports",
+        "activityType": "Kitesurfing,Windsurfing",
+        "price": "50$-67$",
+        "hours": "9am-5pm",
+        "description": "Surf Point Soma Bay is a specialized water sports center located at Palm Royale Resort in Soma Bay, near Safaga, on the Red Sea coast of Egypt. The center offers various marine recreational activities, particularly kitesurfing, windsurfing, and stand-up paddleboarding (SUP). Its services include professional training courses for beginners and advanced participants, equipment rental, and assistance for visitors practicing different water sports. The center benefits from Soma Bay's favorable wind conditions, clear turquoise waters, and relatively shallow lagoon areas, making it suitable for learning and practicing water sports. Its location within Palm Royale Resort provides convenient access to beach facilities and tourist accommodation, making it an attractive destination for water sports enthusiasts and international tourists.\n\nOpening Hours: Daily, approximately 9:00 AM – 5:00 PM.\n\nApproximate Price Range: Kitesurfing lessons: €50–80 per hour; windsurfing lessons: €40–70 per hour; kitesurfing equipment rental: €50–70 per day; windsurfing equipment rental: €35–60 per day; and SUP rental: €10–20 per hour. These are estimated market prices, not confirmed official center rates.\n\nAddress: Palm Royale Resort, Soma Bay, Safaga, Red Sea, Egypt.\n\nContact: +20 11 4746 1632.\n\nWebsite: Palm Royale Resort Official Website",
+        "contact": "201147461632",
+        "photoRef": "WND005",
+        "sourceUrl": "https://www.palmroyaleresort.com/",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 21,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-022",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.6591,
+          27.435
+        ]
+      },
+      "properties": {
+        "uid": "activity-022",
+        "sourceId": "WND006",
+        "name": "Element WATERSPORTS",
+        "kind": "activity",
+        "group": "wind",
+        "category": "Water Sports,Wind Sports",
+        "activityType": "Kitesurfing,Windsurfing",
+        "price": "39$-129$",
+        "hours": "9am-5pm",
+        "description": "Element WATERSPORTS is a specialized water sports center located at Sentido Caribbean World Resort in Soma Bay, near Safaga, on the Red Sea coast of Egypt. The center offers several marine recreational activities, including kitesurfing, windsurfing, wingfoiling, and stand-up paddleboarding (SUP). Its services include professional training courses for beginners and advanced participants, equipment rental, equipment storage, technical assistance, and rescue services. The center benefits from Soma Bay's consistent wind conditions, clear turquoise waters, and large shallow lagoon, providing suitable conditions for learning and practicing water sports. It also offers specialized equipment from well-known brands such as Core, Duotone, and F2, making it an attractive destination for water sports enthusiasts, beginners, and international tourists.\n\nOpening Hours: Daily, 9:00 AM – 5:00 PM.&#x20;\n\n[image](https://www.google.com/s2/favicons?domain=https://www.google.com\\&sz=32)\n\ngoogle.com+1\n\n\n\nApproximate Price Range:\n\n- Kitesurfing beginner course (8 hours): €400.\n- Kitesurfing private lesson: €80–100.\n- Kitesurfing equipment rental: €110–125 per day.\n- Windsurfing beginner course (5 hours): €200.\n- Windsurfing equipment rental: €70 per day.\n- Wingfoiling beginner lesson (2 hours): €135.\n- Wingfoiling equipment rental: €90–115 per day.\n- SUP rental: €10 per hour or €35 per day.\n\nPrices are based on publicly listed 2026 estimates and should be confirmed with the center before booking.&#x20;\n\n[image](https://www.google.com/s2/favicons?domain=https://www.kitesurfing.me\\&sz=32)\n\nkitesurfing.me+1\n\n\n\nAddress: Sentido Caribbean World Resort, Soma Bay, Safaga, Red Sea, Egypt.\n\nContact: +20 101 348 3585.\n\nEmail: somabay\\@element-watersports.com.\n\nWebsite: [Element WATERSPORTS Official Website](https://somabay.element-watersports.com/?utm_source=chatgpt.com).",
+        "contact": "201013483585",
+        "photoRef": "WND006",
+        "sourceUrl": "https://somabay.element-watersports.com/",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 22,
+        "coordinateQuality": "review-outlier",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-023",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.9389,
+          26.7491
+        ]
+      },
+      "properties": {
+        "uid": "activity-023",
+        "sourceId": "WND007",
+        "name": "Lost Lagoon",
+        "kind": "activity",
+        "group": "wind",
+        "category": "Water Sports,Wind Sports",
+        "activityType": "Kitesurfing,Windsurfing",
+        "price": "78$-156$",
+        "hours": "8.30am-5pm",
+        "description": "Lost Lagoon is a specialized water sports center located approximately 10 km south of Safaga, along the Safaga–Al Qusair Road, on the Red Sea coast of Egypt. It is an Egyptian-Swiss operated center offering a variety of marine sports, particularly kitesurfing, wingfoiling, and windsurfing. The center provides professional training courses for beginners and advanced participants, equipment rental, equipment storage, personalized instruction, and rescue services using safety boats. Its main attraction is its large lagoon, covering approximately 11 km², with shallow standing areas, crystal-clear water, white sandy banks, and consistent side-shore and side-onshore winds throughout much of the year. These natural conditions make it suitable for beginners as well as experienced water sports enthusiasts. The center also offers additional recreational activities, including stand-up paddleboarding (SUP), snorkeling, wakeboarding, beach volleyball, billiards, and table tennis. Visitors can also enjoy accommodation at the nearby Surf Lodge, which provides rooms and apartments close to the beach, creating a convenient experience for tourists interested in marine and sports tourism.&#x20;\n\n[image](https://www.google.com/s2/favicons?domain=https://www.lost-lagoon.com\\&sz=32)\n\nLost Lagoon+3\n\n\n\nOpening Hours: Daily, 8:30 AM – 5:00 PM, throughout the year.&#x20;\n\n[image](https://www.google.com/s2/favicons?domain=https://www.lost-lagoon.com\\&sz=32)\n\nQuestions About Courses, Travel & More+1\n\n\n\nApproximate Price Range:\n\n- Kitesurfing beginner courses: Price depends on the number of training hours.\n- Wingfoiling lessons: Price upon request.\n- Windsurfing lessons: Price upon request.\n- Stand-up paddleboard rental: €15 per hour, €22 for 2 hours, or €30 for 3 hours.\n- Snorkeling equipment rental: €5 per day.\n- Surfing accessories rental: approximately €5–9 per item per day.\n\nThe published detailed price list is for 2025, so these prices should be reconfirmed for 2026.&#x20;\n\n[image](https://www.google.com/s2/favicons?domain=https://www.lost-lagoon.com\\&sz=32)\n\nLost Lagoon\n\n\n\nAddress: Km 10, Safaga–Al Qusair Road, Safaga, Red Sea, Egypt.\n\nContact: +20 11 4800 1534.\n\nEmail: info\\@lost-lagoon.com.",
+        "contact": "201148001534",
+        "photoRef": "WND007",
+        "sourceUrl": "https://www.lost-lagoon.com/",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 23,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-024",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944800868942274,
+          26.76564973795885
+        ]
+      },
+      "properties": {
+        "uid": "activity-024",
+        "sourceId": "BOT001",
+        "name": "Marina Aluminium, Safaga (DUNE Red Sea base)",
+        "kind": "activity",
+        "group": "boat",
+        "category": "Boat Trips – Launch Site",
+        "activityType": "Diving & snorkeling day boats / liveaboards",
+        "price": "70",
+        "hours": "Day boats ~08:30–15:30",
+        "description": "Departure marina: Marina Aluminium, Safaga city (~2 km N of Port of Safaga). Operator's own centre is at the marina entrance, ~50 m from the boats. Coordinates published by the operator. Locality: Safaga city.",
+        "contact": "(+20) 103 086 7203 (+20) 11 19710933",
+        "photoRef": null,
+        "sourceUrl": "redsea.dune-world.com | https://redsea.dune-world.com/en/egyd/home",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 24,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-025",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.941316850056886,
+          26.814192016036703
+        ]
+      },
+      "properties": {
+        "uid": "activity-025",
+        "sourceId": "BOT002",
+        "name": "ORCA Dive Club Safaga jetty (Km 8 Safaga–Soma Bay Rd / Amarina Abu Soma)",
+        "kind": "activity",
+        "group": "boat",
+        "category": "Boat Trips – Launch Site",
+        "activityType": "Diving & snorkeling boat trips",
+        "price": "75",
+        "hours": "Centre open 6:00 AM and 5:00 PM",
+        "description": "Dive centre with jetty and boats; offers full-day, half-day and speedboat trips plus snorkeling. Located at Km 8 Safaga–Soma Bay Road (Abu Soma area). Coordinates are a third-party directory pin for the centre, not a surveyed jetty point.",
+        "contact": "(+20) 102 333 7690  (+20) 122 233 7950",
+        "photoRef": null,
+        "sourceUrl": "https://www.orca-diveclubs.com/egypt/safaga",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 25,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-026",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.99967198239951,
+          26.84797729781056
+        ]
+      },
+      "properties": {
+        "uid": "activity-026",
+        "sourceId": "BOT003",
+        "name": "ORCA Dive Club Soma Bay jetty (The Breakers Diving & Surfing Lodge, Ras Abu Soma)",
+        "kind": "activity",
+        "group": "boat",
+        "category": "Boat Trips – Launch Site",
+        "activityType": "Diving & snorkeling boat trips",
+        "price": "75",
+        "hours": "Centre open 08:00–18:00",
+        "description": "Centre at The Breakers lodge on the Ras Abu Soma peninsula (Soma Bay); boat trips to 20+ sites incl. Panorama Reef, Abu Kafan, Salem Express. LONGITUDE APPROXIMATE: directory map link truncates it to \"34\"; Soma Bay centroid is 33.9906 E.",
+        "contact": "(+20) 122 529 8115 | (+20) 122 233 7950",
+        "photoRef": null,
+        "sourceUrl": "https://redseacreatures.com/diving/dive-centers/eg/safaga/orca-dive-club-soma-bay",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 26,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-027",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.953278926466446,
+          26.837446369473035
+        ]
+      },
+      "properties": {
+        "uid": "activity-027",
+        "sourceId": "BOT004",
+        "name": "Extra Fun Divers – Palm Royal Resort, Soma Bay (marina/beach base)",
+        "kind": "activity",
+        "group": "boat",
+        "category": "Boat Trips – Launch Site",
+        "activityType": "Diving & snorkeling boat trips",
+        "price": "90",
+        "hours": "Centre open 08:00–18:00",
+        "description": "PADI 5-Star centre; snorkeling and dive boat trips (Orange Bay, Giftun, Utopia, Aden Island). Source says base is \"steps from the beach and marina\" at Palm Royal, Soma Bay; exact boarding jetty not confirmed. Coordinates are a third-party directory pin. Operator also has a Makadi base (not a Safaga launch).",
+        "contact": "(+20) 100 183 9636",
+        "photoRef": null,
+        "sourceUrl": "https://redseacreatures.com/diving/dive-centers/eg/safaga/extra-fun-divers-soma-bay",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 27,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-028",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.03043451623307,
+          26.57319615345021
+        ]
+      },
+      "properties": {
+        "uid": "activity-028",
+        "sourceId": "BOT005",
+        "name": "ORCA Dive Club Coral Garden private jetty (Gassous Bay)",
+        "kind": "activity",
+        "group": "boat",
+        "category": "Boat Trips – Launch Site",
+        "activityType": "Diving & snorkeling boat trips",
+        "price": "75",
+        "hours": "Centre open 08:00–17:00",
+        "description": "Three dive boats moored at the centre's private jetty at Coral Garden Resort, Gassous Bay, ~20–22 km south of Safaga town. Boat trips to Panorama Reef, Middle Reef, Abu Kafan. Coordinates are a third-party directory pin.",
+        "contact": "(+20) 100 921 3455 | (+20) 101 472 8578 |",
+        "photoRef": null,
+        "sourceUrl": "https://redseacreatures.com/diving/dive-centers/eg/safaga/orca-dive-club-coral-garden",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 28,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-029",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.940952635780675,
+          26.798999603483402
+        ]
+      },
+      "properties": {
+        "uid": "activity-029",
+        "sourceId": "BOT006",
+        "name": "Aluminium Marina, Safaga",
+        "kind": "activity",
+        "group": "port",
+        "category": "Port – Reference Site",
+        "activityType": "Port / Cruise-Ship Gateway",
+        "price": "50",
+        "hours": "Centre open  8:30 AM- 3:30 PM and 4:30 PM",
+        "description": "General port reference only. Coordinates are approximate port coordinates and have not been verified as the exact location of a tourist boat departure pier. No tourist boat operator has been confirmed for this specific point. Verify the exact port name, quay location, and tourist departure arrangements before treating this record as a confirmed launch site.",
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": "https://www.wilhelmsen.com/contacts-locations/locations/africa/egypt/ports/safaga?utm_source",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 29,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-030",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.94268667774961,
+          26.801636436278113
+        ]
+      },
+      "properties": {
+        "uid": "activity-030",
+        "sourceId": "BOT007",
+        "name": "Shams Safaga Resort jetty/boat base (KM 8 Safaga Rd, Abu Soma Bay)",
+        "kind": "activity",
+        "group": "boat",
+        "category": "Boat Trips – Launch Site",
+        "activityType": "Diving boat trips / speedboat trips",
+        "price": "50",
+        "hours": "Centre open  (8:30-9:00)-4:00",
+        "description": "Operator advertises daily boat dives and speedboat excursions from Shams Safaga Resort, KM 8 Safaga Road, Abu Soma Bay. Specific jetty/dock not identified and no coordinates found. Resort sits in the same Km 8 Abu Soma cluster as BOT002 (~26.80 N, 33.94 E) but this is not a verified pin.",
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": "https://shamsdivingcenters.com/shams-safaga-dc/?Itemid=110&lang=en",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 30,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-031",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.93477672327337,
+          26.792823377181556
+        ]
+      },
+      "properties": {
+        "uid": "activity-031",
+        "sourceId": "BOT008",
+        "name": "Lotus Bay Resort jetty (K8 Hurghada–Safaga Rd, Safaga Bay)",
+        "kind": "activity",
+        "group": "boat",
+        "category": "Boat Trips – Launch Site",
+        "activityType": "Diving & snorkeling boat trips",
+        "price": "70",
+        "hours": "Centre open 07:30–17:30",
+        "description": "Operator states its dive centre at Hotel Lotus Bay has its own jetty and boats for full- and half-day trips. Resort is ~5 km from Safaga centre and ~3 km from Safaga dock (Kayak). No coordinates found; jetty position to be confirmed on a map.",
+        "contact": "(+20) 112 682 2226 | (+39) 338 205 9061",
+        "photoRef": null,
+        "sourceUrl": "https://www.bluesubmarine.it/en/bluesubmarine-marsa-alam-4/diving-center-safaga.html",
+        "verified": true,
+        "verificationStatus": "Yes",
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 31,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-032",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944777,
+          26.765404
+        ]
+      },
+      "properties": {
+        "uid": "activity-032",
+        "sourceId": "SCB001",
+        "name": "Dune Red Sea Diving Center",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Scuba Diving",
+        "price": "100.45$",
+        "hours": "full day- 2dive",
+        "description": "Dive center in Safaga marina; also operates in Djibouti and Sudan. Shuttle stops in front of the center.",
+        "contact": "+20 653 253075",
+        "photoRef": null,
+        "sourceUrl": "redsea.dune-world.com",
+        "verified": false,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 32,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-033",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.943904,
+          26.799497
+        ]
+      },
+      "properties": {
+        "uid": "activity-033",
+        "sourceId": "SCB002",
+        "name": "Shams Safaga Diving Center",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Scuba Diving",
+        "price": "73.66 $",
+        "hours": "8am-6pm",
+        "description": "PADI 5 Star Dive Resort; 100% recommend (41 Facebook reviews).",
+        "contact": "+20 10 22234507",
+        "photoRef": null,
+        "sourceUrl": "Facebook / PADI",
+        "verified": false,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 33,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-034",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.941476,
+          26.795895
+        ]
+      },
+      "properties": {
+        "uid": "activity-034",
+        "sourceId": "SCB003",
+        "name": "Paradise Divers (Volkert Dive Center)",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Scuba Diving",
+        "price": "26.79 $",
+        "hours": "8am-6pm",
+        "description": "20+ year family-style base at the end of the beach; divers bar; weekly BBQ; daily trip to Sharm el Naga house reef. Volkert Dive Center is also listed at Eagles Paradise Abu Soma Beach Resort.",
+        "contact": "+20 122 263 3073",
+        "photoRef": null,
+        "sourceUrl": "Zentacle / SSI",
+        "verified": false,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 34,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-035",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.937315,
+          26.79383
+        ]
+      },
+      "properties": {
+        "uid": "activity-035",
+        "sourceId": "SCB004",
+        "name": "Blue Aqua Diving Center",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Scuba Diving",
+        "price": "55.8 $",
+        "hours": "8am-6pm",
+        "description": "PADI/SSI center: boat, shore and wreck dives, snorkel tours, nitrox, equipment rental.",
+        "contact": "+20 100 0168365",
+        "photoRef": null,
+        "sourceUrl": "SSI / Scubago",
+        "verified": false,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 35,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-036",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.935321,
+          26.792512
+        ]
+      },
+      "properties": {
+        "uid": "activity-036",
+        "sourceId": "SCB005",
+        "name": "Blue Submarine Diving Centers",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Scuba Diving",
+        "price": "49.11 $",
+        "hours": "Full day",
+        "description": "Dive center at Lotus Bay.",
+        "contact": "1126822226",
+        "photoRef": null,
+        "sourceUrl": "Scubago",
+        "verified": false,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 36,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-037",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.06693,
+          26.509939
+        ]
+      },
+      "properties": {
+        "uid": "activity-037",
+        "sourceId": "SCB006",
+        "name": "Magicdivers Kalawy",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Scuba Diving",
+        "price": "27.90 $ - 83.71$",
+        "hours": "8am-5pm",
+        "description": "SSI Diamond Center: shore dives, nitrox, oxygen, equipment.",
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": "SSI",
+        "verified": false,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 37,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-038",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.962497,
+          26.89989
+        ]
+      },
+      "properties": {
+        "uid": "activity-038",
+        "sourceId": "SCB007",
+        "name": "Extra Divers Sharm el Naga",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Scuba Diving",
+        "price": "66.97 $",
+        "hours": "8am-5pm",
+        "description": "SSI Instructor Training Center: scuba, freediving, rebreather, mermaid courses.",
+        "contact": "+20 127 9903605",
+        "photoRef": null,
+        "sourceUrl": "SSI",
+        "verified": false,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 38,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-039",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.945654,
+          26.761259
+        ]
+      },
+      "properties": {
+        "uid": "activity-039",
+        "sourceId": "SCB008",
+        "name": "United Divers",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Scuba Diving",
+        "price": "99.33 $",
+        "hours": "5 days",
+        "description": "SSI Instructor Training Center; serves Sha'ab Sheer West.",
+        "contact": "+20 102 4383334",
+        "photoRef": null,
+        "sourceUrl": "Scubago / SSI",
+        "verified": false,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 39,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-040",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.03042,
+          26.573207
+        ]
+      },
+      "properties": {
+        "uid": "activity-040",
+        "sourceId": "SCB009",
+        "name": "Orca Dive Club Coral Garden",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Scuba Diving",
+        "price": "32.37 $",
+        "hours": "6AM-5PM",
+        "description": "SSI Instructor Training Center; serves Middle Reef (about 90 min boat ride).",
+        "contact": "+20 100 9213455",
+        "photoRef": null,
+        "sourceUrl": "Scubago",
+        "verified": false,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 40,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-041",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.942834,
+          26.79737
+        ]
+      },
+      "properties": {
+        "uid": "activity-041",
+        "sourceId": "SCB010",
+        "name": "Orca Dive Club Safaga Amarina",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Scuba Diving",
+        "price": "66.97 $",
+        "hours": "6AM-5PM",
+        "description": "SSI Instructor Training Center.",
+        "contact": "1023337690",
+        "photoRef": null,
+        "sourceUrl": "SSI",
+        "verified": false,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 41,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-042",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944414,
+          26.76604
+        ]
+      },
+      "properties": {
+        "uid": "activity-042",
+        "sourceId": "SCB011",
+        "name": "Dive Top",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Scuba Diving",
+        "price": "72.55 $",
+        "hours": "Full day",
+        "description": "Boat diving from Safaga hotels; packages include boat lunch, drinks, snacks and guide.",
+        "contact": "1223993845",
+        "photoRef": null,
+        "sourceUrl": "dive-top.com",
+        "verified": false,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 42,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-043",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.942956,
+          26.766062
+        ]
+      },
+      "properties": {
+        "uid": "activity-043",
+        "sourceId": "SCB012",
+        "name": "Freedom Divers Safaga",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Scuba Diving",
+        "price": null,
+        "hours": "8am-6pm",
+        "description": "SSI certified dive center.",
+        "contact": "1224369878",
+        "photoRef": null,
+        "sourceUrl": "DivePlannerPro",
+        "verified": false,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 43,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-044",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.942547,
+          26.798204
+        ]
+      },
+      "properties": {
+        "uid": "activity-044",
+        "sourceId": "SCB013",
+        "name": "Dimensions Bleues-Ducks Safaga",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Scuba Diving",
+        "price": null,
+        "hours": "8am-6pm",
+        "description": "SSI certified dive center.",
+        "contact": "1005604683",
+        "photoRef": null,
+        "sourceUrl": "DivePlannerPro",
+        "verified": false,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 44,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-045",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.943199,
+          26.766346
+        ]
+      },
+      "properties": {
+        "uid": "activity-045",
+        "sourceId": "SCB014",
+        "name": "Nemo Dive Club & Hotel",
+        "kind": "activity",
+        "group": "water",
+        "category": "Water Sports",
+        "activityType": "Scuba Diving",
+        "price": "55.80 $ - 94.87 $",
+        "hours": "8AM-5PM",
+        "description": "Beachfront hotel with its own dive base, pool and bar. House reef ~75 m from the beach, max depth 15 m, easy slope, 10-20 m visibility; good for all levels, night dives and macro (seahorses, boxfish).",
+        "contact": "(+20) 100 3648708 | info@nemodive.com |",
+        "photoRef": null,
+        "sourceUrl": "taucher.net / duikersgids.nl / Kayak /nemodive.com",
+        "verified": false,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 45,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-046",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.97992,
+          26.74134
+        ]
+      },
+      "properties": {
+        "uid": "activity-046",
+        "sourceId": "NR001",
+        "name": "Safaga Island",
+        "kind": "activity",
+        "group": "nature",
+        "category": "Island Nature Reserve",
+        "activityType": "مراقبة الطبيعة - التصوير - الانشطة البحرية",
+        "price": null,
+        "hours": null,
+        "description": "A protected Red Sea island featuring coastal and marine ecosystems, coral reefs and mangrove vegetation",
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": "https://publications.rwth-aachen.de/record/988527/files/988527.pdf?utm_source=chatgpt.com",
+        "verified": false,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 46,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-047",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.997,
+          26.81
+        ]
+      },
+      "properties": {
+        "uid": "activity-047",
+        "sourceId": "NR002",
+        "name": "Tobia Island",
+        "kind": "activity",
+        "group": "nature",
+        "category": "Island Nature Reserve",
+        "activityType": "Snorkeling - Diving - Boat Trips",
+        "price": null,
+        "hours": null,
+        "description": "A protected island near Safaga, known for its surrounding coral reefs and marine biodiversity, suitable for snorkeling and diving",
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": "https://www.cdws.travel/divesites/safaga?utm_source=chatgpt.com",
+        "verified": false,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 47,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "activity-048",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.0121,
+          26.61666
+        ]
+      },
+      "properties": {
+        "uid": "activity-048",
+        "sourceId": "NR003",
+        "name": "Safaga Mangrove Forest",
+        "kind": "activity",
+        "group": "nature",
+        "category": "Island Nature Reserve",
+        "activityType": "Environmental Tourism - Nature Photography - Brid Watching",
+        "price": null,
+        "hours": null,
+        "description": "A coastal mangrove ecosystem located approximately 19 km south of Safaga, dominated by Avicennia marina and supporting mangrove restoration",
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": false,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_Data(1).xlsx",
+        "sourceRow": 48,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-002",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.9602,
+          26.8641
+        ]
+      },
+      "properties": {
+        "uid": "hotel-002",
+        "sourceId": "HT-001",
+        "name": "Steigenberger Resort Ras Soma",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 2,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-003",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.94531,
+          26.80287
+        ]
+      },
+      "properties": {
+        "uid": "hotel-003",
+        "sourceId": "HT-002",
+        "name": "Amarina Abu Soma Resort & Aquapark",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 3,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-004",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.99217,
+          26.85742
+        ]
+      },
+      "properties": {
+        "uid": "hotel-004",
+        "sourceId": "HT-003",
+        "name": "The Cascades Golf Resort Spa & Thalasso",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 4,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-005",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.945,
+          26.802
+        ]
+      },
+      "properties": {
+        "uid": "hotel-005",
+        "sourceId": "HT-004",
+        "name": "Seven Seas Jolie Bay",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 5,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-006",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.028889,
+          26.579167
+        ]
+      },
+      "properties": {
+        "uid": "hotel-006",
+        "sourceId": "HT-005",
+        "name": "TUI MAGIC LIFE Kalawy",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 6,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-007",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.96,
+          26.8
+        ]
+      },
+      "properties": {
+        "uid": "hotel-007",
+        "sourceId": "HT-006",
+        "name": "Sentido Naga Bay",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 7,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-008",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.03047,
+          26.57352
+        ]
+      },
+      "properties": {
+        "uid": "hotel-008",
+        "sourceId": "HT-007",
+        "name": "Coral Sun Beach Safaga",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 8,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-009",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.94364,
+          26.80072
+        ]
+      },
+      "properties": {
+        "uid": "hotel-009",
+        "sourceId": "HT-008",
+        "name": "Shams Safaga Resort",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 9,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-010",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.93466,
+          26.79115
+        ]
+      },
+      "properties": {
+        "uid": "hotel-010",
+        "sourceId": "HT-009",
+        "name": "Menaville Resort",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 10,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-011",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.03047,
+          26.57352
+        ]
+      },
+      "properties": {
+        "uid": "hotel-011",
+        "sourceId": "HT-010",
+        "name": "Coral Garden Beach Resort",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 11,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-012",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.94531,
+          26.80287
+        ]
+      },
+      "properties": {
+        "uid": "hotel-012",
+        "sourceId": "HT-011",
+        "name": "Shams Prestige Abu Soma Resort",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 12,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-013",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.9384,
+          26.7633
+        ]
+      },
+      "properties": {
+        "uid": "hotel-013",
+        "sourceId": "HT-012",
+        "name": "Viva Blue Resort & Diving Sports",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 13,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-014",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.96,
+          26.8
+        ]
+      },
+      "properties": {
+        "uid": "hotel-014",
+        "sourceId": "HT-013",
+        "name": "Aldiana Club Naga Bay",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 14,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-015",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944667,
+          26.801778
+        ]
+      },
+      "properties": {
+        "uid": "hotel-015",
+        "sourceId": "HT-014",
+        "name": "Imperial Shams Abu Soma",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 15,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-016",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.798
+        ]
+      },
+      "properties": {
+        "uid": "hotel-016",
+        "sourceId": "HT-015",
+        "name": "Paradise Beach Resort Abu Soma",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 16,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-017",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.799
+        ]
+      },
+      "properties": {
+        "uid": "hotel-017",
+        "sourceId": "HT-016",
+        "name": "Shams Lodge Water Sports Resort",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 17,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-018",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.935556,
+          26.7925
+        ]
+      },
+      "properties": {
+        "uid": "hotel-018",
+        "sourceId": "HT-017",
+        "name": "Palm Royale Resort",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 18,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-019",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.946,
+          26.8135
+        ]
+      },
+      "properties": {
+        "uid": "hotel-019",
+        "sourceId": "HT-018",
+        "name": "Amwaj Beach Club",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 19,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-020",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.931881,
+          26.79193
+        ]
+      },
+      "properties": {
+        "uid": "hotel-020",
+        "sourceId": "HT-019",
+        "name": "Hotel Ali Baba",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 20,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-021",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.935593,
+          26.792562
+        ]
+      },
+      "properties": {
+        "uid": "hotel-021",
+        "sourceId": "HT-020",
+        "name": "Lotus Bay Resort",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 21,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-022",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.943154,
+          26.765877
+        ]
+      },
+      "properties": {
+        "uid": "hotel-022",
+        "sourceId": "HT-021",
+        "name": "Palm Royale Resort – Soma Bay",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 22,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-023",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.943154,
+          26.765877
+        ]
+      },
+      "properties": {
+        "uid": "hotel-023",
+        "sourceId": "HT-022",
+        "name": "Toubia Hotel",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 23,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-024",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.931881,
+          26.79193
+        ]
+      },
+      "properties": {
+        "uid": "hotel-024",
+        "sourceId": "HT-023",
+        "name": "El Manzil Hotel & Restaurant",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 24,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-025",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.943186,
+          26.765961
+        ]
+      },
+      "properties": {
+        "uid": "hotel-025",
+        "sourceId": "HT-024",
+        "name": "Nemo Dive Club & Hotel",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 25,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-026",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.942778,
+          26.760802
+        ]
+      },
+      "properties": {
+        "uid": "hotel-026",
+        "sourceId": "HT-025",
+        "name": "El Jawhara Inn",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 26,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-027",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.765
+        ]
+      },
+      "properties": {
+        "uid": "hotel-027",
+        "sourceId": "HT-026",
+        "name": "Panorama Guesthouse & Restaurant",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 27,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-028",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944777,
+          26.7654
+        ]
+      },
+      "properties": {
+        "uid": "hotel-028",
+        "sourceId": "HT-027",
+        "name": "The Kite Villa",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 28,
+        "coordinateQuality": "unassessed",
+        "sharedCoordinateCount": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-029",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.765
+        ]
+      },
+      "properties": {
+        "uid": "hotel-029",
+        "sourceId": "HT-028",
+        "name": "Lagoonie Lodge Hotel",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 29,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-030",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.765
+        ]
+      },
+      "properties": {
+        "uid": "hotel-030",
+        "sourceId": "HT-029",
+        "name": "Power Zone",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 30,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-031",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.931881,
+          26.79193
+        ]
+      },
+      "properties": {
+        "uid": "hotel-031",
+        "sourceId": "HT-030",
+        "name": "Ali Baba Safaga Hotel",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 31,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-032",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.765
+        ]
+      },
+      "properties": {
+        "uid": "hotel-032",
+        "sourceId": "HT-031",
+        "name": "Spring House",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 32,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-033",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.765
+        ]
+      },
+      "properties": {
+        "uid": "hotel-033",
+        "sourceId": "HT-032",
+        "name": "Cozy Resort by the Sea",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 33,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-034",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.765
+        ]
+      },
+      "properties": {
+        "uid": "hotel-034",
+        "sourceId": "HT-033",
+        "name": "Sunbeach Hotel Safaga",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 34,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-035",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.765
+        ]
+      },
+      "properties": {
+        "uid": "hotel-035",
+        "sourceId": "HT-034",
+        "name": "Mirage Safaga Hotel Apartments & Suites",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 35,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-036",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.765
+        ]
+      },
+      "properties": {
+        "uid": "hotel-036",
+        "sourceId": "HT-035",
+        "name": "Dolphin Hotel Safaga",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 36,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-037",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.765
+        ]
+      },
+      "properties": {
+        "uid": "hotel-037",
+        "sourceId": "HT-036",
+        "name": "The Palace House Apartments",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 37,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-038",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.96,
+          26.8
+        ]
+      },
+      "properties": {
+        "uid": "hotel-038",
+        "sourceId": "HT-037",
+        "name": "Hawaii Riviera Club Aqua Park",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 38,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-039",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.765
+        ]
+      },
+      "properties": {
+        "uid": "hotel-039",
+        "sourceId": "HT-038",
+        "name": "Safaga House",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 39,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-040",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.765
+        ]
+      },
+      "properties": {
+        "uid": "hotel-040",
+        "sourceId": "HT-039",
+        "name": "L'Oasis de Safaga Hotel",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 40,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-041",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.765
+        ]
+      },
+      "properties": {
+        "uid": "hotel-041",
+        "sourceId": "HT-040",
+        "name": "Seascape Stays",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 41,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-042",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.992,
+          26.857
+        ]
+      },
+      "properties": {
+        "uid": "hotel-042",
+        "sourceId": "HT-041",
+        "name": "Vesta Superior Villa II – Wadi Jebal",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 42,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-043",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.765
+        ]
+      },
+      "properties": {
+        "uid": "hotel-043",
+        "sourceId": "HT-042",
+        "name": "Hassany Hotel",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 43,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-044",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.765
+        ]
+      },
+      "properties": {
+        "uid": "hotel-044",
+        "sourceId": "HT-043",
+        "name": "Hrg Best Hotel",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 44,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-045",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.931881,
+          26.79193
+        ]
+      },
+      "properties": {
+        "uid": "hotel-045",
+        "sourceId": "HT-044",
+        "name": "El Manzil",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 45,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-046",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.765
+        ]
+      },
+      "properties": {
+        "uid": "hotel-046",
+        "sourceId": "HT-045",
+        "name": "Al Remal Port Hotel",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 46,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-047",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.765
+        ]
+      },
+      "properties": {
+        "uid": "hotel-047",
+        "sourceId": "HT-046",
+        "name": "Selena Bay Resort & Beach",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 47,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-048",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.765
+        ]
+      },
+      "properties": {
+        "uid": "hotel-048",
+        "sourceId": "HT-047",
+        "name": "Mo Asha",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 48,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-049",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.992,
+          26.857
+        ]
+      },
+      "properties": {
+        "uid": "hotel-049",
+        "sourceId": "HT-048",
+        "name": "Vesta Superior Villa IV – Wadi Jebal",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 49,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-050",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.765
+        ]
+      },
+      "properties": {
+        "uid": "hotel-050",
+        "sourceId": "HT-049",
+        "name": "Bayt Alwahih",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 50,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 19
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hotel-051",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          33.944,
+          26.765
+        ]
+      },
+      "properties": {
+        "uid": "hotel-051",
+        "sourceId": "HT-050",
+        "name": "L'Oasis de Safaga Apartments",
+        "kind": "hotel",
+        "group": "hotel",
+        "category": null,
+        "activityType": null,
+        "price": null,
+        "hours": null,
+        "description": null,
+        "contact": null,
+        "photoRef": null,
+        "sourceUrl": null,
+        "verified": null,
+        "verificationStatus": null,
+        "jsonFileRef": null,
+        "sourceFile": "Safaga_hotels(1).xlsx",
+        "sourceRow": 51,
+        "coordinateQuality": "shared",
+        "sharedCoordinateCount": 19
+      }
+    }
+  ]
+}

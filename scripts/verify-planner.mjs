@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import vm from 'node:vm';
+
+const require = createRequire(import.meta.url);
+const ts = require('typescript');
+const places = JSON.parse(readFileSync(new URL('../src/data/locations.geojson', import.meta.url), 'utf8')).features;
+const source = readFileSync(new URL('../src/lib/planning.ts', import.meta.url), 'utf8');
+const transpiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } });
+const exports = {};
+const context = { exports, URL, URLSearchParams, localStorage: { getItem: () => null, setItem: () => {} }, require(name) { if (name === './insights') return {straightLineKm(a,b) { const rad=Math.PI/180; const [x1,y1]=a.geometry.coordinates,[x2,y2]=b.geometry.coordinates; const dlat=(y2-y1)*rad,dlon=(x2-x1)*rad; const h=Math.sin(dlat/2)**2+Math.cos(y1*rad)*Math.cos(y2*rad)*Math.sin(dlon/2)**2; return 6371.0088*2*Math.asin(Math.min(1,Math.sqrt(h))); } }; throw Error(`Unknown ${name}`); } };
+vm.runInNewContext(transpiled.outputText, context);
+
+const hotel = places.find(p=>p.properties.sourceId==='HT-001');
+const activity = places.find(p=>p.properties.sourceId==='WND001');
+assert.ok(hotel && activity);
+const url = new URL(exports.hotelActivityDirectionsUrl(hotel, activity, 'driving'));
+assert.equal(url.hostname, 'www.google.com');
+assert.equal(url.pathname, '/maps/dir/');
+assert.equal(url.searchParams.get('api'), '1');
+assert.equal(url.searchParams.get('origin'), `${hotel.geometry.coordinates[1]},${hotel.geometry.coordinates[0]}`);
+assert.equal(url.searchParams.get('destination'), `${activity.geometry.coordinates[1]},${activity.geometry.coordinates[0]}`);
+assert.equal(url.searchParams.get('travelmode'), 'driving');
+assert.equal(new URL(exports.hotelActivityDirectionsUrl(hotel,activity,'walking')).searchParams.get('travelmode'),'walking');
+const w = exports.usdActivityPrice(activity);
+assert.ok(w);
+assert.equal(w.min, 50);
+assert.equal(w.max, 100);
+const noCurrency = places.find(p=>p.properties.sourceId==='BOT001');
+assert.equal(exports.usdActivityPrice(noCurrency), null);
+assert.equal(exports.haversineFromPoint(hotel.geometry.coordinates[1],hotel.geometry.coordinates[0],hotel),0);
+assert.ok(exports.localDistanceKm(hotel, activity)>0);
+assert.ok(exports.plannerHref(hotel).startsWith('#/planner?hotel='));
+assert.ok(exports.plannerHref(activity).startsWith('#/planner?activity='));
+console.log('Trip Planner: directions URLs, distance, USD parsing, and deep links OK.');
