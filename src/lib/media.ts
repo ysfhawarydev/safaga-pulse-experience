@@ -32,8 +32,7 @@ const images: Record<string, MediaAsset> = {
   palmRoyale: { filename:'Palm Royale Waterfall (109206637).jpeg', title:'Palm Royale resort waterfall', area:'Palm Royale resort', author:'see Commons file page', license:'see Commons file page', scope:'venue' },
 };
 
-/** Five different real regional views for the cinematic story. */
-export const sceneMedia: MediaAsset[] = [images.safagaBeach, images.reef, images.pier, images.palms, images.port];
+export const landingMedia = { coast: images.safagaBeach, reef: images.reef, pier: images.pier };
 export const parallaxMedia = images.marina;
 export const storyMedia: Record<string, MediaAsset> = {
   marine: images.reef, winds: images.pier, hotels: images.palms, nature: images.aerial, integrity: images.safagaBeach,

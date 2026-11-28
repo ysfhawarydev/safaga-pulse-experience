@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { Compass, ExternalLink, MapPin } from 'lucide-react';
 import type { Place } from '../types';
 import { displayName, photoNames } from '../lib/presentation';
-import { fileImage, filePage, mediaForPlace, parallaxMedia, type MediaAsset } from '../lib/media';
+import { fileImage, filePage, mediaForPlace } from '../lib/media';
 
 const localChecks = new Map<string, Promise<boolean>>();
 function checkLocalImage(path: string): Promise<boolean> {
@@ -112,19 +112,4 @@ export function PlaceGallery({ place, className = '' }: { place: Place; limit?: 
       ))}
     </div>
   );
-}
-
-export function EditorialImage({ asset, alt, className = '', creditLink = false }: { asset: MediaAsset; alt?: string; className?: string; creditLink?: boolean }) {
-  const [broken, setBroken] = useState(false);
-  return (
-    <div className={`commons-image editorial-image ${className}`}>
-      {!broken ? <img src={fileImage(asset, 1400)} alt={alt ?? asset.title} loading="lazy" onError={() => setBroken(true)} /> : <div className="editorial-image-fallback"><Compass size={30} /><strong>{asset.area}</strong></div>}
-      <div className="editorial-credit" title={`${asset.author} · ${asset.license}`}><span>{asset.area}</span>{creditLink ? <a href={filePage(asset)} target="_blank" rel="noopener noreferrer" aria-label="Image credits"><ExternalLink size={13}/></a> : <span aria-hidden="true">©</span>}</div>
-    </div>
-  );
-}
-
-/** Kept for older editorial sections; mapped to a curated Safaga image, never arbitrary search results. */
-export function QueryImage({ alt, className = '' }: { query: string; fallbackQueries?: string[]; alt: string; className?: string }) {
-  return <EditorialImage asset={parallaxMedia} alt={alt} className={className} />;
 }

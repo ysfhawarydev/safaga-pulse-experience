@@ -1,4 +1,13 @@
-# Technical audit
+# Architecture
+
+## Task 2 · Cinematic landing and lazy explorer
+
+- Vite renders one shared React landing template to static Arabic `/` and English `/en/` pages. The language link uses normal navigation. Semantic chapter sections, metadata, structured destination data and credits are present in the HTML before JavaScript. Absolute canonical and social media URLs depend on the eventual independent host.
+- The story runs from Soma Bay pier to Middle Reef, Safaga beach and a north-up coordinate preview. The preview plots the original workbook-derived points within a fixed coastal extent. Coincident records can share a dot and records outside that extent remain available in the explorer. Landmark callouts are tied to stable UIDs. Landing frames use responsive local WebP assets and CSS view timelines where supported. Reduced-motion settings and older browsers receive the static composition.
+- The landing controller recognizes chapter anchors and mounts React only for the explorer, place profiles and planner. MapLibre, the GeoJSON runtime and tool styles load on demand. Closing the tools returns to the atlas and restores focus to its map link. Former public editorial and redundant tab routes resolve to corresponding chapters. Existing map analysis, place and planner behavior remains in the retained tools.
+- Task 5 will introduce the fullscreen map and its transition. The Task 2 coordinate preview supplies geographic context and has no live tile or routing dependencies.
+
+## Task 1 · Baseline audit
 
 ## Application and entry points
 

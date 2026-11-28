@@ -2,7 +2,15 @@
 
 This project uses a small, curated list of *real* regional and venue photography from Wikimedia Commons. See `src/lib/media.ts` for individual filenames, authors and file-page URLs. Review each file's live license and attribution requirements before commercial deployment.
 
-Images of Safaga beaches, Middle Reef, Soma Bay, and Safaga port are **regional / editorial imagery**, used only as such. They are **not** photos of arbitrary hotels, diving clubs or operators.
+The cinematic landing serves responsive WebP versions of the following regional photographs. The display resizes, crops and color-grades the photographs. Each scene identifies its location and the footer links the originals and licenses.
+
+| Scene | Source | Attribution |
+| --- | --- | --- |
+| The horizon | [Pier in the Red Sea of Soma Bay, Egypt](https://commons.wikimedia.org/wiki/File:Pier_in_the_Red_Sea_of_Soma_Bay,_Egypt_(51223828649).jpg) | dronepicr, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| The reef | [Middle Reef in the Red Sea near Safaga, Egypt](https://commons.wikimedia.org/wiki/File:Middle_Reef_in_the_Red_Sea_near_Safaga,_Egypt_(51223823409).jpg) | dronepicr, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| The shore | [Safaga.jpg](https://commons.wikimedia.org/wiki/File:Safaga.jpg) | Thomas Depenbusch (Depi), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+
+Instrument Serif and Noto Naskh Arabic are distributed under the SIL Open Font License. Their notice files are in [public/film/fonts](public/film/fonts).
 
 Verified venue-specific matches currently curated:
 - Menaville Safaga Hotel & Resort — `Safaga - panoramio (3).jpg`.

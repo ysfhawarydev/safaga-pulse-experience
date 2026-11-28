@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Map, NavigationControl, LngLatBounds, type GeoJSONSource } from 'maplibre-gl';
+import "maplibre-gl/dist/maplibre-gl.css";
 import type { Place } from '../types';
 
 const basemap='https://tiles.openfreemap.org/styles/positron';

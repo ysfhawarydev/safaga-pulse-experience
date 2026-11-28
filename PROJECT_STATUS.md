@@ -1,5 +1,14 @@
 # Project status
 
+## Task 2 · Cinematic landing complete · 28 Nov 2026
+
+- Verified the clean independent checkout at `/home/Hawary/Projects/safaga-pulse-experience`, the Task 1 preparation commits and both reference diagrams. The sole remote is `ysfhawarydev/safaga-pulse-experience`, which GitHub confirmed is private. The tracked environment template has no key.
+- The Arabic and English landing pages tell the same four-part story with verified local photographs, CSS scroll motion and a workbook-derived plot. Articles, Discover, Analytics and Directory resolve to landing chapters. The map, profiles and planner load on demand. See [architecture](docs/ARCHITECTURE.md) and [photo credits](IMAGE_CREDITS.md).
+- Chromium screenshots and interaction checks covered 1440×900, 820×1180, 390×844 and 320×700 in both locales. Checked scene navigation, image loading, scroll-driven transforms, horizontal overflow, keyboard skip and focus, reduced motion and static rendering with JavaScript disabled. Corrected shoreline framing, tool launch with external fonts blocked, and map panel direction and action wrapping.
+- The explorer loaded in both languages with a WebGL canvas and provider fixtures. Verified style switching, filters, place selection, profile and planner deep links, and return focus to the atlas. Live map tiles, overlays and satellite were outside fixture coverage.
+- `npm run verify:data`, `npm run verify:planner`, `npm run typecheck`, `npm run build`, `npm run verify:landing` and `git diff --check` passed. The repository has no lint script. Initial JavaScript is 3.79 kB minified / 1.70 kB gzip and initial CSS is 10.65 kB / 3.24 kB gzip. Vite retains the size warning for the deferred MapLibre chunk.
+- The production dependency audit reported a critical advisory for the retained MapLibre version. Verify a patched version and provider behavior before publishing. [GitHub advisory](https://github.com/advisories/GHSA-jrc7-96c5-q579)
+
 ## Task 1 · Local preparation complete
 
 - Production source checkout: `/home/Hawary/Downloads/safaga-geoatlas-trip-planner`. Clean `main` at `e4e0ad2f4dab99b3fe76371f1c9c88a3907f6485`, matching its tracking ref and GitHub’s current `main`. The supplied `safaga-geoatlas-final-polish` folder had an empty sandbox-visible `.git`, so the verified checkout was used as the source.
@@ -20,9 +29,9 @@
 | `npm audit --omit=dev` | Advisory lookup blocked by npm registry DNS. No conclusion on current package advisories. |
 | Other checks | No lint, general test, browser suite or tracked CI configuration. Public production URL could not be fetched from this session. |
 
-## Next
+## Task 1 handoff
 
-Ready for local Task 2 landing-page work when requested. Complete remote setup when a GitHub writer is available. Confirm direct-path tie-breaks before GIS acceptance. Provider selection, asset rights, and commercial hosting are separate decisions before public launch.
+The preparation work cleared local landing-page implementation. Direct-path tie-breaks remain open before GIS acceptance. Provider selection, asset rights and commercial hosting require separate decisions before public launch.
 
 
 ## Task 1.1 · Persistence and publication
