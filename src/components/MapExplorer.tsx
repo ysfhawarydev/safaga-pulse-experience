@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Map, NavigationControl, GeolocateControl, FullscreenControl,
   ScaleControl, type GeoJSONSource,
-} from 'maplibre-gl';
+} from '../lib/maplibre';
 import { Layers3, LocateFixed, MapPinned, Map as MapIcon, Moon, Satellite, Flame, Ruler, X } from 'lucide-react';
 import type { Place, Lang, MapStyle } from '../types';
 import { asCollection, findCoordinateNeighbors } from '../lib/places';

@@ -10,7 +10,6 @@ import { PlaceGallery, PlaceImage } from './components/CommonsImage';
 import { mediaForPlace } from './lib/media';
 import { MapSidebar } from './components/MapSidebar';
 import { plannerHref } from './lib/planning';
-import 'maplibre-gl/dist/maplibre-gl.css';
 
 function open(place: Place) {
   window.location.hash = `/place/${place.properties.uid}`;

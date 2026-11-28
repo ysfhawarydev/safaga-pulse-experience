@@ -1,5 +1,13 @@
 # Project status
 
+## Task 2.1 · Security and integration checkpoint · 28 Nov 2026
+
+- Pinned MapLibre GL JS 6.20.0, the verified stable release. GHSA-jrc7-96c5-q579 affects versions through 6.4.0 and was patched in 6.4.1. Registry-backed `npm audit --json` returned zero vulnerabilities across the dependency tree. [Release](https://github.com/maplibre/maplibre-gl-js/releases/tag/v6.20.0) · [Advisory](https://github.com/advisories/GHSA-jrc7-96c5-q579)
+- Vite serves the separate MapLibre 6 worker as a hashed asset shared by the lazy explorer and planner. Initial JS remains 3.79 kB minified / 1.70 kB gzip and CSS remains 10.65 kB / 3.24 kB gzip. The deferred map chunk is 1,225.20 kB / 325.48 kB gzip, and the worker is 556.63 kB / approximately 159.33 kB gzip. Vite still warns about chunk size.
+- Live OpenFreeMap Liberty rendered Safaga streets, coastline, markers and visible OpenFreeMap, OpenMapTiles and OpenStreetMap attribution in Chromium. The style and six vector tile requests returned HTTP 200. One glyph request returned HTTP 404. Optional road and area overlays used fixtures for this run. MapTiler Satellite remained disabled because no browser key is configured. Its unauthenticated style request returned HTTP 403, so satellite imagery and attribution could not be checked.
+- Chromium fixture checks passed for marker rendering and clicks, place selection and profiles, map entry and return focus, style changes, and the planner hotel deep link, activity selection, canvas and directions link in both locales. Landing interactions, reduced motion and no-JavaScript content passed.
+- Build, typecheck, data, planner and static landing checks passed. All 95 records and both GIS diagrams match the Task 2 commit byte for byte.
+
 ## Task 2 · Cinematic landing complete · 28 Nov 2026
 
 - Verified the clean independent checkout at `/home/Hawary/Projects/safaga-pulse-experience`, the Task 1 preparation commits and both reference diagrams. The sole remote is `ysfhawarydev/safaga-pulse-experience`, which GitHub confirmed is private. The tracked environment template has no key.
