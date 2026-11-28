@@ -22,4 +22,12 @@
 
 ## Next
 
-Ready for local Task 2 landing-page work when requested. Complete remote setup when a GitHub writer is available. Resolve the GIS-08 source discrepancy and direct-path tie-breaks before GIS acceptance. Provider selection, asset rights, and commercial hosting are separate decisions before public launch.
+Ready for local Task 2 landing-page work when requested. Complete remote setup when a GitHub writer is available. Confirm direct-path tie-breaks before GIS acceptance. Provider selection, asset rights, and commercial hosting are separate decisions before public launch.
+
+
+## Task 1.1 · Persistence and publication
+
+- Verified the independent checkout, both commits through preparation commit `be053fc`, all five preparation documents, and both PNG fingerprints. The copy remains at `/tmp/safaga-pulse-experience`. The preferred `~/Projects/safaga-pulse-experience` destination is read-only in this session and the connected development host is offline. Retain the temporary copy until the permanent copy is verified.
+- GitHub CLI could not reach api.github.com. The intended repository remains private upon creation. Verify the authenticated owner, repository visibility, and sole remote before pushing.
+- Chrome 157 is installed. The sandbox blocked headless launch at Crashpad and previously blocked Vite loopback binding. No cached Playwright installation was found in the checked paths. Browser testing is unverified on the development host.
+- GIS-08 now requires the selected activity to be the geographic buffer center for hotel discovery. Both diagram labels remain recorded.
