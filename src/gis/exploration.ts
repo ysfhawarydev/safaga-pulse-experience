@@ -13,7 +13,7 @@ interface Results {
   ranking: Ranking;
   rankingMetrics: ValidatedMetrics | null;
   destination: DomainPlace | null;
-  route: { request: MetricsRequest; metrics: ValidatedMetrics | null } | null;
+  route: { failed?: boolean; request: MetricsRequest; metrics: ValidatedMetrics | null } | null;
 }
 type View = { step: 'origin'; pickOnMap: boolean } | { step: 'category'; origin: Origin } | Results;
 export type Problem = 'coordinate' | 'coverage' | 'radius' | 'denied' | 'timeout' | 'gps-unavailable' | 'metrics' | 'unreachable';
@@ -39,6 +39,8 @@ export type Action =
   | { type: 'rank'; ranking: Ranking }
   | { type: 'cross'; mode: Scope['kind'] }
   | { type: 'road'; purpose: 'direct' | 'selected'; objective: Objective }
+  | { type: 'retry-road' }
+  | { type: 'road-error'; id: number }
   | { type: 'response'; id: number; payload: unknown };
 
 function newResults(places: readonly DomainPlace[], origin: Origin, category: Category, scope: Scope, cross: boolean): Results {
@@ -57,7 +59,10 @@ export function transition(places: readonly DomainPlace[], state: Exploration, a
   });
   if (action.type === 'reset') return { ...initial, revision };
   if (action.type === 'back') {
-    const previous = state.history.at(-1);
+    let previous = state.history.at(-1);
+    if (previous?.step === 'results' && previous.route && !previous.route.metrics && !previous.route.failed) {
+      previous = { ...previous, route: { ...previous.route, request: { ...previous.route.request, id: revision } } };
+    }
     return previous ? { ...initial, view: previous, revision, history: state.history.slice(0, -1) } : { ...initial, revision };
   }
   if (action.type === 'replace' && v.step !== 'origin') return visit(initial.view);
@@ -93,9 +98,13 @@ export function transition(places: readonly DomainPlace[], state: Exploration, a
   function request(view: Results, purpose: MetricsRequest['purpose'], objective: Objective) {
     const targets = purpose === 'selected' ? (view.destination ? [view.destination] : []) : view.rows.map(row => row.place);
     if (!targets.length) return state;
+    // Workbook island/reserve coordinates have no verified mainland road access point.
+    const excluded = (place?: DomainPlace) => place?.group === 'nature' || place?.uid === 'activity-008';
+    const originUid = view.origin.method === 'place' ? view.origin.uid : null;
     const request: MetricsRequest = {
-      id: revision, origin: view.origin.point, originUid: view.origin.method === 'place' ? view.origin.uid : null, purpose, objective,
-      destinations: targets.map(({ uid, point }) => ({ uid, point })),
+      id: revision, origin: view.origin.point, originUid, purpose, objective,
+      originRoadExcluded: excluded(places.find(p => p.uid === originUid)),
+      destinations: targets.map(p => ({ uid: p.uid, point: p.point, roadExcluded: excluded(p) })),
     };
     return visit({ ...view, destination: purpose === 'direct' ? null : view.destination, route: { request, metrics: null } });
   }
@@ -104,7 +113,7 @@ export function transition(places: readonly DomainPlace[], state: Exploration, a
     case 'radius': {
       if (v.scope.kind !== 'radius') return state;
       const meters = radiusMeters(action.meters);
-      if (meters === null || (!v.cross && !presets.some(preset => preset === meters))) return fail('radius');
+      if (meters === null || (!v.cross && !presets.some(preset => preset === meters))) return { ...state, problem: 'radius' };
       return visit(newResults(places, v.origin, v.category, { kind: 'radius', meters }, v.cross));
     }
     case 'select':
@@ -130,11 +139,13 @@ export function transition(places: readonly DomainPlace[], state: Exploration, a
       return visit(view);
     }
     case 'road': return request(v, action.purpose, action.objective);
+    case 'retry-road': return v.route ? request(v, v.route.request.purpose, v.route.request.objective) : state;
+    case 'road-error':
     case 'response': {
       if (!v.route || v.route.metrics || action.id !== state.revision || action.id !== v.route.request.id) return state;
       const { request } = v.route;
-      const metrics = acceptMetrics(request, action.payload);
-      if (!metrics) return fail('metrics');
+      const metrics = action.type === 'response' ? acceptMetrics(request, action.payload) : null;
+      if (!metrics) return { ...fail('metrics'), view: { ...v, route: { request, metrics: null, failed: true } } };
       let destination = v.destination;
       if (request.purpose === 'direct') {
         const by = request.objective === 'fastest-time' ? 'driving-duration' : 'driving-distance';

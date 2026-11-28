@@ -39,12 +39,19 @@ const objectives = ['fastest-time', 'shortest-distance'];
 
 // Deterministic routing test double. The lowest time belongs to the longer road trip.
 function fixtureResponse(request) {
-  return {
+  const response = {
     requestId: request.id, objective: request.objective, provider: 'test-fixture',
     outcomes: request.destinations.map(({ uid }) => ({
       uid, metrics: uid === 'outside' ? null : uid.endsWith('1') ? { meters: 900, seconds: 60 } : { meters: 600, seconds: 90 },
     })),
   };
+  const unit = request.objective === 'fastest-time' ? 'seconds' : 'meters';
+  const winner = response.outcomes.filter(row => row.metrics).sort((a,b) => a.metrics[unit]-b.metrics[unit] || a.uid.localeCompare(b.uid))[0];
+  if (request.purpose !== 'ranking' && winner) {
+    const point = request.destinations.find(d => d.uid === winner.uid).point;
+    response.path = {uid:winner.uid,coordinates:[[request.origin.lng,request.origin.lat],[point.lng,point.lat]],originOffset:0,destinationOffset:0};
+  }
+  return response;
 }
 function resolve(requested) {
   const request = requested.view.route.request;
@@ -293,6 +300,7 @@ test('incomplete, duplicate, malformed or mismatched road batches cannot select 
   assert.equal(bad.problem, 'metrics');
   assert.equal(bad.view.destination, null);
   assert.equal(resolve(act(bad, road('direct', 'fastest-time'))).view.destination.uid, 'h1');
+  delete valid.path;
   for (const row of valid.outcomes) row.metrics = null;
   const disconnected = act(s, { type: 'response', id: r.id, payload: valid });
   assert.equal(disconnected.problem, 'unreachable');

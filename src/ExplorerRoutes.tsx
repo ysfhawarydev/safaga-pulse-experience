@@ -11,6 +11,7 @@ import { mediaForPlace } from './lib/media';
 import { MapSidebar } from './components/MapSidebar';
 import { NearbyPanel } from './components/NearbyPanel';
 import { normalizePlaces } from './gis/catalog';
+import { useRoadRouting } from './gis/roads/useRoadRouting';
 import { initial, transition, type Action, type Exploration } from './gis/exploration';
 import { plannerHref, readHotelQuotes } from './lib/planning';
 
@@ -156,6 +157,7 @@ export function Explorer({ lang }: { lang: Lang }) {
   const [nearby, setNearby] = useState(false);
   const catalog = useMemo(() => normalizePlaces(places, readHotelQuotes()), []);
   const [exploration, send] = useReducer((state: Exploration, action: Action) => transition(catalog, state, action), initial);
+  useRoadRouting(nearby, exploration, send);
   const view = exploration.view;
   const rows = view.step === 'results' ? view.rows : null;
   const nearbyMarkers = useMemo(() => rows ? rows.map(row => sourceByUid.get(row.place.uid)!) : places, [rows]);
@@ -189,7 +191,7 @@ export function Explorer({ lang }: { lang: Lang }) {
         />}
 
         <div className="workspace-map">
-          <MapExplorer lang={lang} directory={!nearby} visible={nearby ? nearbyMarkers : items}
+          <MapExplorer lang={lang} roadPath={nearby && view.step === 'results' ? view.route?.metrics?.path : undefined} directory={!nearby} visible={nearby ? nearbyMarkers : items}
             selected={nearby ? (view.step === 'results' ? sourceByUid.get(view.destination?.uid ?? '') ?? null : null) : selected}
             onSelect={nearby ? p => send({ type: 'select', uid: p.properties.uid }) : select}
             onMapOrigin={nearby && view.step === 'origin' && view.pickOnMap ? (lat, lng) => send({ type: 'point', method: 'map', lat, lng }) : null}

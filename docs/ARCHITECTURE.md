@@ -1,5 +1,10 @@
 # Architecture
 
+## Task 4 · Regional road routing
+
+The existing metrics contract now carries an objective-specific path for a direct winner or explicit target. A dedicated worker loads a static OSM car graph on the first driving request. It performs directed, turn-aware, multi-target Dijkstra searches and keeps a bounded in-memory cache. The reducer validates complete outcomes, geometry ownership and endpoint offsets before accepting a result. MapLibre fits the resulting road line and reinstalls it after style changes. See [regional driving routes](ROAD_ROUTING.md) for source, licensing, alternatives, profile, limits and reproduction.
+
+
 ## Task 3 · GIS core
 
 - The lazy explorer offers a directory and a nearby-search workspace. `src/gis/exploration.ts` owns origin acquisition, category, candidate scope, rankings, selected destination and each outgoing request. Back restores up to 64 in-memory views. Reset, directory exit and unmount release the search history. GPS uses one user-initiated browser fix and stores no coordinates in browser storage or URLs.

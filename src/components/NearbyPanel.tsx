@@ -1,3 +1,4 @@
+import graphDownload from '../gis/roads/safaga.json.gz?url';
 import { useEffect, useRef, useState, type Dispatch } from 'react';
 import type { Lang, PlaceProperties } from '../types';
 import { groupLabels, t } from '../lib/i18n';
@@ -80,6 +81,12 @@ export function NearbyPanel({ lang, catalog, state, send }: Props) {
   const methods = { gps: 'GPS', map: l('Map point', 'نقطة على الخريطة'), manual: l('Coordinates', 'الإحداثيات'), place: '' };
   const objectiveLabel = (o: Objective) => o === 'fastest-time' ? l('Fastest time', 'أسرع وقت') : l('Shortest distance', 'أقصر مسافة');
   const unavailable = l('Unavailable', 'غير متاح');
+  const route = v.step === 'results' ? v.route : null;
+  const loading = route && !route.metrics && !route.failed;
+  const path = route?.metrics?.path;
+  const driving = path && route?.metrics?.byUid.get(path.uid);
+  const number = new Intl.NumberFormat(lang, { maximumFractionDigits:1 });
+
   return <aside className="atlas-sidebar nearby-panel" aria-label={l('Nearby search', 'البحث عن الأماكن القريبة')}>
     <div className="atlas-sidebar-scroll">
       <h2>{l('Nearby search', 'البحث عن الأماكن القريبة')}</h2>
@@ -138,7 +145,21 @@ export function NearbyPanel({ lang, catalog, state, send }: Props) {
         {!!v.rows.length && <fieldset><legend>{l('Find nearest by road', 'اكتشف الأقرب عبر الطرق')}</legend>
           {(['fastest-time','shortest-distance'] as const).map(objective => <button key={objective} onClick={() => send({ type: 'road', purpose: 'direct', objective })}>{objectiveLabel(objective)}</button>)}
         </fieldset>}
-        {v.route && !v.route.metrics && <p role="status">{objectiveLabel(v.route.request.objective)} · {l('Road routing unavailable.', 'التوجيه عبر الطرق غير متاح.')}</p>}
+        {loading && <p role="status">{l('Evaluating road connections…', 'جارٍ حساب مسارات الطرق…')}</p>}
+        {route?.failed && <div role="status">{l('Evaluation incomplete. No winner confirmed.', 'لم يكتمل التقييم. لم يُحدد المكان الأقرب.')}
+          <button onClick={() => send({type:'retry-road'})}>{l('Retry routing', 'أعد حساب المسار')}</button></div>}
+        {route?.metrics && <div className="road-summary" role="status">
+          <strong>{objectiveLabel(route.request.objective)}</strong>
+          <p>{l('Reachable', 'يمكن الوصول إليه')} · {[...route.metrics.byUid.values()].filter(Boolean).length} / {route.request.destinations.length}</p>
+          <small>{l('Public roads within 40 m of each endpoint. Off-road gaps are excluded.', 'طرق عامة ضمن ٤٠ مترًا من كل نقطة. المسافة خارج الطريق غير محسوبة.')}</small>
+          {path && driving && <>
+            <p>{l('Road length', 'طول الطريق')} · {number.format(driving.meters)} {l('m', 'م')}<br/>
+              {l('Estimated driving time', 'زمن القيادة التقديري')} · {number.format(driving.seconds/60)} {l('min', 'دقيقة')}</p>
+            <p>{l('Blue origin · red destination · purple road endpoints', 'البداية بالأزرق · الوجهة بالأحمر · نقطتا الطريق بالبنفسجي')}</p>
+            <p>{l('Distance to mapped road at start / end', 'البعد عن الطريق عند البداية / النهاية')} · {number.format(path.originOffset)} / {number.format(path.destinationOffset)} {l('m', 'م')}</p>
+          </>}
+          <small>{l('Road snapshot', 'تاريخ بيانات الطرق')} · {route.metrics.provider} · <a href="https://www.openstreetmap.org/copyright">ODbL</a> · <a href={graphDownload} download>{l('Download graph', 'تنزيل شبكة الطرق')}</a></small>
+        </div>}
         {v.destination && <section className="nearby-destination">
           <h3 tabIndex={-1} ref={destinationHeading}>{l('Destination', 'الوجهة')} · {v.destination.name.translations[lang] ?? v.destination.name.original}</h3>
           <button onClick={() => send({ type: 'close-details' })}>{l('Clear destination', 'إلغاء تحديد الوجهة')}</button>
@@ -154,6 +175,12 @@ export function NearbyPanel({ lang, catalog, state, send }: Props) {
         {v.scope.kind === 'radius' && <ul>{orderedResults(v).map(row => {
           const unit = v.ranking.by === 'driving-duration' ? l('s', 'ث') : l('m', 'م');
           let value = unavailable;
+          if (v.ranking.by === 'driving-duration' || v.ranking.by === 'driving-distance') {
+            if (v.rankingMetrics?.byUid.get(row.place.uid) === null) value = l('Unreachable on this network', 'لا يمكن الوصول عبر هذه الشبكة');
+            else if (route?.request.purpose === 'ranking' && loading) value = l('Calculating…', 'جارٍ الحساب…');
+            else if (route?.failed && route.request.purpose === 'ranking') value = l('Evaluation failed', 'تعذر التقييم');
+            else value = l('Unknown', 'غير معروف');
+          }
           if (row.value !== null) {
             if (v.ranking.by === 'rating' && row.place.rating) value = `${row.place.rating.value}/${row.place.rating.scale}`;
             else if (v.ranking.by === 'cost') value = `${row.value} USD`;

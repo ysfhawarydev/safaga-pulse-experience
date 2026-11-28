@@ -5,6 +5,7 @@ import {
 } from '../lib/maplibre';
 import { Layers3, LocateFixed, MapPinned, Map as MapIcon, Moon, Satellite, Flame, Ruler, X } from 'lucide-react';
 import type { Place, Lang, MapStyle } from '../types';
+import type { RoadPath } from '../gis/routing';
 import { bufferPolygon, distanceMeters, type Coordinates } from '../gis/geography';
 import { asCollection } from '../lib/places';
 import { t } from '../lib/i18n';
@@ -73,11 +74,12 @@ interface Props {
   onMapOrigin: ((lat: number, lng: number) => void) | null;
   origin: Coordinates | null;
   radius: number | null;
+  roadPath?: RoadPath;
   directory: boolean;
   fitRequest: number;
 }
 
-export function MapExplorer({ lang, visible, selected, onSelect, onMapOrigin, origin, radius, directory, fitRequest }: Props) {
+export function MapExplorer({ lang, visible, selected, onSelect, onMapOrigin, origin, radius, directory, roadPath, fitRequest }: Props) {
   const ui = t(lang);
   const container = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<Map | null>(null);
@@ -95,6 +97,20 @@ export function MapExplorer({ lang, visible, selected, onSelect, onMapOrigin, or
     }
     return { type: 'FeatureCollection', features };
   }, [origin, radius]);
+  const routeData = useMemo<GeoJSON.FeatureCollection>(() => {
+    const features: GeoJSON.Feature[] = [];
+    if (roadPath && selected) {
+      const line = roadPath.coordinates;
+      features.push({ type:'Feature', properties:{}, geometry:{ type:'LineString', coordinates:line } });
+      for (const coordinates of [line[0],line[line.length-1]]) {
+        features.push({ type:'Feature', properties:{ role:'snap' }, geometry:{ type:'Point', coordinates } });
+      }
+      features.push({ type:'Feature', properties:{ role:'destination' }, geometry:selected.geometry });
+    }
+    return { type:'FeatureCollection', features };
+  },[roadPath,selected]);
+  const latestRoute = useRef(routeData);
+  latestRoute.current = routeData;
   const latestOverlay = useRef(overlay);
   latestOverlay.current = overlay;
   const [style, setStyle] = useState<MapStyle>('streets');
@@ -213,6 +229,14 @@ export function MapExplorer({ lang, visible, selected, onSelect, onMapOrigin, or
           'circle-stroke-color': '#ffdf93', 'circle-stroke-width': 4,
         },
       });
+      map.addSource('road-route', {type:'geojson', data:latestRoute.current,
+        attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'});
+      map.addLayer({id:'driving-route',type:'line',source:'road-route',filter:['==','$type','LineString'],
+        paint:{'line-color':'#792f99','line-width':5},layout:{'line-join':'round','line-cap':'round'}});
+      map.addLayer({id:'road-destination',type:'circle',source:'road-route',filter:['==','role','destination'],
+        paint:{'circle-color':'#b03759','circle-radius':10,'circle-stroke-color':'white','circle-stroke-width':2}});
+      map.addLayer({id:'road-snaps',type:'circle',source:'road-route',filter:['==','role','snap'],
+        paint:{'circle-color':'#792f99','circle-radius':4,'circle-stroke-color':'white','circle-stroke-width':1}});
       map.addLayer({ id: 'search-origin', type: 'circle', source: 'search-area', filter: ['==', '$type', 'Point'],
         paint: { 'circle-color': '#174d76', 'circle-radius': 6, 'circle-stroke-width': 2, 'circle-stroke-color': '#fff' } });
     };
@@ -318,7 +342,7 @@ export function MapExplorer({ lang, visible, selected, onSelect, onMapOrigin, or
     if (map && appliedStyleRef.current !== style) {
       appliedStyleRef.current = style;
       setMapLoading(true);
-      map.setStyle(styleUrl(style));
+      map.setStyle(styleUrl(style), { diff:false });
       setMapError(false);
     }
   }, [style]);
@@ -327,8 +351,20 @@ export function MapExplorer({ lang, visible, selected, onSelect, onMapOrigin, or
     const map = mapRef.current;
     if (!map) return;
     if (map.getLayer('selected-ring')) map.setFilter('selected-ring', ['==', ['get', 'uid'], selected?.properties.uid ?? '']);
-    if (selected) map.flyTo({ center: selected.geometry.coordinates as [number, number], zoom: Math.max(map.getZoom(), 16.2), duration: 950 });
-  }, [selected]);
+    if (selected && !roadPath) map.flyTo({ center: selected.geometry.coordinates as [number, number], zoom: Math.max(map.getZoom(), 16.2), duration: 950 });
+  }, [selected, roadPath]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    (map.getSource('road-route') as GeoJSONSource | undefined)?.setData(routeData);
+    if (!roadPath || !origin || !selected) return;
+    let west = origin.lng, east = west, south = origin.lat, north = south;
+    for (const [lng,lat] of [...roadPath.coordinates, selected.geometry.coordinates]) {
+      west=Math.min(west,lng); east=Math.max(east,lng); south=Math.min(south,lat); north=Math.max(north,lat);
+    }
+    map.fitBounds([[west,south],[east,north]],{padding:48,maxZoom:17,animate:false});
+  }, [roadPath, routeData, selected, origin]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -407,7 +443,7 @@ export function MapExplorer({ lang, visible, selected, onSelect, onMapOrigin, or
         </div>
         {measuring && <div className="measure-info"><Ruler size={16}/><span>{measurementKm !== null ? `Straight-line: ${measurementKm.toFixed(2)} km` : 'Click two points to measure straight-line distance'}</span><button onClick={resetMeasure} aria-label="Reset measurement"><X size={14}/></button></div>}
         <div className="map-legend"><span><i className="dot turquoise" />{ui.legendActivity}</span><span><i className="dot gold" />{ui.legendHotel}</span></div>
-        {mapError && <div className="map-warning atlas-map-retry" role="status"><span>{ui.layerError}</span><button type="button" onClick={() => { setMapError(false); setMapLoading(true); mapRef.current?.setStyle(styleUrl(style)); }}>{lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}</button></div>}
+        {mapError && <div className="map-warning atlas-map-retry" role="status"><span>{ui.layerError}</span><button type="button" onClick={() => { setMapError(false); setMapLoading(true); mapRef.current?.setStyle(styleUrl(style), { diff:false }); }}>{lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}</button></div>}
         <div className="map-corner-tag"><MapPinned size={13} /> SAFAGA · EGYPT</div>
       </div>
       {!MAPTILER_KEY && <p className="map-provider-note">{ui.satelliteKey}</p>}
