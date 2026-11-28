@@ -1,5 +1,15 @@
 # Project status
 
+## Task 3 · GIS core, spatial search and ranking · 28 Nov 2026
+
+- **Implemented.** The bilingual explorer accepts consented GPS, decimal coordinates, a map click or a workbook place as the origin. It supports all-category and category-specific WGS84 search, seven geographic radii, custom cross-category radii, nearest geographic selection, full source records, origin replacement, back and reset. Both hotel/activity directions start their next leg at the selected record. Road requests distinguish direct discovery, explicit targets and ranking.
+- **Acceptance.** GIS-01, GIS-02 and GIS-05 pass. GIS-03 and GIS-07 through GIS-09 have verified geographic and state behavior. GIS-04 and GIS-06 have fixture-tested request contracts. All live road selection, route geometry and objective verification remain pending Task 4. [GIS matrix](docs/GIS_WORKFLOW.md)
+- **Tests.** `npm run verify:gis` passed 46/46 tests. Coverage includes the 14 hotel/activity preset boundaries, independent WGS84 reference distances, numeric radii, cost comparability, missing values, empty lists, both cross-category modes, both objectives, repeated legs and stale responses. `npm run verify:data`, `npm run verify:planner`, `npm run typecheck`, `npm run build` and `npm run verify:landing` passed. Registry-backed `npm audit` reported zero vulnerabilities.
+- **Browser.** Chromium exercised the English desktop and Arabic mobile GIS workflows with fixture map tiles and simulated location permissions. Both covered denial and recovery, all four origin methods, manual validation, source details, custom radius, both cross-category directions and unavailable road metrics. Pixel checks confirmed the geographic buffer outline after a basemap change in each locale. The existing landing regression passed in both languages at 1440, 820, 390 and 320 px, including keyboard, reduced motion, no-JavaScript content and legacy navigation checks.
+- **Data.** All 95 source features, both spreadsheets and both reference images match baseline `c120b14`. The dataset has 50 hotels, 45 activities, zero hospitals, eight rating snapshots and 40 unitless activity price entries. Shared coordinates, the northern outlier, missing translations, source photos and current comparable prices remain enrichment gaps.
+- **Delivery.** GeographicLib 2.2.0 loads with the explorer. MapLibre remains pinned to 6.20.0. Landing JS is 3.79 kB minified / 1.70 kB gzip and CSS is 10.65 kB / 3.24 kB gzip. Vite retains its size warning for the deferred map chunk. [Architecture and coverage decisions](docs/ARCHITECTURE.md)
+
+
 ## Task 2.1 · Security and integration checkpoint · 28 Nov 2026
 
 - Pinned MapLibre GL JS 6.20.0, the verified stable release. GHSA-jrc7-96c5-q579 affects versions through 6.4.0 and was patched in 6.4.1. Registry-backed `npm audit --json` returned zero vulnerabilities across the dependency tree. [Release](https://github.com/maplibre/maplibre-gl-js/releases/tag/v6.20.0) · [Advisory](https://github.com/advisories/GHSA-jrc7-96c5-q579)

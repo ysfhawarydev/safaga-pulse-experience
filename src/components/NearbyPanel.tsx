@@ -1,0 +1,169 @@
+import { useEffect, useRef, useState, type Dispatch } from 'react';
+import type { Lang, PlaceProperties } from '../types';
+import { groupLabels, t } from '../lib/i18n';
+import { type Category, type DomainPlace, nightlyUSD } from '../gis/catalog';
+import { coverage, maxRadius, presets } from '../gis/geography';
+import { orderedResults, type Action, type Exploration, type Problem } from '../gis/exploration';
+import type { Objective } from '../gis/routing';
+import type { Ranking } from '../gis/search';
+
+type Props = { lang: Lang; catalog: DomainPlace[]; state: Exploration; send: Dispatch<Action> };
+
+const issues: Record<Problem, [string, string]> = {
+  coordinate: ['Enter valid decimal coordinates.', 'أدخل إحداثيات عشرية صحيحة.'],
+  coverage: ['Choose an origin within the study area.', 'اختر نقطة بداية داخل نطاق الدراسة.'],
+  radius: ['Enter a radius within the displayed limits.', 'أدخل نصف قطر ضمن الحدود المعروضة.'],
+  denied: ['Location permission was denied. Enter coordinates or choose a place.', 'لم يُسمح بتحديد الموقع. أدخل الإحداثيات أو اختر مكانًا.'],
+  timeout: ['Location timed out. Retry or choose another method.', 'انتهت مهلة تحديد الموقع. حاول مجددًا أو اختر طريقة أخرى.'],
+  'gps-unavailable': ['Location is unavailable. Enter coordinates or choose a place.', 'تعذر تحديد الموقع. أدخل الإحداثيات أو اختر مكانًا.'],
+  metrics: ['Road metrics could not be verified.', 'تعذر التحقق من بيانات الطريق.'],
+  unreachable: ['No driveable connection was found.', 'لم يُعثر على اتصال عبر شبكة الطرق.'],
+};
+
+function RecordDetails({ place, lang }: { place: DomainPlace; lang: Lang }) {
+  const ui = t(lang);
+  const ar = lang === 'ar';
+  const labels: Record<keyof PlaceProperties, string> = {
+    uid: ar ? 'المعرّف' : 'UID', name: ar ? 'الاسم' : 'Name', sourceId: ui.sourceRef, kind: ar ? 'النوع' : 'Kind',
+    group: ar ? 'المجموعة' : 'Group', category: ui.category, activityType: ui.activityTypeLabel,
+    price: ui.price, hours: ui.hours, description: ui.description, contact: ui.contact, photoRef: ui.photoRefLabel,
+    sourceUrl: ui.source, verified: ui.showVerified, verificationStatus: ui.verificationStatusLabel,
+    jsonFileRef: ui.jsonRefLabel, sourceFile: ar ? 'ملف المصدر' : 'Workbook', sourceRow: ar ? 'الصف' : 'Row',
+    coordinateQuality: ui.qualityLabel, sharedCoordinateCount: ar ? 'عدد السجلات في الموقع' : 'Records at coordinate',
+  };
+  const missing = ar ? 'غير متاح' : 'Unavailable';
+  return <details><summary>{ar ? 'بيانات السجل ومصادره' : 'Full record and sources'}</summary><dl>
+    <dt>{ui.coordinates}</dt><dd dir="ltr">{place.point.lat}, {place.point.lng}</dd>
+    {Object.entries(place.source.properties).map(([key, value]) => <div key={key}>
+      <dt>{labels[key as keyof PlaceProperties]}</dt><dd dir="auto">{value == null ? missing : String(value)}</dd>
+    </div>)}
+    <dt>{ar ? 'تقييم المسافرين' : 'Traveller rating'}</dt>
+    <dd>{place.rating ? <a href={place.rating.url} target="_blank" rel="noreferrer">{place.rating.value}/{place.rating.scale} · {place.rating.provider} · {place.rating.date}</a> : missing}</dd>
+  </dl></details>;
+}
+
+export function NearbyPanel({ lang, catalog, state, send }: Props) {
+  const ar = lang === 'ar';
+  const l = (en: string, arabic: string) => ar ? arabic : en;
+  const [lat, setLat] = useState(''), [lng, setLng] = useState('');
+  const [custom, setCustom] = useState('');
+  const v = state.view;
+  const categories: Category[] = ['all', ...new Set(catalog.flatMap(place => [place.kind, place.group]))];
+  function categoryLabel(category: Category) {
+    if (category === 'all') return l('All categories', 'جميع الفئات');
+    if (category === 'activity') return l('Activities', 'الأنشطة');
+    if (category === 'hospital') return l('Hospitals', 'المستشفيات');
+    return groupLabels[lang][category];
+  }
+  function gps() {
+    const id = Symbol();
+    send({ type: 'gps-start', id });
+    if (!navigator.geolocation) return send({ type: 'gps-error', id, problem: 'gps-unavailable' });
+    try {
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => send({ type: 'gps-fix', id, lat: coords.latitude, lng: coords.longitude }),
+        e => send({ type: 'gps-error', id, problem: e.code === 1 ? 'denied' : e.code === 3 ? 'timeout' : 'gps-unavailable' }),
+        { maximumAge: 0, timeout: 12000, enableHighAccuracy: true },
+      );
+    } catch { send({ type: 'gps-error', id, problem: 'gps-unavailable' }); }
+  }
+  const ranks: Record<Ranking['by'], string> = {
+    geographic: l('Geographic distance', 'المسافة الجغرافية'), cost: l('Personal quote · USD/night', 'السعر الشخصي · دولار/ليلة'),
+    rating: l('Traveller rating', 'تقييم المسافرين'), 'driving-distance': l('Driving distance', 'مسافة القيادة'),
+    'driving-duration': l('Estimated driving time', 'زمن القيادة المقدّر'),
+  };
+  const destinationHeading = useRef<HTMLHeadingElement>(null);
+  const destinationUid = v.step === 'results' ? v.destination?.uid : undefined;
+  useEffect(() => { if (destinationUid) destinationHeading.current?.focus(); }, [destinationUid]);
+  const origin = v.step !== 'origin' ? v.origin : null;
+  const placeOrigin = origin?.method === 'place' ? catalog.find(p => p.uid === origin.uid) : null;
+  const methods = { gps: 'GPS', map: l('Map point', 'نقطة على الخريطة'), manual: l('Coordinates', 'الإحداثيات'), place: '' };
+  const objectiveLabel = (o: Objective) => o === 'fastest-time' ? l('Fastest time', 'أسرع وقت') : l('Shortest distance', 'أقصر مسافة');
+  const unavailable = l('Unavailable', 'غير متاح');
+  return <aside className="atlas-sidebar nearby-panel" aria-label={l('Nearby search', 'البحث عن الأماكن القريبة')}>
+    <div className="atlas-sidebar-scroll">
+      <h2>{l('Nearby search', 'البحث عن الأماكن القريبة')}</h2>
+      <div className="nearby-actions">
+        <button disabled={!state.history.length && state.gpsId === null} onClick={() => send({ type: 'back' })}>{l('Back one step', 'الخطوة السابقة')}</button>
+        <button onClick={() => { setLat(''); setLng(''); setCustom(''); send({ type: 'reset' }); }}>{l('Reset search', 'بدء بحث جديد')}</button>
+      </div>
+      {state.problem && <p role="alert">{issues[state.problem][ar ? 1 : 0]}</p>}
+      {v.step === 'origin' ? <section>
+        <h3>{l('Choose an origin', 'اختر نقطة البداية')}</h3>
+        <p>{l('Study area', 'نطاق الدراسة')} <bdi>{coverage.south}–{coverage.north}° N · {coverage.west}–{coverage.east}° E</bdi></p>
+        <div className="nearby-actions">
+          <button onClick={gps}>{l('Use my location', 'استخدم موقعي')}</button>
+          <button aria-pressed={v.pickOnMap} onClick={() => send({ type: 'map-pick' })}>{l('Pick on map', 'اختر من الخريطة')}</button>
+        </div>
+        {state.gpsId !== null && <p role="status">{l('Waiting for your location…', 'جارٍ تحديد موقعك…')}</p>}
+        {v.pickOnMap && <p role="status">{l('Click a point on the map.', 'انقر على نقطة في الخريطة.')}</p>}
+        <form noValidate onSubmit={e => { e.preventDefault(); send({ type: 'point', method: 'manual', lat, lng }); }}>
+          <label>{l('Latitude', 'خط العرض')}<input dir="ltr" inputMode="decimal" value={lat} onChange={e => setLat(e.target.value)} /></label>
+          <label>{l('Longitude', 'خط الطول')}<input dir="ltr" inputMode="decimal" value={lng} onChange={e => setLng(e.target.value)} /></label>
+          <button>{l('Use coordinates', 'استخدم الإحداثيات')}</button>
+        </form>
+        <label>{l('Start at a place', 'ابدأ من مكان مسجل')}<select value="" onChange={e => send({ type: 'place-origin', uid: e.target.value })}>
+          <option value="" disabled>{l('Choose a place', 'اختر مكانًا')}</option>
+          {catalog.map(p => <option key={p.uid} value={p.uid}>{p.name.translations[lang] ?? p.name.original} · {p.uid}</option>)}
+        </select></label>
+      </section> : <section>
+        <p>{l('Origin', 'البداية')} · <strong>{placeOrigin?.name.original ?? methods[v.origin.method]}</strong><br/>
+          <bdi>{v.origin.point.lat.toFixed(5)}, {v.origin.point.lng.toFixed(5)}</bdi></p>
+        <button onClick={() => send({ type: 'replace' })}>{l('Replace origin', 'تغيير نقطة البداية')}</button>
+        {(v.step === 'category' || !v.cross) && <label>{t(lang).category}
+          <select value={v.step === 'category' ? '' : v.category} onChange={e => send({ type: 'category', category: e.target.value as Category })}>
+            <option value="" disabled>{l('Choose a category', 'اختر فئة')}</option>
+            {categories.map(c => <option key={c} value={c}>{categoryLabel(c)}</option>)}
+          </select></label>}
+      </section>}
+      {v.step === 'results' && <section>
+        <h3>{categoryLabel(v.category)}</h3>
+        {v.scope.kind === 'radius' ? <>
+          <label>{l('Geographic radius', 'نصف القطر الجغرافي')}<select value={v.scope.meters} onChange={e => send({ type: 'radius', meters: e.target.value })}>
+            {Array.from(new Set<number>([...presets, v.scope.meters])).sort((a,b) => a-b).map(n => <option key={n} value={n}>{n} {l('m', 'م')}</option>)}
+          </select></label>
+          {v.cross && <form noValidate onSubmit={e => { e.preventDefault(); send({ type: 'radius', meters: custom }); }}>
+            <label>{l('Custom radius (m)', 'نصف قطر مخصص (م)')} · 1–{maxRadius}<input inputMode="decimal" value={custom} onChange={e => setCustom(e.target.value)} /></label>
+            <button>{l('Apply radius', 'تطبيق النطاق')}</button>
+          </form>}
+          <label>{l('Rank by', 'ترتيب حسب')}<select value={v.ranking.by} onChange={e => {
+            const by = e.target.value as Ranking['by'];
+            send({ type: 'rank', ranking: by === 'cost' ? { by, basis: nightlyUSD } : { by } });
+          }}>{Object.entries(ranks).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+          {v.ranking.by === 'cost' && <p>{l('Only saved USD nightly quotes have a comparable unit. Activity prices omit their billing unit.', 'تتوفر وحدة مقارنة لأسعار الليلة المسجلة بالدولار فقط. لا يذكر المصدر وحدة تسعير الأنشطة.')}</p>}
+          <button disabled={!v.rows.length} onClick={() => send({ type: 'nearest' })}>{l('Select geographically nearest', 'اختر الأقرب جغرافيًا')}</button>
+        </> : <p>{l('Nearest by road across this category', 'الأقرب عبر الطرق في هذه الفئة')}</p>}
+        <p role="status">{l('Candidates', 'الأماكن المرشحة')} · {v.rows.length}</p>
+        {!v.rows.length && <p>{l('No matching places.', 'لا توجد أماكن مطابقة.')}</p>}
+        {!!v.rows.length && <fieldset><legend>{l('Find nearest by road', 'اكتشف الأقرب عبر الطرق')}</legend>
+          {(['fastest-time','shortest-distance'] as const).map(objective => <button key={objective} onClick={() => send({ type: 'road', purpose: 'direct', objective })}>{objectiveLabel(objective)}</button>)}
+        </fieldset>}
+        {v.route && !v.route.metrics && <p role="status">{objectiveLabel(v.route.request.objective)} · {l('Road routing unavailable.', 'التوجيه عبر الطرق غير متاح.')}</p>}
+        {v.destination && <section className="nearby-destination">
+          <h3 tabIndex={-1} ref={destinationHeading}>{l('Destination', 'الوجهة')} · {v.destination.name.translations[lang] ?? v.destination.name.original}</h3>
+          <button onClick={() => send({ type: 'close-details' })}>{l('Clear destination', 'إلغاء تحديد الوجهة')}</button>
+          <RecordDetails lang={lang} place={v.destination} />
+          <fieldset><legend>{l('Route to this place', 'المسار إلى هذا المكان')}</legend>
+            {(['fastest-time','shortest-distance'] as const).map(objective => <button key={objective} onClick={() => send({ type: 'road', purpose: 'selected', objective })}>{objectiveLabel(objective)}</button>)}
+          </fieldset>
+          {v.destination.kind !== 'hospital' && <fieldset><legend>{v.destination.kind === 'hotel' ? l('Find activities from this hotel', 'ابحث عن أنشطة من هذا الفندق') : l('Find hotels from this activity', 'ابحث عن فنادق من هذا النشاط')}</legend>
+            <button onClick={() => send({ type: 'cross', mode: 'radius' })}>{l('Within a radius', 'داخل نطاق جغرافي')}</button>
+            <button onClick={() => send({ type: 'cross', mode: 'nearest-road' })}>{l('Nearest on the road', 'الأقرب عبر الطرق')}</button>
+          </fieldset>}
+        </section>}
+        {v.scope.kind === 'radius' && <ul>{orderedResults(v).map(row => {
+          const unit = v.ranking.by === 'driving-duration' ? l('s', 'ث') : l('m', 'م');
+          let value = unavailable;
+          if (row.value !== null) {
+            if (v.ranking.by === 'rating' && row.place.rating) value = `${row.place.rating.value}/${row.place.rating.scale}`;
+            else if (v.ranking.by === 'cost') value = `${row.value} USD`;
+            else value = `${row.value.toFixed(1)} ${unit}`;
+          }
+          return <li key={row.place.uid}><button onClick={() => send({ type: 'select', uid: row.place.uid })}>
+            <strong dir="auto">{row.place.name.translations[lang] ?? row.place.name.original}</strong><small>{ranks[v.ranking.by]} · {value}</small>
+          </button></li>;
+        })}</ul>}
+      </section>}
+    </div>
+  </aside>;
+}

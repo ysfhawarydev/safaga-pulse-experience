@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useReducer, useState } from 'react';
 import { ArrowUpLeft, Compass, ExternalLink, Hotel, MapPin, Navigation, Star, Waves, X } from 'lucide-react';
 import type { GroupFilter, Lang, Place } from './types';
 import { filterPlaces, findCoordinateNeighbors, googleMapsDirectionsUrl, googleMapsPlaceUrl, places } from './lib/places';
@@ -9,7 +9,12 @@ import { MapExplorer } from './components/MapExplorer';
 import { PlaceGallery, PlaceImage } from './components/CommonsImage';
 import { mediaForPlace } from './lib/media';
 import { MapSidebar } from './components/MapSidebar';
-import { plannerHref } from './lib/planning';
+import { NearbyPanel } from './components/NearbyPanel';
+import { normalizePlaces } from './gis/catalog';
+import { initial, transition, type Action, type Exploration } from './gis/exploration';
+import { plannerHref, readHotelQuotes } from './lib/planning';
+
+const sourceByUid = new Map(places.map(place => [place.properties.uid, place]));
 
 function open(place: Place) {
   window.location.hash = `/place/${place.properties.uid}`;
@@ -148,6 +153,12 @@ export function Explorer({ lang }: { lang: Lang }) {
   const [verified, setVerified] = useState(false);
   const [priced, setPriced] = useState(false);
   const [selected, setSelected] = useState<Place | null>(null);
+  const [nearby, setNearby] = useState(false);
+  const catalog = useMemo(() => normalizePlaces(places, readHotelQuotes()), []);
+  const [exploration, send] = useReducer((state: Exploration, action: Action) => transition(catalog, state, action), initial);
+  const view = exploration.view;
+  const rows = view.step === 'results' ? view.rows : null;
+  const nearbyMarkers = useMemo(() => rows ? rows.map(row => sourceByUid.get(row.place.uid)!) : places, [rows]);
   const [fit, setFit] = useState(0);
   const [tab, setTab] = useState<'overview' | 'snapshot' | 'reviews'>('overview');
   const items = useMemo(() => filterPlaces(places, { search, group, verifiedOnly: verified, pricedOnly: priced }), [search, group, verified, priced]);
@@ -165,17 +176,27 @@ export function Explorer({ lang }: { lang: Lang }) {
         level={1}
         subtitle={lang === 'ar' ? 'صفّ الأماكن واختر موقعًا لعرض تفاصيله أو مراجعاته أو اتجاهات الوصول إليه.' : 'Filter the map, inspect places, and jump to directions or reviews in one flow.'}
       />
+      <div className="nearby-actions explorer-modes">
+        <button aria-pressed={!nearby} onClick={() => { setNearby(false); send({ type: 'reset' }); }}>{lang === 'ar' ? 'دليل الأماكن' : 'Place directory'}</button>
+        <button aria-pressed={nearby} onClick={() => setNearby(true)}>{lang === 'ar' ? 'البحث حول نقطة بداية' : 'Search around an origin'}</button>
+      </div>
       <div className="workspace">
-        <MapSidebar
+        {nearby ? <NearbyPanel lang={lang} catalog={catalog} state={exploration} send={send} /> : <MapSidebar
           lang={lang} allPlaces={places} visible={items} selected={selected}
           search={search} group={group} verified={verified} priced={priced}
           onSearch={setSearch} onGroup={setGroup} onVerified={setVerified}
           onPriced={setPriced} onSelect={select} onFit={() => setFit((value) => value + 1)}
-        />
+        />}
 
         <div className="workspace-map">
-          <MapExplorer lang={lang} visible={items} selected={selected} onSelect={select} onCoordinateGroup={() => {}} fitRequest={fit} />
-          {selected ? (
+          <MapExplorer lang={lang} directory={!nearby} visible={nearby ? nearbyMarkers : items}
+            selected={nearby ? (view.step === 'results' ? sourceByUid.get(view.destination?.uid ?? '') ?? null : null) : selected}
+            onSelect={nearby ? p => send({ type: 'select', uid: p.properties.uid }) : select}
+            onMapOrigin={nearby && view.step === 'origin' && view.pickOnMap ? (lat, lng) => send({ type: 'point', method: 'map', lat, lng }) : null}
+            origin={nearby && view.step !== 'origin' ? view.origin.point : null}
+            radius={nearby && view.step === 'results' && view.scope.kind === 'radius' ? view.scope.meters : null}
+            fitRequest={nearby ? 0 : fit} />
+          {!nearby && selected ? (
             <div className="map-selection clean-selection">
               <div className="selection-head">
                 <span>{selected.properties.sourceId} / {groupLabels[lang][selected.properties.group]}</span>

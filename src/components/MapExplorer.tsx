@@ -5,7 +5,8 @@ import {
 } from '../lib/maplibre';
 import { Layers3, LocateFixed, MapPinned, Map as MapIcon, Moon, Satellite, Flame, Ruler, X } from 'lucide-react';
 import type { Place, Lang, MapStyle } from '../types';
-import { asCollection, findCoordinateNeighbors } from '../lib/places';
+import { bufferPolygon, distanceMeters, type Coordinates } from '../gis/geography';
+import { asCollection } from '../lib/places';
 import { t } from '../lib/i18n';
 
 const OPEN_STYLES: Record<Exclude<MapStyle, 'satellite'>, string> = {
@@ -14,12 +15,6 @@ const OPEN_STYLES: Record<Exclude<MapStyle, 'satellite'>, string> = {
   dark: 'https://tiles.openfreemap.org/styles/dark',
 };
 const MAPTILER_KEY = import.meta.env.VITE_MAPTILER_KEY?.trim() ?? '';
-function straightDistance(a: [number, number], b: [number, number]) {
-  const r = Math.PI / 180;
-  const dlat = (b[1] - a[1]) * r, dlon = (b[0] - a[0]) * r;
-  const v = Math.sin(dlat/2)**2 + Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dlon/2)**2;
-  return 6371.0088*2*Math.atan2(Math.sqrt(v), Math.sqrt(1-v));
-}
 function styleUrl(style: MapStyle): string {
   if (style !== 'satellite') return OPEN_STYLES[style];
   return `https://api.maptiler.com/maps/satellite/style.json?key=${encodeURIComponent(MAPTILER_KEY)}`;
@@ -75,11 +70,14 @@ interface Props {
   visible: Place[];
   selected: Place | null;
   onSelect: (place: Place) => void;
-  onCoordinateGroup: (places: Place[]) => void;
+  onMapOrigin: ((lat: number, lng: number) => void) | null;
+  origin: Coordinates | null;
+  radius: number | null;
+  directory: boolean;
   fitRequest: number;
 }
 
-export function MapExplorer({ lang, visible, selected, onSelect, onCoordinateGroup, fitRequest }: Props) {
+export function MapExplorer({ lang, visible, selected, onSelect, onMapOrigin, origin, radius, directory, fitRequest }: Props) {
   const ui = t(lang);
   const container = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<Map | null>(null);
@@ -87,7 +85,18 @@ export function MapExplorer({ lang, visible, selected, onSelect, onCoordinateGro
   const selectedIdRef = useRef(selected?.properties.uid ?? '');
   const appliedStyleRef = useRef<MapStyle>('streets');
   const latestSelect = useRef(onSelect);
-  const latestGroup = useRef(onCoordinateGroup);
+  const mapPick = useRef(onMapOrigin);
+  mapPick.current = onMapOrigin;
+  const overlay = useMemo<GeoJSON.FeatureCollection>(() => {
+    const features: GeoJSON.Feature[] = [];
+    if (origin) {
+      features.push({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [origin.lng, origin.lat] } });
+      if (radius !== null) features.push({ type: 'Feature', properties: {}, geometry: bufferPolygon(origin, radius) });
+    }
+    return { type: 'FeatureCollection', features };
+  }, [origin, radius]);
+  const latestOverlay = useRef(overlay);
+  latestOverlay.current = overlay;
   const [style, setStyle] = useState<MapStyle>('streets');
   const [mapError, setMapError] = useState(false);
   const [mapLoading, setMapLoading] = useState(true);
@@ -111,7 +120,6 @@ export function MapExplorer({ lang, visible, selected, onSelect, onCoordinateGro
   latestItems.current = visible;
   selectedIdRef.current = selected?.properties.uid ?? '';
   latestSelect.current = onSelect;
-  latestGroup.current = onCoordinateGroup;
 
   // Map instance is created once. Styles can be changed without losing markers.
   useEffect(() => {
@@ -128,10 +136,6 @@ export function MapExplorer({ lang, visible, selected, onSelect, onCoordinateGro
     mapRef.current = map;
     map.addControl(new NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right');
     map.addControl(new FullscreenControl(), 'top-right');
-    map.addControl(new GeolocateControl({
-      positionOptions: { enableHighAccuracy: true },
-      trackUserLocation: true,
-    }), 'top-right');
     map.addControl(new ScaleControl({ maxWidth: 130, unit: 'metric' }), 'bottom-left');
 
     const installLayers = () => {
@@ -170,6 +174,11 @@ export function MapExplorer({ lang, visible, selected, onSelect, onCoordinateGro
           'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', 0.35, '#add9ce', 0.7, '#4da8a0', 1, '#176d77']
         }
       });
+      map.addSource('search-area', { type: 'geojson', data: latestOverlay.current });
+      map.addLayer({ id: 'search-buffer', type: 'fill', source: 'search-area', filter: ['==', '$type', 'Polygon'],
+        paint: { 'fill-color': '#206d92', 'fill-opacity': 0.12 } });
+      map.addLayer({ id: 'search-boundary', type: 'line', source: 'search-area', filter: ['==', '$type', 'Polygon'],
+        paint: { 'line-color': '#206d92', 'line-width': 2 } });
       map.addLayer({id:'measure-line', type:'line', source:'atlas-measure',paint:{'line-color':'#d28444','line-width':4,'line-dasharray':[2,1]}});
       map.addLayer({id:'measure-dots', type:'circle', source:'atlas-measure',paint:{'circle-color':'#d28444','circle-radius':7,'circle-stroke-color':'#fff','circle-stroke-width':2}});
       map.addLayer({
@@ -204,32 +213,39 @@ export function MapExplorer({ lang, visible, selected, onSelect, onCoordinateGro
           'circle-stroke-color': '#ffdf93', 'circle-stroke-width': 4,
         },
       });
+      map.addLayer({ id: 'search-origin', type: 'circle', source: 'search-area', filter: ['==', '$type', 'Point'],
+        paint: { 'circle-color': '#174d76', 'circle-radius': 6, 'circle-stroke-width': 2, 'circle-stroke-color': '#fff' } });
     };
     map.on('style.load', installLayers);
     map.on('idle', () => setMapLoading(false));
     map.on('click', 'place-clusters', async (event) => {
-      if (measuringRef.current) return;
+      if (measuringRef.current || mapPick.current) return;
       const feature = event.features?.[0];
       if (!feature || feature.geometry.type !== 'Point') return;
       const source = map.getSource('locations') as GeoJSONSource | undefined;
       if (!source) return;
       const id = Number(feature.properties?.cluster_id);
+      const itemsAtClick = latestItems.current;
       try {
         const zoom = await source.getClusterExpansionZoom(id);
+        if (mapRef.current !== map || source !== map.getSource('locations') ||
+            itemsAtClick !== latestItems.current || mapPick.current) return;
         map.easeTo({ center: feature.geometry.coordinates as [number, number], zoom: Math.min(zoom + 0.3, 17) });
       } catch { /* Style may have changed during the request. */ }
     });
     map.on('click', 'place-point', (event) => {
-      if (measuringRef.current) return;
+      if (measuringRef.current || mapPick.current) return;
       const feature = event.features?.[0];
       const uid = feature?.properties?.uid as string | undefined;
       const place = latestItems.current.find((item) => item.properties.uid === uid);
       if (!place) return;
       latestSelect.current(place);
-      const allNeighbors = findCoordinateNeighbors(place);
-      if (allNeighbors.length > 1) latestGroup.current(allNeighbors);
     });
     map.on('click', event => {
+      if (mapPick.current) {
+        mapPick.current(event.lngLat.lat, event.lngLat.lng);
+        return;
+      }
       if (!measuringRef.current) return;
       const next: [number, number] = [event.lngLat.lng, event.lngLat.lat];
       measureCoordinates.current = measureCoordinates.current.length >= 2 ? [next] : [...measureCoordinates.current, next];
@@ -237,7 +253,10 @@ export function MapExplorer({ lang, visible, selected, onSelect, onCoordinateGro
       const features: GeoJSON.Feature[] = pts.map(coordinates => ({ type:'Feature',properties:{},geometry:{type:'Point',coordinates} }));
       if (pts.length===2) features.push({type:'Feature',properties:{},geometry:{type:'LineString', coordinates:pts}});
       (map.getSource('atlas-measure') as GeoJSONSource | undefined)?.setData({type:'FeatureCollection', features});
-      setMeasurementKm(pts.length===2?straightDistance(pts[0],pts[1]):null);
+      if (pts.length === 2) {
+        const [[lngA, latA], [lngB, latB]] = pts;
+        setMeasurementKm(distanceMeters({ lat: latA, lng: lngA }, { lat: latB, lng: lngB }) / 1000);
+      } else setMeasurementKm(null);
     });
     for (const layer of ['place-clusters', 'place-point']) {
       map.on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
@@ -269,10 +288,30 @@ export function MapExplorer({ lang, visible, selected, onSelect, onCoordinateGro
 
   useEffect(() => {
     const map = mapRef.current;
+    if (!map || !directory) return;
+    const locate = new GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true });
+    map.addControl(locate, 'top-right');
+    return () => { if (mapRef.current === map) map.removeControl(locate); };
+  }, [directory]);
+
+  useEffect(() => {
+    const map = mapRef.current;
     if (!map) return;
     (map.getSource('locations') as GeoJSONSource | undefined)?.setData(geojson);
     (map.getSource('density-points') as GeoJSONSource | undefined)?.setData(geojson);
   }, [geojson]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    (map.getSource('search-area') as GeoJSONSource | undefined)?.setData(overlay);
+    if (!origin) return;
+    const polygon = overlay.features[1]?.geometry;
+    if (polygon?.type === 'Polygon') {
+      const xs = polygon.coordinates[0].map(p => p[0]), ys = polygon.coordinates[0].map(p => p[1]);
+      map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 38, maxZoom: 16, animate: false });
+    } else map.jumpTo({ center: [origin.lng, origin.lat], zoom: 13 });
+  }, [overlay, origin]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -286,14 +325,9 @@ export function MapExplorer({ lang, visible, selected, onSelect, onCoordinateGro
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !selected) return;
-    const coordinates = selected.geometry.coordinates as [number, number];
-    map.flyTo({ center: coordinates, zoom: Math.max(map.getZoom(), 16.2), essential: true, duration: 950 });
-    const highlight = () => {
-      if (map.getLayer('selected-ring')) map.setFilter('selected-ring', ['==', ['get', 'uid'], selected.properties.uid]);
-    };
-    highlight();
-    map.once('style.load', highlight);
+    if (!map) return;
+    if (map.getLayer('selected-ring')) map.setFilter('selected-ring', ['==', ['get', 'uid'], selected?.properties.uid ?? '']);
+    if (selected) map.flyTo({ center: selected.geometry.coordinates as [number, number], zoom: Math.max(map.getZoom(), 16.2), duration: 950 });
   }, [selected]);
 
   useEffect(() => {
@@ -321,8 +355,15 @@ export function MapExplorer({ lang, visible, selected, onSelect, onCoordinateGro
   }, [showAreas, style]);
   useEffect(() => {
     const canvas = mapRef.current?.getCanvas();
-    if (canvas) canvas.style.cursor = measuring ? 'crosshair' : '';
-  }, [measuring]);
+    if (canvas) canvas.style.cursor = measuring || onMapOrigin ? 'crosshair' : '';
+  }, [measuring, onMapOrigin]);
+  const pickingOrigin = onMapOrigin !== null;
+  useEffect(() => {
+    if (pickingOrigin) {
+      setMeasuring(false);
+      resetMeasure();
+    }
+  }, [pickingOrigin]);
   function resetMeasure() {
     measureCoordinates.current = [];
     setMeasurementKm(null);
@@ -362,7 +403,7 @@ export function MapExplorer({ lang, visible, selected, onSelect, onCoordinateGro
           <button type="button" className={density ? 'active' : ''} onClick={() => setDensity(v => !v)} title="Spatial density of mapped places"><Flame size={16}/> Density</button>
           <button type="button" className={showRoads ? 'active' : ''} onClick={() => setShowRoads(v => !v)} title="Toggle OSM roads overlay"><MapIcon size={16}/> Roads</button>
           <button type="button" className={showAreas ? 'active' : ''} onClick={() => setShowAreas(v => !v)} title="Toggle area polygons"><Layers3 size={16}/> Areas</button>
-          <button type="button" className={measuring ? 'active' : ''} onClick={() => {setMeasuring(v => !v);resetMeasure();}} title="Straight-line distance tool"><Ruler size={16}/> Measure</button>
+          <button type="button" disabled={pickingOrigin} className={measuring ? 'active' : ''} onClick={() => {setMeasuring(v => !v);resetMeasure();}} title="Straight-line distance tool"><Ruler size={16}/> Measure</button>
         </div>
         {measuring && <div className="measure-info"><Ruler size={16}/><span>{measurementKm !== null ? `Straight-line: ${measurementKm.toFixed(2)} km` : 'Click two points to measure straight-line distance'}</span><button onClick={resetMeasure} aria-label="Reset measurement"><X size={14}/></button></div>}
         <div className="map-legend"><span><i className="dot turquoise" />{ui.legendActivity}</span><span><i className="dot gold" />{ui.legendHotel}</span></div>

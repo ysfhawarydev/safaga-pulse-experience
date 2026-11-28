@@ -121,3 +121,23 @@
   font-size: clamp(1.8rem, 3vw, 2.65rem);
   line-height: 1.15;
 }
+
+.film-tool .explorer-modes { margin-block: 0 1rem; }
+.film-tool .nearby-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.film-tool .nearby-panel { color: #193f42; }
+.film-tool .nearby-panel section { margin-block: 1rem; }
+.film-tool .nearby-panel h2, .film-tool .nearby-panel h3 { margin-block: .8rem .5rem; }
+.film-tool .nearby-panel label { display: grid; gap: .25rem; margin-block: .65rem; }
+.film-tool .nearby-panel input, .film-tool .nearby-panel select { width: 100%; min-width: 0; padding: .55rem; border: 1px solid #97b5ae; border-radius: 6px; background: white; color: #193f42; }
+.film-tool .nearby-actions button, .film-tool .nearby-panel button { padding: .5rem .75rem; border: 1px solid #98b5b0; border-radius: 6px; color: #193f42; background: #fff; cursor: pointer; }
+.film-tool .nearby-actions [aria-pressed=true] { color: white; background: #20585a; }
+.film-tool .nearby-panel button:disabled { opacity: .55; cursor: default; }
+.film-tool .nearby-panel fieldset { min-width: 0; margin-block: .75rem; border: 1px solid #cadad5; }
+.film-tool .nearby-panel fieldset button { margin: .2rem; }
+.film-tool .nearby-panel summary { cursor: pointer; }
+.film-tool .nearby-panel dd { margin: 0 0 .4rem; overflow-wrap: anywhere; }
+.film-tool .nearby-panel dt { font-weight: bold; }
+.film-tool .nearby-panel ul { padding: 0; list-style: none; }
+.film-tool .nearby-panel li button { width: 100%; text-align: start; margin-block: .18rem; }
+.film-tool .nearby-panel small { display: block; }
+.film-tool .nearby-panel :focus-visible, .film-tool .explorer-modes :focus-visible { outline: 3px solid #186c93; outline-offset: 2px; }
