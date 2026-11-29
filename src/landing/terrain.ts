@@ -1,64 +1,4 @@
-const bounds = { west: 33.61, north: 26.99, east: 34.22, south: 26.52 };
-const extent = [60.62, 52.06] as const;
-type Vec = readonly [number, number, number];
-type Camera = { eye: Vec; forward: Vec; right: Vec; up: Vec; fx: number; fy: number; shift: number };
-type Scene = { draw: (progress: number, width: number, height: number) => Camera; dispose: () => void };
-
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const cross = (a: Vec, b: Vec): Vec =>
-  [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const subtract = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const normalize = (v: Vec): Vec => {
-  const length = Math.hypot(...v);
-  return [v[0] / length, v[1] / length, v[2] / length];
-};
-
-export function smooth(from: number, to: number, progress: number) {
-  const value = Math.min(1, Math.max(0, (progress - from) / (to - from)));
-  return value * value * (3 - 2 * value);
-}
-
-function framing(progress: number, width: number, height: number, desert: boolean): Camera {
-  const narrow = width <= 810;
-  const travel = smooth(0, 1, progress);
-  const dive = smooth(.06, .96, progress);
-  const angle = (desert ? mix(115, 63, travel) : mix(151, 113, travel)) * Math.PI / 180;
-  const target: Vec = desert ? [
-    mix(-12, -19, travel), .85, mix(-2.8, 2.2, travel),
-  ] : [
-    mix(narrow ? 4.2 : 3.8, narrow ? .8 : -2.8, travel),
-    0,
-    mix(narrow ? -3.5 : -2.8, narrow ? -.3 : .7, travel),
-  ];
-  const distance = desert ? mix(21, 15, dive) : mix(narrow ? 13 : 16, narrow ? 21 : 24, dive);
-  const altitude = desert ? mix(9.4, 4.5, dive) : mix(narrow ? 32 : 36, narrow ? 8.9 : 11.1, dive);
-  const eye: Vec = [target[0] + Math.sin(angle) * distance, altitude, target[2] + Math.cos(angle) * distance];
-  const forward = normalize(subtract(target, eye));
-  const right = normalize(cross(forward, [0, 1, 0]));
-  const up = cross(right, forward);
-  const fov = (desert ? mix(narrow ? 57 : 47, narrow ? 49 : 38, dive) : mix(narrow ? 55 : 46, narrow ? 48 : 40, dive)) * Math.PI / 180;
-  const fy = 1 / Math.tan(fov / 2);
-  return { eye, forward, right, up, fy, fx: fy * height / width, shift: desert ? -.10 : narrow ? .12 : 0 };
-}
-
-export function geographicPoint(longitude: number, latitude: number, altitude = 0): Vec {
-  return [
-    ((longitude - bounds.west) / (bounds.east - bounds.west) - .5) * extent[0],
-    altitude,
-    ((bounds.north - latitude) / (bounds.north - bounds.south) - .5) * extent[1],
-  ];
-}
-
-export function project(camera: Camera, point: Vec, width: number, height: number) {
-  const delta = subtract(point, camera.eye);
-  const depth = dot(delta, camera.forward);
-  return {
-    x: (1 + dot(delta, camera.right) * camera.fx / depth) * width / 2,
-    y: (1 - dot(delta, camera.up) * camera.fy / depth - camera.shift) * height / 2,
-    depth,
-  };
-}
+import { extent, type TerrainFrame } from './timeline.ts';
 
 // The model and label projection share the same local metric grid. North is -Z.
 const vertex = `#version 300 es
@@ -67,7 +7,8 @@ layout(location=0) in vec2 aUv;
 uniform sampler2D uElevation;
 uniform vec3 uEye, uRight, uUp, uForward;
 uniform vec2 uFocal, uExtent;
-uniform float uShift, uRelief;
+uniform vec2 uShift;
+uniform float uRelief;
 out vec2 vUv;
 out vec3 vWorld, vNormal;
 out float vElevation;
@@ -98,7 +39,7 @@ void main() {
   vWorld = vec3(xy.x, max(0., vElevation) * uRelief, xy.y);
   vec3 delta = vWorld - uEye;
   float depth = dot(delta, uForward);
-  gl_Position = vec4(dot(delta, uRight) * uFocal.x, dot(delta, uUp) * uFocal.y + uShift * depth,
+  gl_Position = vec4(dot(delta, uRight) * uFocal.x + uShift.x * depth, dot(delta, uUp) * uFocal.y + uShift.y * depth,
                       depth * 1.00089 - .16007, depth);
 }`;
 
@@ -203,7 +144,7 @@ export async function loadTerrain() {
   return Promise.all([loadImage('/expedition/elevation.png'), loadImage('/expedition/sentinel.webp')]);
 }
 
-export function createTerrain(gl: WebGL2RenderingContext, assets: HTMLImageElement[], compact: boolean, mode: 'coast' | 'desert' = 'coast'): Scene {
+export function createTerrain(gl: WebGL2RenderingContext, assets: HTMLImageElement[], compact: boolean) {
   const resources: (() => void)[] = [];
   const dispose = () => { for (const release of resources.reverse()) release(); resources.length = 0; };
   try {
@@ -238,8 +179,6 @@ export function createTerrain(gl: WebGL2RenderingContext, assets: HTMLImageEleme
     gl.uniform1i(uniforms.uElevation, 0);
     gl.uniform1i(uniforms.uColor, 1);
     gl.uniform2f(uniforms.uExtent, ...extent);
-    const desert = mode === 'desert';
-    gl.uniform1f(uniforms.uDesert, Number(desert));
 
     const columns = compact ? 192 : 390;
     const rows = compact ? 164 : 334;
@@ -269,9 +208,7 @@ export function createTerrain(gl: WebGL2RenderingContext, assets: HTMLImageEleme
     gl.enable(gl.DEPTH_TEST);
 
     return {
-      draw(progress, width, height) {
-        const camera = framing(progress, width, height, desert);
-        const natural = desert ? 1 : smooth(.16, .94, progress);
+      draw({ camera, natural, desert, relief }: TerrainFrame) {
         gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -280,11 +217,11 @@ export function createTerrain(gl: WebGL2RenderingContext, assets: HTMLImageEleme
         gl.uniform3f(uniforms.uRight, ...camera.right);
         gl.uniform3f(uniforms.uUp, ...camera.up);
         gl.uniform2f(uniforms.uFocal, camera.fx, camera.fy);
-        gl.uniform1f(uniforms.uShift, camera.shift);
+        gl.uniform2f(uniforms.uShift, camera.shiftX, camera.shiftY);
         gl.uniform1f(uniforms.uNatural, natural);
-        gl.uniform1f(uniforms.uRelief, desert ? mix(2.22, 2.61, progress) : mix(1.95, 2.4, natural));
+        gl.uniform1f(uniforms.uDesert, desert);
+        gl.uniform1f(uniforms.uRelief, relief);
         gl.drawElements(gl.TRIANGLES, triangles.length, gl.UNSIGNED_INT, 0);
-        return camera;
       },
       dispose,
     };

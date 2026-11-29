@@ -11,6 +11,7 @@ import { initial, transition } from '../gis/exploration';
 import { RoadClient } from '../gis/roads/client';
 import { ChartBase, chartPath, chartPoint } from './chart';
 import { atlasPlace, selectPlaces, shortDistance } from './places';
+import { publishSelection } from './scene-selection';
 import type { Lang } from '../types';
 
 const origins = ['hotel-003', 'activity-035', 'hotel-010', 'activity-004'];
@@ -43,7 +44,14 @@ function FieldLab({ lang }: { lang: Lang }) {
   const visible = result?.key === key ? result : undefined;
   const activePath = visible?.rows?.find(row => row.objective === showObjective)?.path;
   const [x, y] = chartCoordinates(origin);
-  const ring = bufferPolygon(origin.point, radius).coordinates[0];
+  const ring = useMemo(() => bufferPolygon(origin.point, radius).coordinates[0], [origin, radius]);
+  useEffect(() => publishSelection('intelligence', {
+    point: [origin.point.lng, origin.point.lat],
+    related: target && [target.point.lng, target.point.lat],
+    results: rows.map(({ place }) => [place.point.lng, place.point.lat]),
+    ring,
+    route: activePath?.coordinates,
+  }), [origin, target, rows, ring, activePath]);
   const mapped = [...ring, ...(activePath?.coordinates ?? [])].map(chartPoint);
   const extent = Math.max(43, ...mapped.map(([px,py]) => Math.max(Math.abs(px - x), Math.abs(py - y)))) * 1.49;
   const viewBox = `${x - extent * 1.34} ${y - extent} ${extent * 2.68} ${extent * 2}`;

@@ -32,21 +32,83 @@ async function createPage(options) {
   return { context, page:await context.newPage() };
 }
 
-async function position(page, id, fraction, offset = 0) {
-  await page.evaluate(({id,fraction,offset}) => {
-    const section = document.getElementById(id);
-    const stage = section.querySelector('[data-stage]');
-    const top = scrollY + section.getBoundingClientRect().top;
-    const scrub = stage ? (section.offsetHeight - stage.offsetHeight) * fraction : 0;
-    scrollTo({top:top + scrub - offset,behavior:'instant'});
-  },{id,fraction,offset});
+const chapterIds = ['surface','shore','reef','desert','activities','stays','intelligence','atlas','ending'];
+const handoffs = [
+  [.14,.48,.86], [1.47,1.75,2.03], [2.39,2.68,2.98], [3.42,3.73,4.03],
+  [4.65,4.94,5.18], [5.61,5.91,6.22], [6.73,7.0,7.26], [7.36,7.66,7.94],
+];
+const stageSelector = '[data-expedition-stage]';
+
+async function phaseScroll(page, phase) {
+  await page.waitForFunction(({stageSelector,chapterIds,phase}) => {
+    const stage = document.querySelector(stageSelector);
+    if (stage.dataset.settled === 'true' && Math.abs(Number(stage.dataset.phase) - phase) < .0016) return true;
+    const header = document.querySelector('.lc-masthead').offsetHeight;
+    const max = document.documentElement.scrollHeight-innerHeight;
+    const anchors = chapterIds.map((id,i) => i === 0 ? 0 : i === 8 ? max : Math.min(max,
+      document.getElementById(id).getBoundingClientRect().top + scrollY - header));
+    const i = Math.floor(phase);
+    const top = Math.round(anchors[i] + ((anchors[i + 1] ?? anchors[i]) - anchors[i]) * (phase-i));
+    if (Math.abs(top - scrollY) >= 1) scrollTo({top,behavior:'instant'});
+    return false;
+  }, {stageSelector,chapterIds,phase});
 }
 
-const checkProgress = (page,id,key,p) => page.waitForFunction(({id,key,p}) => {
-  const section = document.getElementById(id);
-  const value = Number((section.dataset[key] ?? section.querySelector('[data-water]')?.dataset[key]) || '-1');
-  return Math.abs(value - p) < .012;
-},{id,key,p});
+async function sample(page) {
+  return page.locator(stageSelector).evaluate(node => ({
+    frame: node.dataset.frame,
+    anchor: ['--datum-x','--datum-y'].map(property => node.style.getPropertyValue(property)),
+    bitmap: node.querySelector('canvas').toDataURL(),
+    scrollY,
+  }));
+}
+
+async function keepPosition(page, control, action) {
+  await control.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(()=>scrollY);
+  const paints = Number(await page.locator(stageSelector).getAttribute('data-paints'));
+  await action();
+  await page.waitForFunction(({stageSelector,paints}) => Number(document.querySelector(stageSelector).dataset.paints) > paints,
+    {stageSelector,paints});
+  const after = await page.evaluate(()=>scrollY);
+  assert.ok(Math.abs(after - before) <= 1, `Selection does not move the reader (${before} → ${after})`);
+}
+
+async function continuity(page, save, full) {
+  // Mount interactive content before validating the same geometry for both passes.
+  await phaseScroll(page,6.31);
+  await page.locator('[data-lab-radius]').waitFor();
+  await settle(page);
+  await phaseScroll(page,8);
+  await phaseScroll(page,0);
+  const viewport = await page.locator(stageSelector).boundingBox();
+  assert.equal(viewport.y, 0);
+  const handle = await page.locator(stageSelector).elementHandle();
+  const points = full ? handoffs.flat() : handoffs.map(group => group[1]);
+  const forward = new Map();
+  for (const phase of points) {
+    await phaseScroll(page,phase);
+    forward.set(phase, await sample(page));
+    await save(`down-${phase}`);
+  }
+  await phaseScroll(page,8);
+  for (const phase of [...points].reverse()) {
+    await phaseScroll(page,phase);
+    const original = forward.get(phase);
+    const current = await sample(page);
+    assert.equal(current.frame,original.frame,`Camera and selection at ${phase}`);
+    assert.deepEqual(current.anchor,original.anchor,`Registration at ${phase}`);
+    assert.equal(current.scrollY,original.scrollY);
+    assert.ok(current.bitmap === original.bitmap,`Canvas pixels at ${phase}`);
+    await save(`up-${phase}`);
+  }
+  assert.ok(await handle.evaluate(node=>node.isConnected && node.querySelector('canvas').isConnected));
+  assert.equal(await page.locator(stageSelector).count(),1);
+  assert.equal((await page.locator(stageSelector).boundingBox()).y,0);
+  await phaseScroll(page,8);
+  await phaseScroll(page,0);
+  return points.length;
+}
 
 async function scan(page) {
   if (!axeSource) return;
@@ -86,60 +148,52 @@ try {
       if (response.status() >= 400 && response.url().startsWith(origin)) broken.push(response.url());
     });
     await page.goto(origin + (en ? '/en/' : '/'));
-    await page.locator('[data-water=surface][data-live]').waitFor();
+    const stage = page.locator(stageSelector);
+    await stage.waitFor({state:'visible'});
     await settle(page);
     const header = page.locator('.lc-masthead');
     assert.equal(await page.locator('html').getAttribute('dir'), en ? 'ltr' : 'rtl');
     assert.ok((await header.locator('.lc-atlas-link').boundingBox()).height >= 44);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
-    assert.ok(!requests.some(url=>/ExplorerRoutes|maplibre|safaga\.json-|sentinel\.webp|(?:reef|dive)-/.test(url)),
-      'Atlas, road graph, reef and terrain imagery start deferred');
-    await page.mouse.move(width*.28,height*.72);
-    await save('01-arrival');
+    assert.ok(!requests.some(url=>/ExplorerRoutes|maplibre|safaga\.json-/.test(url)),
+      'Atlas code and the road graph start deferred');
+    await save('opening');
 
     await header.locator('summary').focus();
     await page.keyboard.press('Enter');
     assert.equal(await header.locator('nav a').count(),8);
-    assert.ok(await header.locator('nav a').first().isVisible());
-    await page.keyboard.press('Escape');
-    assert.equal(await header.locator('nav a').first().isVisible(),false);
-    await header.locator('summary').evaluate(node => node.blur());
-    await position(page,'shore',0);
-    await checkProgress(page,'shore','progress',0);
-    const coastMode = await page.locator('#shore').getAttribute('data-render') ?? 'poster';
-    await save('02a-chart');
-    await page.mouse.move(width*.4,height*.42);
-    await page.mouse.wheel(0,113);
-    await page.waitForFunction(() => +document.getElementById('shore').dataset.progress > .1);
-    const held = await page.locator('#shore').getAttribute('data-progress');
-    await page.waitForTimeout(130);
-    assert.equal(await page.locator('#shore').getAttribute('data-progress'),held,'Terrain stops when the wheel stops');
-    await page.mouse.wheel(0,-113);
-    await checkProgress(page,'shore','progress',0);
-    await page.locator('[data-terrain-jump="1"]').focus();
+    await header.locator('nav a[href="#shore"]').focus();
     await page.keyboard.press('Enter');
-    await checkProgress(page,'shore','progress',1);
-    await save('02b-relief');
+    await page.waitForURL(/#shore$/);
+    await stage.waitFor();
+    assert.equal(await header.locator('nav a').first().isVisible(),false);
+    await phaseScroll(page,1.16);
+    await page.mouse.move(width*.8,height*.27);
+    const beforeWheel = Number(await stage.getAttribute('data-phase'));
+    await page.mouse.wheel(0,117);
+    await page.waitForFunction(({stageSelector,beforeWheel}) => Number(document.querySelector(stageSelector).dataset.phase) > beforeWheel + .03,
+      {stageSelector,beforeWheel});
+    const held = await stage.getAttribute('data-phase');
+    await page.waitForTimeout(160);
+    assert.equal(await stage.getAttribute('data-phase'),held,'Timeline stops when the scroll stops');
+    await page.mouse.wheel(0,-117);
+    await page.waitForFunction(({stageSelector,beforeWheel}) => Math.abs(Number(document.querySelector(stageSelector).dataset.phase) - beforeWheel) < .005,
+      {stageSelector,beforeWheel});
+    const chartToggle = page.locator('[data-terrain-jump="0"]');
+    await keepPosition(page,chartToggle,()=>chartToggle.click());
+    assert.equal(await chartToggle.getAttribute('aria-pressed'),'true');
 
-    await position(page,'reef',.49);
-    await checkProgress(page,'reef','waterProgress',.49);
-    await save('03a-waterline');
-    await position(page,'reef',1);
-    await checkProgress(page,'reef','waterProgress',1);
+    await phaseScroll(page,2.12);
     const hotspots = page.locator('.lc-reef-options button');
-    if (mobile) {
-      await hotspots.nth(1).scrollIntoViewIfNeeded();
+    await keepPosition(page,hotspots.nth(1),async () => {
+      if (!mobile) { await hotspots.nth(1).click(); return; }
       const box = await hotspots.nth(1).boundingBox();
       await page.touchscreen.tap(box.x + box.width/2,box.y + box.height/2);
-    } else await hotspots.nth(1).click();
+    });
     await page.waitForFunction(()=>document.querySelectorAll('.lc-reef-options button')[1].ariaPressed === 'true');
     assert.match(await page.locator('.lc-reef-result a').getAttribute('href'), /activity-004$/);
-    await save('03b-reef');
 
-    await position(page,'desert',.7);
-    await checkProgress(page,'desert','progress',.7);
-    await save('04-desert');
-    await position(page,'activities',0,64);
+    await phaseScroll(page,4.23);
     const gallery = page.locator('.lc-gallery-stage');
     const original = await gallery.getAttribute('data-activity');
     await gallery.focus();
@@ -157,21 +211,22 @@ try {
     await page.locator('.lc-gallery-controls button').first().click();
     assert.equal(await gallery.getAttribute('data-activity'),original);
     await gallery.evaluate(el=>el.blur());
-    await position(page,'activities',0,64);
+    await phaseScroll(page,4.26);
     await save('05-activities');
 
-    await position(page,'stays',0,64);
-    await page.locator('.lc-stays-directory button').nth(2).click();
+    await phaseScroll(page,5.26);
+    const stay = page.locator('.lc-stays-directory button').nth(2);
+    await keepPosition(page,stay,()=>stay.click());
     assert.equal(await page.locator('.lc-stay-feature').getAttribute('data-stay'),'hotel-010');
     assert.ok(await page.locator('.lc-stay-nearby bdi').textContent());
-    await position(page,'stays',0,64);
+    await phaseScroll(page,5.26);
     await save('06-stays');
     if (reviews && mobile) {
       await page.locator('.lc-stay-caption').scrollIntoViewIfNeeded();
       await save('06b-stay-detail');
     }
 
-    await position(page,'intelligence',0,64);
+    await phaseScroll(page,6.30);
     const radius = page.locator('[data-lab-radius]');
     await radius.waitFor();
     await radius.press('End');
@@ -191,7 +246,7 @@ try {
     await fastest.click();
     assert.equal(await page.locator('[data-road-path]').getAttribute('data-road-path'),'fastest-time');
     assert.notEqual(await page.locator('[data-road-path]').getAttribute('d'),shortestPath);
-    await position(page,'intelligence',0,64);
+    await phaseScroll(page,6.30);
     await save('07-intelligence');
     if (reviews && mobile) {
       await page.locator('.lc-lab-figure').scrollIntoViewIfNeeded();
@@ -200,8 +255,26 @@ try {
     if (width === 1440 || width === 390) await scan(page);
     const routeText = (await page.locator('.lc-route-options').innerText()).replace(/\s*\n\s*/g,' | ');
 
-    await position(page,'atlas',0,64);
+    const samples = await continuity(page, save, Boolean(reviews) || width === 1440 || width === 390);
+    if (width === 1440 || width === 390) {
+      await page.setViewportSize({width:width - 16,height:height + 30});
+      await phaseScroll(page,3.4);
+      const resized = await stage.boundingBox();
+      assert.equal(resized.width,width - 16);
+      assert.equal(resized.height,height + 30);
+      await page.setViewportSize({width,height});
+    }
+    await phaseScroll(page,7.26);
     await save('08-atlas');
+    const planner = page.locator('.lc-atlas-planner');
+    assert.equal(await planner.getAttribute('href'),'#/planner');
+    if (await stage.getAttribute('data-renderer') === 'webgl') {
+      await planner.click();
+      await page.locator('.planner-hero').waitFor();
+      await page.locator('.film-tool-back').click();
+      await stage.waitFor({state:'visible'});
+      await phaseScroll(page,7.26);
+    }
     const cta = page.locator('.film-map-link');
     await cta.focus();
     const beforeAtlas = await page.evaluate(() => scrollY);
@@ -231,7 +304,19 @@ try {
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
     assert.deepEqual(errors,[]);
     assert.deepEqual(broken,[]);
-    console.log(`${browserName} ${lang} ${width} · full journey · coast ${coastMode} · ${routeText}`);
+    console.log(`${browserName} ${lang} ${width} · ${samples} reversible pixel matches · ${await stage.getAttribute('data-renderer')} · ${routeText}`);
+    await context.close();
+  }
+
+  {
+    const { context, page } = await createPage({ viewport:{width:390,height:844} });
+    await page.goto(origin + '/en/#/explorer?place=hotel-010');
+    await page.locator('.atlas-workspace[data-sheet=open]').waitFor();
+    assert.match(await page.locator('.atlas-workspace').innerText(),/Menaville/iu);
+    await page.locator('.film-tool-back').click();
+    await page.locator('[data-expedition-stage]').waitFor({state:'visible'});
+    assert.match(page.url(),/#atlas$/);
+    console.log(`${browserName} direct place URL · fullscreen atlas and landing return`);
     await context.close();
   }
 
@@ -239,11 +324,12 @@ try {
     const {context,page} = await createPage({viewport:{width:390,height:844},...opts});
     await page.goto(origin);
     assert.equal(await page.locator('main section').count(),8);
-    assert.equal(await page.locator('[data-live], [data-render=live]').count(),0);
+    await page.locator(stageSelector).waitFor({state:'hidden'});
+    assert.equal(await page.locator('[data-continuous]').count(),0);
     assert.ok(await page.locator('.lc-arrival img').evaluate(img=>img.complete && img.naturalWidth > 0));
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
     if (label === 'reduced-motion') {
-      assert.equal(await page.locator('#shore [data-stage]').evaluate(el=>getComputedStyle(el).position),'relative');
+      assert.ok(await page.locator('#shore figure img').first().isVisible());
       await page.locator('.film-map-link').click();
       await page.locator('.atlas-workspace').waitFor();
       assert.equal(await page.locator('#film-tool').evaluate(node=>getComputedStyle(node).animationName),'none');

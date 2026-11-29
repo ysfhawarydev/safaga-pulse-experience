@@ -22,6 +22,10 @@ for (const [file, lang, dir, alternate] of [
   assert.deepEqual([...main.matchAll(/<section id="([^"]+)"/g)].map(match => match[1]),
     ['surface', 'shore', 'reef', 'desert', 'activities', 'stays', 'intelligence', 'atlas']);
   assert.ok(main.includes('href="#/explorer"'));
+  assert.ok(main.includes('href="#/planner"'));
+  assert.equal((html.match(/data-expedition-stage=/g) ?? []).length, 1);
+  assert.equal((html.match(/<canvas/g) ?? []).length, 1);
+  assert.ok(html.includes('<footer id="ending"'));
   assert.ok(main.includes('href="#shore"'));
   for (const name of ['arrival', 'arrival-mobile', 'chart', 'chart-mobile', 'relief', 'relief-mobile', 'desert', 'desert-mobile', 'dive', 'dive-mobile'])
     assert.ok(main.includes(`/expedition/${name}.webp`));

@@ -4,8 +4,9 @@ import type { Lang, Place } from '../types';
 import { Activities, AtlasChart, MarineHotspots, Reticle, Stays } from './Discover';
 import { activityIds, marineIds, selectPlaces, stayIds } from './places';
 import { copy } from './copy';
+import { chapterIds, shoreline } from './timeline';
 
-const chapters = ['surface', 'shore', 'reef', 'desert', 'activities', 'stays', 'intelligence', 'atlas'];
+const chapters = chapterIds.slice(0, -1);
 
 function Chapter({ lang, index }: { lang: Lang; index: number }) {
   return <p className="lc-meta lc-chapter"><bdi>0{index + 1}</bdi><span />{copy[lang].chapters[index]}</p>;
@@ -35,6 +36,16 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
   const nav = chapters.map((chapter, index) => <li key={chapter}><a href={`#${chapter}`}><bdi>0{index + 1}</bdi>{t.chapters[index]}</a></li>);
   return <>
     <div id="film" className="film living-coordinates">
+      <div className="lc-world" data-expedition-stage aria-hidden="true"
+        data-places={JSON.stringify([
+          { chapter: 'reef', points: marine.map(place => place.geometry.coordinates) },
+          { chapter: 'activities', points: activities.map(place => place.geometry.coordinates) },
+          { chapter: 'stays', points: stays.map(place => place.geometry.coordinates) },
+        ])}>
+        <canvas />
+        <div className="lc-world-frame" />
+        <div className="lc-world-datum"><span>{t.safagaBay}</span><bdi>{shoreline[1]}° N · {shoreline[0]}° E</bdi></div>
+      </div>
       <a className="film-skip" href="#film-main">{t.skip}</a>
       <header className="lc-masthead">
         <a href="#surface" className="lc-brand"><Compass size={23} strokeWidth={1.25} aria-hidden="true" />{t.brand}</a>
@@ -49,9 +60,8 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
       </header>
       <main id="film-main" tabIndex={-1}>
         <section id="surface" className="lc-arrival" aria-labelledby="surface-title">
-          <div className="lc-arrival-image" data-water="surface" aria-hidden="true">
+          <div className="lc-arrival-image" aria-hidden="true">
             <Picture name="arrival" alt="" eager />
-            <canvas />
           </div>
           <div className="lc-arrival-vignette" aria-hidden="true" />
           <div className="lc-arrival-content">
@@ -66,8 +76,8 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
           </div>
         </section>
 
-        <section id="shore" className="lc-geography lc-scrub" data-terrain="coast" aria-labelledby="shore-title">
-          <div className="lc-geo-stage lc-sticky" data-stage>
+        <section id="shore" className="lc-geography" aria-labelledby="shore-title">
+          <div className="lc-geo-stage">
             <div className="lc-geo-copy">
               <Chapter lang={lang} index={1} />
               <h2 id="shore-title">{t.relief}<em>{t.reliefEnd}</em></h2>
@@ -78,16 +88,10 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
               </div>
             </div>
             <figure className="lc-geo-vista">
-              <div className="lc-geo-render" data-terrain-frame>
+              <div className="lc-geo-render" data-static-visual>
                 <Picture name="chart" alt={t.chartAlt} />
                 <Picture name="relief" alt={t.reliefAlt} />
-                <canvas aria-hidden="true" />
                 <div className="lc-geo-ticks" aria-hidden="true" />
-                <div className="lc-geo-projected" aria-hidden="true">
-                  <span data-landmark="soma">{t.somaBay}</span>
-                  <span data-landmark="safaga">{t.safagaBay}</span>
-                  <span data-landmark="sea">{t.redSea}</span>
-                </div>
                 <span className="lc-geo-reticle" aria-hidden="true"><Reticle /></span>
               </div>
               <figcaption><bdi className="lc-meta">26°45′ N · 33°56′ E</bdi><a className="lc-meta" href="/data-licenses.html">{t.data}</a></figcaption>
@@ -95,11 +99,10 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
           </div>
         </section>
 
-        <section id="reef" className="lc-reef lc-scrub" aria-labelledby="reef-title">
-          <div className="lc-reef-stage lc-sticky" data-stage>
-            <figure className="lc-reef-scene" data-water="reef">
+        <section id="reef" className="lc-reef" aria-labelledby="reef-title">
+          <div className="lc-reef-stage">
+            <figure className="lc-reef-scene">
               <Picture name="dive" alt={t.reefAlt} />
-              <canvas aria-hidden="true" />
               <div className="lc-reef-shade" aria-hidden="true" />
             </figure>
             <div className="lc-reef-layout">
@@ -115,20 +118,16 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
           </div>
         </section>
 
-        <section id="desert" className="lc-desert lc-scrub" data-terrain="desert" aria-labelledby="desert-title">
-          <div className="lc-desert-stage lc-sticky" data-stage>
+        <section id="desert" className="lc-desert" aria-labelledby="desert-title">
+          <div className="lc-desert-stage">
             <div className="lc-desert-header">
               <div><Chapter lang={lang} index={3} /><h2 id="desert-title">{t.ridge} <em>{t.ridgeEnd}</em></h2></div>
               <p>{t.ridgeBody}</p>
             </div>
             <figure className="lc-desert-vista">
-              <div className="lc-desert-render" data-terrain-frame>
+              <div className="lc-desert-render" data-static-visual>
                 <Picture name="desert" alt={t.ridgeAlt} />
-                <canvas aria-hidden="true" />
-                <div className="lc-geo-projected" aria-hidden="true">
-                  <span data-landmark="ridge">{t.desert}</span>
-                </div>
-                <span className="lc-desert-axis" aria-hidden="true"><bdi>W</bdi><i /><bdi>E</bdi></span>
+                  <span className="lc-desert-axis" aria-hidden="true"><bdi>W</bdi><i /><bdi>E</bdi></span>
               </div>
               <figcaption className="lc-meta"><span>{t.ridgeNote}</span><a href="/data-licenses.html">{t.study}<MoveUpRight size={13} aria-hidden="true" /></a></figcaption>
             </figure>
@@ -159,7 +158,7 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
           <div id="intelligence-island"><p><a href="#/explorer">{t.labFallback}</a></p></div>
         </section>
 
-        <section id="atlas" className="lc-atlas lc-section" aria-labelledby="atlas-title" data-atlas-chapter>
+        <section id="atlas" className="lc-atlas lc-section" aria-labelledby="atlas-title">
           <div className="lc-atlas-frame" data-atlas-frame>
             <AtlasChart entries={[...activities, ...stays]} lang={lang} />
             <div className="lc-atlas-frame-detail lc-meta" aria-hidden="true"><bdi>26°45′ N · 33°56′ E</bdi><Reticle /></div>
@@ -168,14 +167,17 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
             <Chapter lang={lang} index={7} />
             <h2 id="atlas-title">{t.atlasTitle}</h2>
             <p>{t.atlasBody}</p>
-            <AtlasLink lang={lang} className="film-map-link lc-atlas-primary" />
+            <div className="lc-atlas-choices">
+              <AtlasLink lang={lang} className="film-map-link lc-atlas-primary" />
+              <a className="lc-atlas-planner" href="#/planner">{lang === 'ar' ? 'خطّط لرحلتك' : 'Plan your trip'} <ArrowUpRight size={15} aria-hidden="true" /></a>
+            </div>
             <noscript><p>{t.noScript}</p></noscript>
           </div>
           <a className="lc-atlas-credit lc-meta" href="/data-licenses.html">{t.atlasCredit}</a>
         </section>
       </main>
 
-      <footer className="lc-footer" data-ending>
+      <footer id="ending" className="lc-footer">
         <div className="lc-footer-chart" aria-hidden="true"><AtlasChart entries={[]} lang={lang} /><div className="lc-footer-sweep" /></div>
         <div className="lc-footer-title">
           <div><p className="lc-meta">{t.footerPlace}</p><p className="lc-signature">{t.footerTitle}</p></div>

@@ -1,4 +1,4 @@
-import React, { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import React, { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Anchor, ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, LocateFixed, MapPin } from 'lucide-react';
 import { CategorySymbol, categoryLabel, markerCategory } from '../atlas/categories';
 import { displayName } from '../lib/presentation';
@@ -6,6 +6,7 @@ import { filePage, markerPhoto } from '../lib/media';
 import type { Lang, Place } from '../types';
 import { ChartBase, chartHeight, chartPoint, chartWidth } from './chart';
 import { copy } from './copy';
+import { publishSelection } from './scene-selection';
 import { atlasPlace, coordinatesText, nearestActivity, shortDistance } from './places';
 
 export function Locate({ place, lang }: { place: Place; lang: Lang }) {
@@ -38,6 +39,7 @@ function PhotoCredit({ place }: { place: Place }) {
 export function MarineHotspots({ entries, lang }: { entries: Place[]; lang: Lang }) {
   const [selected, setSelected] = useState(0);
   const place = entries[selected];
+  useEffect(() => publishSelection('reef', { point: place.geometry.coordinates }), [place]);
   return <div className="lc-reef-console">
     <div className="lc-reef-options" role="group" aria-label={copy[lang].chapters[2]}>
       {entries.map((entry, index) => <button type="button" key={entry.properties.uid}
@@ -61,6 +63,7 @@ export function Activities({ entries, lang }: { entries: Place[]; lang: Lang }) 
   const pointer = useRef<{ x: number; y: number; id: number; horizontal: boolean } | null>(null);
   const direction = lang === 'ar' ? -1 : 1;
   const current = entries[selected];
+  useEffect(() => publishSelection('activities', { point: current.geometry.coordinates }), [current]);
   const move = (delta: number) => setSelected(index => (index + delta + entries.length) % entries.length);
 
   function track(event: PointerEvent) {
@@ -135,7 +138,8 @@ export function Stays({ entries, activities, lang }: { entries: Place[]; activit
   const t = copy[lang];
   const [selected, setSelected] = useState(0);
   const stay = entries[selected];
-  const nearest = nearestActivity(stay, activities);
+  const nearest = useMemo(() => nearestActivity(stay, activities), [stay, activities]);
+  useEffect(() => publishSelection('stays', { point: stay.geometry.coordinates, related: nearest.place.geometry.coordinates }), [stay, nearest]);
   const [x, y] = chartPoint(stay.geometry.coordinates);
   const [toX, toY] = chartPoint(nearest.place.geometry.coordinates);
   return <div className="lc-stays-interface">
