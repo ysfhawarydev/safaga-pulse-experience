@@ -6,6 +6,7 @@ const tool = document.querySelector<HTMLElement>('#film-tool')!;
 const status = document.querySelector<HTMLElement>('#film-tool-status')!;
 const error = document.querySelector<HTMLElement>('#film-tool-error')!;
 const root = document.querySelector<HTMLElement>('#root')!;
+const toolClose = tool.querySelector<HTMLAnchorElement>('.film-tool-back')!;
 const toolLanguage = tool.querySelector<HTMLAnchorElement>('.film-language')!;
 const alternate = toolLanguage.getAttribute('href')!;
 
@@ -14,7 +15,7 @@ let disposeTool: (() => void) | undefined;
 let atlas: ((active: boolean) => void) | undefined;
 let launcher: HTMLElement | null = null;
 let landingScroll = 0;
-let landingHash = location.hash.startsWith('#/') ? null : location.hash;
+let landingHash = location.hash.startsWith('#/') ? null : location.hash || '#surface';
 
 function oldChapter(path: string) {
   if (path === '/') return 'surface';
@@ -66,7 +67,7 @@ async function showLocation() {
         (launcher ?? film.querySelector('.film-map-link') as HTMLElement | null)?.focus({ preventScroll: true });
       }
     }
-    landingHash = hash;
+    landingHash = hash || '#surface';
     return;
   }
 
@@ -77,7 +78,10 @@ async function showLocation() {
   }
   film.hidden = !immersive || landingHash === null;
   film.inert = immersive;
-  if (immersive) tool.dataset.atlas = 'open';
+  if (immersive) {
+    tool.dataset.atlas = 'open';
+    toolClose.href = landingHash || '#atlas';
+  }
   tool.hidden = false;
   toolLanguage.href = alternate + hash;
   status.hidden = false;
@@ -117,3 +121,13 @@ window.addEventListener('keydown', event => {
     location.hash = landingHash || '#atlas';
   }
 });
+
+const expedition = film.querySelector<HTMLElement>('.expedition');
+if (expedition) {
+  const startExpedition = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    startExpedition.disconnect();
+    void import('./landing/expedition').then(({ mountExpedition }) => mountExpedition(expedition)).catch(() => {});
+  });
+  startExpedition.observe(expedition);
+}

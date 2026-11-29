@@ -223,7 +223,7 @@ try {
     const page = await staticContext.newPage();
     await page.goto(base + (lang === 'en' ? '/en/' : '/') + '#atlas');
     assert.equal(await page.locator('#film h1').count(), 1);
-    assert.equal(await page.locator('#film section').count(), 4);
+    assert.equal(await page.locator('#film section').count(), 3);
     assert.equal(await page.locator('#film-tool').isVisible(), false);
     await page.close();
   }

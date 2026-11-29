@@ -20,8 +20,11 @@ for (const [file, lang, dir, alternate] of [
   descriptions.add(html.match(/<meta name="description" content="([^"]+)"/)[1]);
   assert.equal((main.match(/<h1\b/g) ?? []).length, 1);
   assert.deepEqual([...main.matchAll(/<section id="([^"]+)"/g)].map(match => match[1]),
-    ['surface', 'reef', 'shore', 'atlas']);
+    ['surface', 'shore', 'atlas']);
   assert.ok(main.includes('href="#/explorer"'));
+  assert.ok(main.includes('href="#shore"'));
+  for (const name of ['chart', 'chart-mobile', 'relief', 'relief-mobile'])
+    assert.ok(main.includes(`/expedition/${name}.webp`));
   assert.ok(html.includes(`rel="alternate" hrefLang="${lang === 'ar' ? 'en' : 'ar'}" href="${sitemap ? origin : ''}${alternate}"`));
   assert.ok(html.includes('hrefLang="x-default"'));
   assert.ok(html.includes('href="/data-licenses.html"'));
@@ -29,7 +32,7 @@ for (const [file, lang, dir, alternate] of [
     const canonical = origin + (lang === 'en' ? '/en/' : '/');
     assert.ok(html.includes(`rel="canonical" href="${canonical}"`));
     assert.ok(html.includes(`property="og:url" content="${canonical}"`));
-    assert.ok(html.includes(`property="og:image" content="${origin}/film/pier-1440.webp"`));
+    assert.ok(html.includes(`property="og:image" content="${origin}/expedition/chart.webp"`));
     assert.ok(sitemap.includes(`<loc>${canonical}</loc>`));
     assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
   } else {
@@ -39,7 +42,7 @@ for (const [file, lang, dir, alternate] of [
   const structured = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
   assert.equal(structured.inLanguage, lang);
   assert.equal(structured.about['@type'], 'TouristDestination');
-  for (const image of main.matchAll(/\/film\/[\w-]+\.webp/g)) {
+  for (const image of main.matchAll(/\/expedition\/[\w-]+\.webp/g)) {
     assert.ok(existsSync(outDir + image[0]), `Missing image ${image[0]}`);
   }
   const initialAssets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map(match => match[1]);
@@ -61,4 +64,6 @@ for (const [pattern, source] of [
 ]) assert.deepEqual(readFileSync(outDir + files.find(file => pattern.test(file))), readFileSync(source));
 assert.ok(licenses.includes('https://opendatacommons.org/licenses/odbl/1-0/'));
 assert.ok(licenses.includes('https://creativecommons.org/licenses/by-sa/4.0/'));
+assert.ok(licenses.includes('Contains modified Copernicus Sentinel data 2025'));
+for (const name of ['elevation.png', 'sentinel.webp']) assert.ok(existsSync(outDir + '/expedition/' + name));
 console.log('Static landing: both locales, metadata, local images, deferred tools and five licensed downloads passed.');

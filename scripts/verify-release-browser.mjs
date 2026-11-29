@@ -59,18 +59,15 @@ try {
     assert.equal(await page.locator('html').getAttribute('dir'), l('ltr', 'rtl'));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     await page.evaluate(() => document.fonts.ready);
-    await page.locator('.film-hero h1').waitFor();
-    await page.waitForTimeout(reducedMotion === 'reduce' ? 0 : 770);
+    await page.locator('.expedition-opening h1').waitFor();
+    await page.locator('.expedition-poster--chart img').evaluate(image => image.decode());
+    if (engine === 'chromium' && reducedMotion !== 'reduce') {
+      await page.locator('.expedition[data-render=live]').waitFor();
+    }
     if (width === 1440 || width === 390) {
-      await save('horizon');
-      for (const scene of ['reef', 'shore', 'atlas']) {
-        await page.locator('#' + scene).evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
-        if (scene !== 'atlas') await page.waitForFunction(id => {
-          const image = document.querySelector(`#${id} img`);
-          return image?.complete && image.naturalWidth > 0;
-        }, scene);
-        await save(scene);
-      }
+      await save('chart');
+      await page.locator('#shore').evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
+      await save('relief');
     }
     await scan('landing');
     await page.evaluate(() => { location.hash = '/discover'; });

@@ -5,7 +5,7 @@ import { defineConfig, loadEnv, type Plugin, type Rollup } from 'vite';
 import react from '@vitejs/plugin-react';
 import { Landing } from './src/landing/Landing';
 import { copy } from './src/landing/copy';
-import type { Lang, PlacesCollection } from './src/types';
+import type { Lang } from './src/types';
 import corrections from './src/data/coordinate-corrections.json';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -28,7 +28,6 @@ function productionOrigin(input: string | undefined) {
 }
 
 function landingPages(origin: string): Plugin {
-  const { features } = JSON.parse(read('./src/data/locations.geojson')) as PlacesCollection;
   const paths = { ar: '/', en: '/en/' };
   const e = React.createElement;
   return {
@@ -47,9 +46,9 @@ function landingPages(origin: string): Plugin {
       order: 'post',
       handler(html) {
         const lang: Lang = html.includes('<html lang="en"') ? 'en' : 'ar';
-        const { title, description, brand, hero, pierAlt } = copy[lang];
+        const { title, description, brand, hero, chartAlt } = copy[lang];
         const canonical = origin && origin + paths[lang];
-        const shareImage = origin && origin + '/film/pier-1440.webp';
+        const shareImage = origin && origin + '/expedition/chart.webp';
         const metadata = renderToStaticMarkup(e(React.Fragment, null,
           e('title', null, title),
           e('meta', { name: 'description', content: description }),
@@ -64,7 +63,7 @@ function landingPages(origin: string): Plugin {
             e('link', { rel: 'canonical', href: canonical }),
             e('meta', { property: 'og:url', content: canonical }),
             e('meta', { property: 'og:image', content: shareImage }),
-            e('meta', { property: 'og:image:alt', content: pierAlt }),
+            e('meta', { property: 'og:image:alt', content: chartAlt }),
           ) : e('meta', { name: 'robots', content: 'noindex' }),
           e('link', { rel: 'alternate', hrefLang: 'ar', href: origin + paths.ar }),
           e('link', { rel: 'alternate', hrefLang: 'en', href: origin + paths.en }),
@@ -83,7 +82,7 @@ function landingPages(origin: string): Plugin {
             containedInPlace: { '@type': 'Country', name: lang === 'en' ? 'Egypt' : 'مصر' },
           },
         }).replaceAll('<', '\\u003c');
-        const content = renderToStaticMarkup(React.createElement(Landing, { lang, places: features }));
+        const content = renderToStaticMarkup(React.createElement(Landing, { lang }));
         return html
           .replace('<!-- film-metadata -->', () => `${metadata}<script type="application/ld+json">${destination}</script>`)
           .replace('<!-- film-content -->', () => content);
@@ -136,7 +135,15 @@ function landingPages(origin: string): Plugin {
               ' · ', link('https://github.com/hyperknot/openfreemap/blob/main/LICENSE.md', 'Noto Sans glyphs and map credits'),
               ' · ', link('https://registry.opendata.aws/terrain-tiles/', 'Mapzen terrain'),
               ' · ', link('https://github.com/tilezen/joerd/blob/master/docs/attribution.md', 'Elevation source credits (USGS and NOAA)')),
-            e('p', null, link('/en/', 'English landing'), ' · ', e('a', { href: '/', lang: 'ar' }, 'الصفحة العربية')),
+            e('p', null, 'Expedition elevation from Mapzen Terrain Tiles, accessed 29 November 2026. ',
+              'Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. ',
+              'Global ETOPO1 terrain data from the U.S. National Oceanic and Atmospheric Administration. ',
+              'The display resamples elevation and exaggerates the vertical scale.'),
+            e('p', null, 'Contains modified Copernicus Sentinel data 2025. ',
+              link('https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_36RWQ_20251110_0_L2A', 'Sentinel-2 tile 36RWQ'), ' · ',
+              link('https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_36RXQ_20251110_0_L2A', 'Sentinel-2 tile 36RXQ'),
+              '. True-color layers mosaicked, resampled and color-graded for the visual experience.'),
+            e('p', null, link('/en/',  'English landing'), ' · ', e('a', { href: '/', lang: 'ar' }, 'الصفحة العربية')),
           )),
         );
         emit('data-licenses.html', '<!doctype html>' + renderToStaticMarkup(notices));

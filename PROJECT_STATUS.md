@@ -1,5 +1,9 @@
 # Project status
 
+## Expedition redesign · opening milestone · 29 Nov 2026
+
+Chapter 01 and the approach to Chapter 02 are ready for visual review on the local `redesign/expedition-opening` branch. The bilingual opening uses a real elevation mesh and Sentinel-2 imagery. The atlas data and workflows match the independent main branch. See [local preview, sources, and verification](docs/EXPEDITION_OPENING.md).
+
 ## Task 6 · Final quality and release readiness · 29 Nov 2026
 
 - Final audit completed on the independent production build. The two original workflows and GIS-01 through GIS-09 pass on the preserved bundled graph.
