@@ -124,7 +124,7 @@ body { margin: 0; }
   font-size: clamp(7.4rem, 21.5vw, 23rem);
   line-height: .76;
   letter-spacing: -.045em;
-  margin-block: .075em .12em;
+  margin-block: .075em .17em;
   text-shadow: 0 4px 36px #10242936;
 }
 [lang=ar] .film h1 {
@@ -272,6 +272,7 @@ body { margin: 0; }
 .film-plot figcaption p { font-size: .78rem !important; margin: 8px 0 0; color: #c4d9c7; }
 .film-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: start;
   gap: 16px;
@@ -328,7 +329,7 @@ body { margin: 0; }
 }
 @keyframes film-hero-drift { to { transform: translateY(5%) scale(1.13); } }
 @keyframes film-drift { from { transform: translateY(-2%) scale(1.04); } to { transform: translateY(4%) scale(1.12); } }
-@keyframes film-cut { from { opacity: .65; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes film-cut { from { transform: translateY(28px); } to { transform: translateY(0); } }
 @keyframes film-level { from { transform: perspective(1000px) rotateX(13deg) scale(.96); } to { transform: none; } }
 
 @media (max-width: 899px) {

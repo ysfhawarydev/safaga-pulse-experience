@@ -38,7 +38,7 @@ The landing uses documented photographs of the region. Venue photography and dat
 
 1. In [MapTiler Cloud API keys](https://cloud.maptiler.com/account/keys/), create a browser key for this independent project. Set **Allowed HTTP origins** to the approved hostnames. For local testing with a separate development key, add `127.0.0.1` if you use the repository’s default Vite host.
 2. Copy `.env.example` to the ignored `.env.local` in this checkout and set `VITE_MAPTILER_KEY`. Restart Vite. For future hosting, set the same variable in the independent host’s build environment and rebuild. The browser receives the key, so use an origin-restricted key and keep account credentials out of the variable.
-3. Open the atlas and switch to Satellite. Check that imagery loads and the map attribution control shows the provider credits. With an empty key, the satellite button is disabled and the atlas makes no MapTiler calls. Street, Light and Dark use OpenFreeMap.
+3. Open the atlas and switch to Satellite. Check imagery and linked provider credits at mobile and desktop widths. For a Free account, add the linked MapTiler logo to the satellite view before enabling it publicly. Check the account plan against the intended use. An empty key disables Satellite and avoids MapTiler requests. Street, Light and Dark use OpenFreeMap. [MapTiler attribution requirements](https://docs.maptiler.com/guides/map-design/attribution/add-attribution/)
 
 See [MapTiler’s browser-key instructions](https://docs.maptiler.com/guides/developer/credentials/api-key/). In-atlas road routing uses the bundled graph and works independently of the basemap. [Road-routing details](docs/ROAD_ROUTING.md)
 

@@ -8,6 +8,8 @@ import { coverage, maxRadius, presets } from '../gis/geography';
 import { orderedResults, type Action, type Exploration, type Problem } from '../gis/exploration';
 import type { Objective } from '../gis/routing';
 import { sameCostBasis, type Ranking } from '../gis/search';
+import { MedicalNotice } from './MedicalNotice';
+import { urlSafe } from '../lib/presentation';
 
 type Props = { lang: Lang; catalog: DomainPlace[]; state: Exploration; send: Dispatch<Action>; visibleUids: ReadonlySet<string> };
 
@@ -47,10 +49,12 @@ function RecordDetails({ place, lang }: { place: DomainPlace; lang: Lang }) {
   const missing = ar ? 'غير متاح' : 'Unavailable';
   return <details><summary>{ar ? 'بيانات السجل ومصادره' : 'Full record and sources'}</summary><dl>
     <dt>{ui.coordinates}</dt><dd dir="ltr">{place.point.lat}, {place.point.lng}</dd>
-    {Object.entries(place.source.properties).map(([key, value]) => <div key={key}>
-      <dt>{labels[key as keyof PlaceProperties]}</dt><dd dir="auto">{typeof value === 'string' && /^https?:\/\//i.test(value)
-        ? <a href={value} target="_blank" rel="noreferrer">{value}</a> : value == null ? missing : String(value)}</dd>
-    </div>)}
+    {Object.entries(place.source.properties).map(([key, value]) => {
+      const link = typeof value === 'string' ? urlSafe(value) : null;
+      return <div key={key}><dt>{labels[key as keyof PlaceProperties]}</dt><dd dir="auto">
+        {link ? <a href={link} target="_blank" rel="noreferrer">{value}</a> : value == null ? missing : String(value)}
+      </dd></div>;
+    })}
     <dt>{ar ? 'تقييم المسافرين' : 'Traveller rating snapshot'}</dt>
     <dd>{place.rating ? <a href={place.rating.url} target="_blank" rel="noreferrer">{place.rating.value}/{place.rating.scale} · {place.rating.provider} · {place.rating.reviews} · {place.rating.date}</a> : missing}</dd>
     <dt>{ar ? 'الأسعار المنشورة' : 'Published prices'}</dt>
@@ -137,8 +141,8 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
         {state.gpsId !== null && <p role="status">{l('Waiting for your location…', 'جارٍ تحديد موقعك…')}</p>}
         {v.pickOnMap && <p role="status">{l('Click a point on the map.', 'انقر على نقطة في الخريطة.')}</p>}
         <form noValidate onSubmit={e => { e.preventDefault(); send({ type: 'point', method: 'manual', lat, lng }); }}>
-          <label>{l('Latitude', 'خط العرض')}<input dir="ltr" inputMode="decimal" value={lat} onChange={e => setLat(e.target.value)} /></label>
-          <label>{l('Longitude', 'خط الطول')}<input dir="ltr" inputMode="decimal" value={lng} onChange={e => setLng(e.target.value)} /></label>
+          <label>{l('Latitude', 'خط العرض')}<input dir="ltr" inputMode="decimal" aria-invalid={state.problem === 'coordinate' || state.problem === 'coverage' || undefined} value={lat} onChange={e => setLat(e.target.value)} /></label>
+          <label>{l('Longitude', 'خط الطول')}<input dir="ltr" inputMode="decimal" aria-invalid={state.problem === 'coordinate' || state.problem === 'coverage' || undefined} value={lng} onChange={e => setLng(e.target.value)} /></label>
           <button>{l('Use coordinates', 'استخدم الإحداثيات')}</button>
         </form>
         <label>{l('Start at a place', 'ابدأ من مكان مسجل')}<select value="" onChange={e => send({ type: 'place-origin', uid: e.target.value })}>
@@ -162,7 +166,7 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
             {Array.from(new Set<number>([...presets, v.scope.meters])).sort((a,b) => a-b).map(n => <option key={n} value={n}>{n} {l('m', 'م')}</option>)}
           </select></label>
           {v.cross && <form noValidate onSubmit={e => { e.preventDefault(); send({ type: 'radius', meters: custom }); }}>
-            <label>{l('Custom radius (m)', 'نصف قطر مخصص (م)')} · 1–{maxRadius}<input inputMode="decimal" value={custom} onChange={e => setCustom(e.target.value)} /></label>
+            <label>{l('Custom radius (m)', 'نصف قطر مخصص (م)')} · 1–{maxRadius}<input inputMode="decimal" aria-invalid={state.problem === 'radius' || undefined} value={custom} onChange={e => setCustom(e.target.value)} /></label>
             <button>{l('Apply radius', 'تطبيق النطاق')}</button>
           </form>}
           <label>{l('Rank by', 'ترتيب حسب')}<select value={v.ranking.by} onChange={e => {
@@ -196,10 +200,11 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
             <p>{l('Blue origin · red destination · outlined road snaps · dotted off-road gaps', 'البداية بالأزرق · الوجهة بالأحمر · نقاط الارتباط بإطار · الفجوات خارج الطريق بخط منقّط')}</p>
             <p>{l('Distance to mapped road at start / end', 'البعد عن الطريق عند البداية / النهاية')} · {number.format(path.originOffset)} / {number.format(path.destinationOffset)} {l('m', 'م')}</p>
           </>}
-          <small>{l('Road snapshot', 'تاريخ بيانات الطرق')} · {route.metrics.provider} · <a href="https://www.openstreetmap.org/copyright">ODbL</a> · <a href={graphDownload} download>{l('Download graph', 'تنزيل شبكة الطرق')}</a></small>
+          <small>{l('Road snapshot', 'تاريخ بيانات الطرق')} · {route.metrics.provider} · <a href="https://www.openstreetmap.org/copyright">ODbL</a> · <a href={graphDownload} download="safaga-road-network.json.gz">{l('Download graph', 'تنزيل شبكة الطرق')}</a></small>
         </div>}
         {v.destination && <section className="nearby-destination">
           <h3 tabIndex={-1} ref={destinationHeading}>{l('Destination', 'الوجهة')} · {v.destination.name.translations[lang] ?? v.destination.name.original}</h3>
+          <MedicalNotice place={v.destination.source} lang={lang} />
           <p className="atlas-discovery-label">{v.geographicWinner ? l('Geographic nearest', 'الأقرب جغرافيًا') : route?.request.purpose === 'direct' && path ? l('Nearest by the selected road objective', 'الأقرب وفق معيار الطريق المحدد') : null}</p>
           <button onClick={() => send({ type: 'close-details' })}>{l('Clear destination', 'إلغاء تحديد الوجهة')}</button>
           <RecordDetails lang={lang} place={v.destination} />

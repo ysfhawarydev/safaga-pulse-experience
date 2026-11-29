@@ -11,6 +11,7 @@ type Point = [number, number];
 type Pin = { id: string; point: Point; place?: Place; peers?: Place[]; count: number; hotels: number; photo: boolean; shift?: Point };
 const sourceId = 'locations';
 export const pinLayer = 'atlas-pin-index';
+const mapObstacles = '.atlas-heading, .atlas-sheet, .atlas-map-toolbar, .atlas-map-key, .atlas-map-status, .maplibregl-ctrl-group';
 
 function PositionedPin({ map, point, children, selected }: { map: Map; point: Point; children: ReactNode; selected: boolean }) {
   const [element] = useState(() => document.createElement('div'));
@@ -67,7 +68,12 @@ function readPins(map: Map, places: Place[], selected: Place | null, budget: num
   const compact = map.getZoom() < 15;
   const accepted: Pin[] = [];
   const occupied: Array<[number, number, number, number]> = [];
-  const width = map.getContainer().clientWidth, height = map.getContainer().clientHeight;
+  const container = map.getContainer();
+  const { clientWidth: width, clientHeight: height } = container;
+  const origin = container.getBoundingClientRect();
+  const obstacles = Array.from(container.closest('.atlas-workspace')?.querySelectorAll(mapObstacles) ?? [])
+    .map(element => element.getBoundingClientRect())
+    .filter(rect => rect.width && rect.height);
   for (const pin of pins.sort((a, b) => Number(b.place === selected) - Number(a.place === selected) ||
     Number(b.photo) - Number(a.photo) || b.count - a.count || a.id.localeCompare(b.id))) {
     const { x, y } = map.project(pin.point);
@@ -79,7 +85,9 @@ function readPins(map: Map, places: Place[], selected: Place | null, budget: num
       : [[0, 0]];
     for (const [dx, dy] of spread) {
       const left = x + dx - half, top = y + dy - tall, right = x + dx + half, bottom = y + dy;
-      if ((dx || dy) && (left < 4 || right > width - 4 || top < 70)) continue;
+      if (left < 0 || right > width || top < 0 || bottom > height) continue;
+      if (obstacles.some(rect => origin.x + right > rect.left && origin.x + left < rect.right &&
+        origin.y + bottom > rect.top && origin.y + top < rect.bottom)) continue;
       if (pin.place !== selected && occupied.some(([l, t, r, b]) => right >= l && left <= r && bottom >= t && top <= b)) continue;
       occupied.push([left, top, right, bottom]);
       accepted.push({ ...pin, shift: [dx, dy] });
@@ -120,10 +128,13 @@ export function AtlasPins({ map, places, selected, lang, budget, motion, onSelec
       });
     };
     const listeners = (['move', 'idle', 'sourcedata', 'resize'] as const).map(event => map.on(event, update));
+    const observer = new ResizeObserver(update);
+    map.getContainer().closest('.atlas-workspace')?.querySelectorAll(mapObstacles).forEach(element => observer.observe(element));
     update();
     return () => {
       activation.current++;
       cancelAnimationFrame(frame);
+      observer.disconnect();
       listeners.forEach(listener => listener.unsubscribe());
     };
   }, [map, places, selected, budget]);
@@ -147,6 +158,10 @@ export function AtlasPins({ map, places, selected, lang, budget, motion, onSelec
   }
 
   if (!map) return null;
+  function closeGroup() {
+    setGroup([]);
+    (groupTrigger.current?.isConnected ? groupTrigger.current : map?.getCanvas())?.focus();
+  }
   return <>
     {pins.map(pin => {
       const place = pin.place;
@@ -180,12 +195,14 @@ export function AtlasPins({ map, places, selected, lang, budget, motion, onSelec
         </button>}
       </PositionedPin>;
     })}
-    {group.length > 0 && <section className="atlas-cluster-list" aria-label={ar ? 'أماكن المجموعة' : 'Places in this cluster'}>
+    {group.length > 0 && <section className="atlas-cluster-list" aria-label={ar ? 'أماكن المجموعة' : 'Places in this cluster'}
+      onKeyDown={event => {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        closeGroup();
+      }}>
       <header><h2>{ar ? 'أماكن المجموعة' : 'Places in this cluster'} · {group.length}</h2>
-        <button ref={groupClose} aria-label={ar ? 'إغلاق المجموعة' : 'Close cluster'} onClick={() => {
-          setGroup([]);
-          (groupTrigger.current?.isConnected ? groupTrigger.current : map.getCanvas()).focus();
-        }}><X size={17} /></button></header>
+        <button ref={groupClose} aria-label={ar ? 'إغلاق المجموعة' : 'Close cluster'} onClick={closeGroup}><X size={17} /></button></header>
       <ul>{group.map(place => <li key={place.properties.uid}><button onClick={() => { setGroup([]); onSelect(place); }}>
         <CategorySymbol category={markerCategory(place.properties)} /><bdi>{displayName(place, lang)}</bdi></button></li>)}</ul>
     </section>}

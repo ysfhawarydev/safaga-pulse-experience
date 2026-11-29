@@ -124,7 +124,7 @@ try {
     await combo(l('Start at a place','ابدأ من مكان مسجل')).selectOption('activity-035');
     await combo(l('Category','التصنيف')).selectOption('hotel');
     await combo(l('Geographic radius','نصف القطر الجغرافي')).selectOption('5000');
-    const asset='**/assets/safaga.json-*.gz';
+    const asset='**/assets/safaga.json-*.bin';
     await context.route(asset,r=>r.fulfill({status:503,body:'Unavailable'}));
     await action(direct,shortest);
     await button(l('Retry routing','أعد حساب المسار')).waitFor();

@@ -1,32 +1,74 @@
 import { readFileSync } from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin, type Rollup } from 'vite';
 import react from '@vitejs/plugin-react';
 import { Landing } from './src/landing/Landing';
 import { copy } from './src/landing/copy';
 import type { Lang, PlacesCollection } from './src/types';
+import corrections from './src/data/coordinate-corrections.json';
 
-function landingPages(): Plugin {
-  const { features } = JSON.parse(readFileSync(new URL('./src/data/locations.geojson', import.meta.url), 'utf8')) as PlacesCollection;
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+type HeaderRule = { source: string; headers: { key: string; value: string }[] };
+const headerRules: HeaderRule[] = JSON.parse(read('./vercel.json')).headers;
+const output: Rollup.OutputOptions = {
+  // Serve raw gzip bytes. Static hosts may treat a .gz suffix as HTTP content encoding.
+  assetFileNames: asset => asset.names.includes('safaga.json.gz')
+    ? 'assets/safaga.json-[hash].bin' : 'assets/[name]-[hash][extname]',
+};
+
+function productionOrigin(input: string | undefined) {
+  if (!input?.trim()) return '';
+  const url = new URL(input.trim());
+  if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' ||
+      url.search || url.hash || url.hostname === 'safaga-pulse.vercel.app') {
+    throw new Error('SAFAGA_SITE_ORIGIN must be the independent HTTPS origin without a path.');
+  }
+  return url.origin;
+}
+
+function landingPages(origin: string): Plugin {
+  const { features } = JSON.parse(read('./src/data/locations.geojson')) as PlacesCollection;
+  const paths = { ar: '/', en: '/en/' };
+  const e = React.createElement;
   return {
     name: 'safaga-landing-pages',
+    configurePreviewServer(server) {
+      const rules = headerRules.map(rule => ({ ...rule, pattern: new RegExp(`^${rule.source}$`) }));
+      server.middlewares.use((request, response, next) => {
+        const path = request.url?.split('?')[0] ?? '';
+        for (const rule of rules) {
+          if (rule.pattern.test(path)) for (const { key, value } of rule.headers) response.setHeader(key, value);
+        }
+        next();
+      });
+    },
     transformIndexHtml: {
       order: 'post',
       handler(html) {
         const lang: Lang = html.includes('<html lang="en"') ? 'en' : 'ar';
-        const { title, description, brand, hero } = copy[lang];
-        const metadata = renderToStaticMarkup(React.createElement(React.Fragment, null,
-          React.createElement('title', null, title),
-          React.createElement('meta', { name: 'description', content: description }),
-          React.createElement('meta', { property: 'og:type', content: 'website' }),
-          React.createElement('meta', { property: 'og:site_name', content: brand }),
-          React.createElement('meta', { property: 'og:title', content: title }),
-          React.createElement('meta', { property: 'og:description', content: description }),
-          React.createElement('meta', { property: 'og:locale', content: lang === 'en' ? 'en_US' : 'ar_EG' }),
-          React.createElement('meta', { name: 'twitter:card', content: 'summary' }),
-          React.createElement('link', { rel: 'alternate', hrefLang: 'ar', href: '/' }),
-          React.createElement('link', { rel: 'alternate', hrefLang: 'en', href: '/en/' }),
+        const { title, description, brand, hero, pierAlt } = copy[lang];
+        const canonical = origin && origin + paths[lang];
+        const shareImage = origin && origin + '/film/pier-1440.webp';
+        const metadata = renderToStaticMarkup(e(React.Fragment, null,
+          e('title', null, title),
+          e('meta', { name: 'description', content: description }),
+          e('meta', { property: 'og:type', content: 'website' }),
+          e('meta', { property: 'og:site_name', content: brand }),
+          e('meta', { property: 'og:title', content: title }),
+          e('meta', { property: 'og:description', content: description }),
+          e('meta', { property: 'og:locale', content: lang === 'en' ? 'en_US' : 'ar_EG' }),
+          e('meta', { property: 'og:locale:alternate', content: lang === 'en' ? 'ar_EG' : 'en_US' }),
+          e('meta', { name: 'twitter:card', content: origin ? 'summary_large_image' : 'summary' }),
+          canonical ? e(React.Fragment, null,
+            e('link', { rel: 'canonical', href: canonical }),
+            e('meta', { property: 'og:url', content: canonical }),
+            e('meta', { property: 'og:image', content: shareImage }),
+            e('meta', { property: 'og:image:alt', content: pierAlt }),
+          ) : e('meta', { name: 'robots', content: 'noindex' }),
+          e('link', { rel: 'alternate', hrefLang: 'ar', href: origin + paths.ar }),
+          e('link', { rel: 'alternate', hrefLang: 'en', href: origin + paths.en }),
+          e('link', { rel: 'alternate', hrefLang: 'x-default', href: origin + paths.ar }),
         ));
         const destination = JSON.stringify({
           '@context': 'https://schema.org',
@@ -34,6 +76,7 @@ function landingPages(): Plugin {
           inLanguage: lang,
           name: title,
           description,
+          ...(canonical ? { url: canonical } : {}),
           about: {
             '@type': 'TouristDestination',
             name: hero,
@@ -46,11 +89,65 @@ function landingPages(): Plugin {
           .replace('<!-- film-content -->', () => content);
       },
     },
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        const emit = (fileName: string, source: string) => this.emitFile({ type: 'asset', fileName, source });
+        emit('robots.txt', origin
+          ? `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`
+          : 'User-agent: *\nAllow: /\n');
+        if (origin) {
+          emit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${Object.values(paths)
+            .map(path => `<url><loc>${origin}${path}</loc></url>`).join('')}</urlset>\n`);
+        }
+        const findAsset = (original: string) => {
+          const found = Object.values(bundle).find(asset =>
+            asset.type === 'asset' && asset.originalFileNames.some(name => name.endsWith('/' + original)));
+          if (!found) throw new Error(`Missing atlas data asset: ${original}`);
+          return '/' + found.fileName;
+        };
+        emit('data/osm-coordinate-corrections.json', JSON.stringify(corrections
+          .filter(record => new URL(record.source).hostname === 'www.openstreetmap.org')
+          .map(({ uid, point, source, date, accuracy }) => ({ uid, point, source, date, accuracy })), null, 2));
+        emit('data/local-facilities.json', read('./src/data/local-facilities.json'));
+        const downloads = [
+          [findAsset('safaga.json.gz'), 'Regional routing database (JSON gzip)', 'شبكة الطرق الإقليمية'],
+          [findAsset('coastal-preview.geojson'), 'Shoreline preview (GeoJSON)', 'معاينة الساحل'],
+          [findAsset('safaga-facilities.json'), 'Mapped facilities (JSON)', 'المرافق المرسومة'],
+          ['/data/osm-coordinate-corrections.json', 'OSM coordinate corrections (JSON)', 'تصحيحات الإحداثيات من OpenStreetMap'],
+        ];
+        const link = (href: string, label: string) => e('a', { href }, label);
+        const notices = e('html', { lang: 'en' },
+          e('head', null, e('meta', { charSet: 'utf-8' }), e('meta', { name: 'viewport', content: 'width=device-width, initial-scale=1' }),
+            e('meta', { name: 'robots', content: 'noindex' }), e('title', null, 'Safaga Atlas data and licenses')),
+          e('body', null, e('main', null,
+            e('h1', null, 'Safaga Atlas data and licenses'),
+            e('p', { lang: 'ar', dir: 'rtl' }, 'بيانات أطلس سفاجا وتراخيصها'),
+            e('p', null, '© ', link('https://www.openstreetmap.org/copyright', 'OpenStreetMap contributors'),
+              ' · ', link('https://opendatacommons.org/licenses/odbl/1-0/', 'Open Database License 1.0'),
+              '. Downloads are available under the same license. The graph and facility extract use the 1 January 2026 Geofabrik Egypt snapshot. The simplified shoreline uses the 22 November 2026 OpenFreeMap / OpenMapTiles tiles.'),
+            e('ul', null, downloads.map(([href, en, ar]) => e('li', { key: href },
+              e('a', { href, download: href.endsWith('.bin') ? 'safaga-road-network.json.gz' : true },
+                en, ' · ', e('span', { lang: 'ar', dir: 'rtl' }, ar))))),
+            e('p', null, e('a', { href: '/data/local-facilities.json', download: true }, 'Local facility references (JSON)'),
+              ' · positions adapted from ', link('https://de.wikivoyage.org/wiki/Saf%C4%81g%C4%81#Gesundheit', 'Wikivoyage contributors'),
+              ' under ', link('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0'), '.'),
+            e('p', null, link('https://openfreemap.org/', 'OpenFreeMap'), ' · ', link('https://openmaptiles.org/', 'OpenMapTiles'),
+              ' · ', link('https://github.com/hyperknot/openfreemap/blob/main/LICENSE.md', 'Noto Sans glyphs and map credits'),
+              ' · ', link('https://registry.opendata.aws/terrain-tiles/', 'Mapzen terrain'),
+              ' · ', link('https://github.com/tilezen/joerd/blob/master/docs/attribution.md', 'Elevation source credits (USGS and NOAA)')),
+            e('p', null, link('/en/', 'English landing'), ' · ', e('a', { href: '/', lang: 'ar' }, 'الصفحة العربية')),
+          )),
+        );
+        emit('data-licenses.html', '<!doctype html>' + renderToStaticMarkup(notices));
+      },
+    },
   };
 }
 
-export default defineConfig({
-  plugins: [react(), landingPages()],
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), landingPages(productionOrigin(loadEnv(mode, process.cwd(), 'SAFAGA_').SAFAGA_SITE_ORIGIN))],
   base: '/',
-  build: { rollupOptions: { input: ['index.html', 'en/index.html'] } },
-});
+  build: { rollupOptions: { input: ['index.html', 'en/index.html'], output } },
+  worker: { rollupOptions: { output } },
+}));

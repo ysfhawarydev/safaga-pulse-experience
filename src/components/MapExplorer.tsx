@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Crosshair, Layers3, Maximize, Mountain, Ruler, Satellite } from 'lucide-react';
 import { Map, NavigationControl, GeolocateControl, ScaleControl, type GeoJSONSource } from '../lib/maplibre';
 import type { LngLatBoundsLike, MapOptions, PaddingOptions, StyleSpecification } from 'maplibre-gl';
@@ -19,6 +19,7 @@ type Camera = typeof defaultCamera & { padding: PaddingOptions };
 interface Props {
   lang: Lang;
   active: boolean;
+  sheet: RefObject<HTMLDivElement | null>;
   sheetOpen: boolean;
   visible: Place[];
   filtered: Place[];
@@ -40,12 +41,13 @@ function bounds(points: number[][]): LngLatBoundsLike {
   return [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]];
 }
 
-export function MapExplorer({ lang, active, sheetOpen, visible, filtered, all, hidden, onToggle, selected,
+export function MapExplorer({ lang, active, sheet, sheetOpen, visible, filtered, all, hidden, onToggle, selected,
   onSelect, onMapOrigin, origin, radius, directory, roadPath, fitRequest }: Props) {
   const ui = t(lang);
   const ar = lang === 'ar';
   const l = (en: string, arabic: string) => ar ? arabic : en;
   const container = useRef<HTMLDivElement>(null);
+  const status = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map | null>(null);
   const camera = useRef<Camera | null>(null);
   const styleRequest = useRef<AbortController | null>(null);
@@ -63,6 +65,8 @@ export function MapExplorer({ lang, active, sheetOpen, visible, filtered, all, h
   const measurePoints = useRef<number[][]>([]);
   const [legend, setLegend] = useState(false);
   const [layers, setLayers] = useState(false);
+  const legendButton = useRef<HTMLButtonElement>(null);
+  const layersButton = useRef<HTMLButtonElement>(null);
   const [reducedMotion, setReducedMotion] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const lowPower = useMemo(() => {
     const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
@@ -96,18 +100,28 @@ export function MapExplorer({ lang, active, sheetOpen, visible, filtered, all, h
   }, [roadPath, selected, origin]);
   const items = useMemo(() => asCollection(visible), [visible]);
   const applied = useRef<MapStyle>(style);
-  const latest = useRef({ style, relief, density, roads, areas, items, overlay, routeData, onMapOrigin, measuring, motion, sheetOpen });
-  latest.current = { style, relief, density, roads, areas, items, overlay, routeData, onMapOrigin, measuring, motion, sheetOpen };
+  const latest = useRef({ style, relief, density, roads, areas, items, overlay, routeData, onMapOrigin, measuring, motion });
+  latest.current = { style, relief, density, roads, areas, items, overlay, routeData, onMapOrigin, measuring, motion };
 
   function sourceData(id: string, data: GeoJSON.FeatureCollection) {
     (mapRef.current?.getSource(id) as GeoJSONSource | undefined)?.setData(data);
   }
 
-  function padding(map: Map) {
-    const mobile = map.getContainer().clientWidth <= 900;
-    const offset = mobile ? 0 : Math.min(392, map.getContainer().clientWidth * .34) + 34;
-    const sheet = latest.current.sheetOpen ? Math.min(map.getContainer().clientHeight * .50, 445) : 58;
-    return { top: mobile ? Math.min(180, map.getContainer().clientHeight * .23) : 132, left: ar ? 40 : 40 + offset, right: ar ? 40 + offset : 40, bottom: mobile ? sheet + Math.min(78, map.getContainer().clientHeight * .10) : 64 };
+  function padding(map: Map, selecting = false) {
+    const { clientWidth: width, clientHeight: height } = map.getContainer();
+    if (width <= 900) {
+      const bottom = Math.min(Math.max(0, height - 135), (sheet.current?.offsetHeight ?? 0) + 52);
+      const limit = height - bottom;
+      const top = Math.min(176, Math.max(0, limit - 90));
+      const noticeBottom = status.current && status.current.offsetHeight
+        ? status.current.offsetTop + status.current.offsetHeight : 0;
+      // Markers are anchored by their tip. Leave room for the photo above it
+      // when a provider notice occupies the narrow gap over the open sheet.
+      const selectionTop = Math.max(top, Math.min(limit - 12, 2 * (noticeBottom + 67) - limit));
+      return { top: selecting ? selectionTop : top, left: 38, right: 38, bottom };
+    }
+    const offset = (sheet.current?.offsetWidth ?? 392) + 34;
+    return { top: 132, left: ar ? 40 : 40 + offset, right: ar ? 40 + offset : 40, bottom: 64 };
   }
 
   function applyLayers(map: Map) {
@@ -143,7 +157,7 @@ export function MapExplorer({ lang, active, sheetOpen, visible, filtered, all, h
         container: container.current, ...start, style: fallbackStyle, locale: ar ? arabicMapLabels : undefined, maxZoom: 19, maxPitch: 68,
         pixelRatio: Math.min(devicePixelRatio, lowPower ? 1 : 1.65),
         maxTileCacheSize: lowPower ? 72 : 150, renderWorldCopies: false,
-        attributionControl: { compact: true },
+        attributionControl: {},
       };
       instance = new Map(options);
       if (previousCamera) instance.setPadding(previousCamera.padding);
@@ -155,7 +169,7 @@ export function MapExplorer({ lang, active, sheetOpen, visible, filtered, all, h
     setMap(instance);
     const controls = ar ? 'top-left' : 'top-right';
     instance.addControl(new NavigationControl({ visualizePitch: true }), controls);
-    instance.addControl(new ScaleControl({ maxWidth: 100, unit: 'metric' }), ar ? 'bottom-right' : 'bottom-left');
+    instance.addControl(new ScaleControl({ maxWidth: 90, unit: 'metric' }), 'bottom-left');
     const canvas = instance.getCanvas();
     canvas.setAttribute('aria-label', l('Safaga map. Use arrow keys to pan and plus or minus to zoom.', 'خريطة سفاجا. استخدم الأسهم للتحريك وعلامتي الجمع والطرح للتكبير والتصغير.'));
 
@@ -207,6 +221,7 @@ export function MapExplorer({ lang, active, sheetOpen, visible, filtered, all, h
     const beginProvider = () => {
       install();
       setReady(true);
+      performance.clearMarks('safaga-atlas-interactive');
       performance.mark('safaga-atlas-interactive');
       const reveal = first && latest.current.motion && !latest.current.overlay.features.length;
       if (reveal) {
@@ -299,14 +314,14 @@ export function MapExplorer({ lang, active, sheetOpen, visible, filtered, all, h
     const polygon = overlay.features[1]?.geometry;
     if (polygon?.type === 'Polygon') map.fitBounds(bounds(polygon.coordinates[0]), { padding: padding(map), absolutePadding: true, maxZoom: 16, duration: 0 });
     else map.jumpTo({ center: [origin.lng, origin.lat], zoom: 13, padding: padding(map) });
-  }, [overlay, origin]);
+  }, [overlay, origin, sheetOpen]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !selected || roadPath) return;
     map.easeTo({ center: selected.geometry.coordinates as [number, number], zoom: Math.max(map.getZoom(), 15.65),
-      padding: padding(map), duration: motion ? 560 : 0 });
-  }, [selected, roadPath]);
+      padding: padding(map, true), duration: motion ? 560 : 0 });
+  }, [selected, roadPath, sheetOpen]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -331,7 +346,7 @@ export function MapExplorer({ lang, active, sheetOpen, visible, filtered, all, h
           for (const id of ['driving-route-case', 'driving-route']) map.setPaintProperty(id, 'line-opacity', 1);
       };
     }
-  }, [roadPath, routeData, selected, origin]);
+  }, [roadPath, routeData, selected, origin, sheetOpen]);
 
   function fitMap() {
     const map = mapRef.current;
@@ -389,7 +404,13 @@ export function MapExplorer({ lang, active, sheetOpen, visible, filtered, all, h
   return <section className="atlas-canvas-region" aria-label={ui.map} data-ready={ready} data-motion={motion}>
     <div ref={container} className="atlas-canvas" aria-label={ui.map} />
     {active && <div className="atlas-scan" aria-hidden="true" />}
-    <div className="atlas-map-toolbar">
+    <div className="atlas-map-toolbar" onKeyDown={event => {
+      if (event.key !== 'Escape' || (!legend && !layers)) return;
+      event.preventDefault();
+      (legend ? legendButton : layersButton).current?.focus();
+      setLegend(false);
+      setLayers(false);
+    }}>
       <div className="atlas-view-switch" role="group" aria-label={l('Map view', 'عرض الخريطة')}>
         <button aria-pressed={style === 'streets' && !relief} onClick={() => choose('streets')}>{l('Street', 'الشوارع')}</button>
         <button aria-pressed={relief} onClick={() => choose('relief')}><Mountain size={16} />{l('Relief', 'التضاريس')}</button>
@@ -397,8 +418,8 @@ export function MapExplorer({ lang, active, sheetOpen, visible, filtered, all, h
           onClick={() => choose('satellite')}><Satellite size={16} />{ui.satellite}</button>
       </div>
       <div className="atlas-map-actions">
-        <button aria-expanded={legend} aria-controls="atlas-legend" onClick={() => { setLegend(!legend); setLayers(false); }}>{l('Legend', 'المفتاح')}</button>
-        <button aria-expanded={layers} aria-controls="atlas-layer-menu" onClick={() => { setLayers(!layers); setLegend(false); }}>
+        <button ref={legendButton} aria-expanded={legend} aria-controls={legend ? 'atlas-legend' : undefined} onClick={() => { setLegend(!legend); setLayers(false); }}>{l('Legend', 'المفتاح')}</button>
+        <button ref={layersButton} aria-expanded={layers} aria-controls={layers ? 'atlas-layer-menu' : undefined} onClick={() => { setLayers(!layers); setLegend(false); }}>
           <Layers3 size={17} /><span>{l('Layers', 'الطبقات')}</span></button>
         <button aria-label={l('Fit visible places', 'إظهار الأماكن على الخريطة')} title={l('Fit visible places', 'إظهار الأماكن على الخريطة')} onClick={fitMap}><Crosshair size={18} /></button>
         {document.fullscreenEnabled && <button aria-pressed={fullscreen} aria-label={l('Native fullscreen', 'ملء الشاشة')} title={l('Native fullscreen', 'ملء الشاشة')}
@@ -432,7 +453,7 @@ export function MapExplorer({ lang, active, sheetOpen, visible, filtered, all, h
         if (onMapOrigin) onMapOrigin(place.geometry.coordinates[1], place.geometry.coordinates[0]);
         else if (!measuring) onSelect(place);
       }} />
-    <div className="atlas-map-status" aria-live="polite">
+    <div ref={status} className="atlas-map-status" aria-live="polite">
       {picking && <p>{l('Choose a point on the map', 'اختر نقطة على الخريطة')}</p>}
       {mapError && <p>{mapError === 'webgl' ? l('WebGL unavailable. Use the place lists and search controls.', 'WebGL غير متاح. استخدم قوائم الأماكن وأدوات البحث.')
         : <>{l('Some basemap data is unavailable.', 'بعض بيانات الخريطة غير متاحة.')} <button onClick={() => map && loadProvider(map, style)}>{l('Retry', 'إعادة المحاولة')}</button></>}</p>}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { ArrowUpLeft, ChevronDown, Compass, ExternalLink, Hotel, MapPin, Navigation, Star, Waves, X } from 'lucide-react';
 import type { GroupFilter, Lang, Place } from './types';
 import { filterPlaces, findCoordinateNeighbors, googleMapsDirectionsUrl, googleMapsPlaceUrl, places } from './lib/places';
@@ -22,6 +22,7 @@ import { normalizePlaces, publishedPrices } from './gis/catalog';
 import { useRoadRouting } from './gis/roads/useRoadRouting';
 import { initial, transition, type Action, type Exploration } from './gis/exploration';
 import { plannerHref, readHotelQuotes } from './lib/planning';
+import { MedicalNotice, isMedicalFacility } from './components/MedicalNotice';
 
 const atlasPlaces = [...places.map(applyCoordinateCorrection), ...([...osmFacilities, ...localFacilities] as Facility[]).map(facilityPlace)];
 const sourceByUid = new Map(atlasPlaces.map(place => [place.properties.uid, place]));
@@ -111,14 +112,17 @@ function FacilityFields({ place, lang }: { place: Place; lang: Lang }) {
   if (!p.checkedOn) return null;
   const l = (en: string, ar: string) => lang === 'ar' ? ar : en;
   const missing = l('Unavailable', 'غير متاح');
+  const website = urlSafe(p.website ?? null);
+  const source = urlSafe(p.sourceUrl);
+  const corroboration = urlSafe(p.corroboration ?? null);
   return <dl>
     <dt>{l('Address', 'العنوان')}</dt><dd dir="auto">{p.address ?? missing}</dd>
     <dt>{l('Contact', 'التواصل')}</dt><dd dir="auto">{p.contact ?? missing}</dd>
     <dt>{l('Opening hours', 'ساعات العمل')}</dt><dd dir="auto">{p.hours ?? missing}</dd>
-    <dt>{l('Website', 'الموقع الإلكتروني')}</dt><dd>{p.website ? <a href={p.website} target="_blank" rel="noreferrer">{l('Visit website', 'زيارة الموقع')}</a> : missing}</dd>
+    <dt>{l('Website', 'الموقع الإلكتروني')}</dt><dd>{website ? <a href={website} target="_blank" rel="noreferrer">{l('Visit website', 'زيارة الموقع')}</a> : missing}</dd>
     <dt>{l('Position and source', 'الموقع والمصدر')}</dt>
-    <dd><a href={p.sourceUrl ?? undefined} target="_blank" rel="noreferrer">{p.coordinateQuality} · {p.sourceFile}</a> · <bdi>{p.checkedOn}</bdi></dd>
-    {p.corroboration && <><dt>{l('Independent source', 'مصدر مستقل')}</dt><dd><a href={p.corroboration} target="_blank" rel="noreferrer">{l('View source', 'عرض المصدر')}</a></dd></>}
+    <dd>{source ? <a href={source} target="_blank" rel="noreferrer">{p.coordinateQuality} · {p.sourceFile}</a> : p.coordinateQuality} · <bdi>{p.checkedOn}</bdi></dd>
+    {corroboration && <><dt>{l('Independent source', 'مصدر مستقل')}</dt><dd><a href={corroboration} target="_blank" rel="noreferrer">{l('View source', 'عرض المصدر')}</a></dd></>}
   </dl>;
 }
 
@@ -200,6 +204,16 @@ export function Explorer({ lang, active }: { lang: Lang; active: boolean }) {
   const modeButton = useRef<HTMLButtonElement>(null);
   const detailsHeading = useRef<HTMLHeadingElement>(null);
   const sheetContent = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const panel = sheet.current;
+    if (!panel || !active) return;
+    const measure = () => panel.parentElement?.style.setProperty('--atlas-sheet-height', `${panel.offsetHeight}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [active, sheetOpen, pickMode]);
   const select = (place: Place) => {
     if (nearby) send(view.step === 'origin' ? { type: 'place-origin', uid: place.properties.uid } : { type: 'select', uid: place.properties.uid });
     else { setSelected(place); setTab('overview'); }
@@ -217,7 +231,7 @@ export function Explorer({ lang, active }: { lang: Lang; active: boolean }) {
 
   return <main className="atlas-workspace" data-sheet={sheetOpen && !pickMode ? 'open' : 'closed'}>
     <h1 className="atlas-heading" tabIndex={-1}><Compass size={22} /><span>{l('Safaga Atlas', 'أطلس سفاجا')}</span></h1>
-    <MapExplorer lang={lang} active={active} sheetOpen={sheetOpen && !pickMode} directory={!nearby}
+    <MapExplorer lang={lang} active={active} sheet={sheet} sheetOpen={sheetOpen && !pickMode} directory={!nearby}
       roadPath={nearby && view.step === 'results' ? view.route?.metrics?.path : undefined}
       visible={visible} filtered={filtered} all={atlasPlaces} hidden={hidden}
       onToggle={category => setHidden(current => {
@@ -230,7 +244,7 @@ export function Explorer({ lang, active }: { lang: Lang; active: boolean }) {
       origin={nearby && view.step !== 'origin' ? view.origin.point : null}
       radius={nearby && view.step === 'results' && view.scope.kind === 'radius' ? view.scope.meters : null}
       fitRequest={nearby ? 0 : fit} />
-    <div className="atlas-sheet">
+    <div className="atlas-sheet" ref={sheet}>
       <div className="atlas-sheet-header">
         <div className="nearby-actions explorer-modes" role="group" aria-label={l('Explorer mode', 'وضع الاستكشاف')}>
           <button ref={modeButton} aria-pressed={!nearby} onClick={() => { setNearby(false); setSheetOpen(true); }}>{l('Place directory', 'دليل الأماكن')}</button>
@@ -251,6 +265,7 @@ export function Explorer({ lang, active }: { lang: Lang; active: boolean }) {
               <button onClick={() => { setSelected(null); modeButton.current?.focus(); }} aria-label={l('Close place details', 'إغلاق تفاصيل المكان')} type="button"><X size={19} /></button>
             </div>
             <h2 dir="auto" ref={detailsHeading} tabIndex={-1}>{displayName(selected, lang)}</h2>
+            <MedicalNotice place={selected} lang={lang} />
             {photo && <figure className="atlas-detail-photo">
               <img src={`/photos/atlas/${photo.marker}-256.webp`} alt={photo.title} />
               <figcaption><PinPhotoCredit place={selected} lang={lang} /></figcaption>
@@ -287,7 +302,7 @@ export function Explorer({ lang, active }: { lang: Lang; active: boolean }) {
                 setNearby(true);
               }}>{l('Start here', 'ابدأ من هنا')}</button>
               <button onClick={() => open(selected)} type="button">{l('Place profile', 'صفحة المكان')} <ArrowUpLeft size={16} /></button>
-              <a href={googleMapsDirectionsUrl(selected)} target="_blank" rel="noopener noreferrer"><Navigation size={16} />{l('Directions', 'الاتجاهات')}</a>
+              {!isMedicalFacility(selected) && <a href={googleMapsDirectionsUrl(selected)} target="_blank" rel="noopener noreferrer"><Navigation size={16} />{l('Directions', 'الاتجاهات')}</a>}
               {!selected.properties.checkedOn && <a href={plannerHref(selected)}><Hotel size={16}/>{selected.properties.kind === 'hotel' ? l('Find activities', 'ابحث عن أنشطة') : l('Find hotels', 'ابحث عن فنادق')}</a>}
             </div>
           </aside> : <MapSidebar lang={lang} allPlaces={atlasPlaces} visible={visible} selected={selected}
@@ -319,7 +334,7 @@ function PlaceProfile({ lang, place }: { lang: Lang; place: Place }) {
           <p dir="auto">{safeText(p.description, lang === 'ar' ? 'مكان ضمن نطاق دراسة سفاجا.' : 'A place in the Safaga study area.')}</p>
         </div>
         <div className="place-ctas">
-          <a href={googleMapsDirectionsUrl(place)} target="_blank" rel="noopener noreferrer" className="button primary"><Navigation size={17} />Directions</a>
+          {!isMedicalFacility(place) && <a href={googleMapsDirectionsUrl(place)} target="_blank" rel="noopener noreferrer" className="button primary"><Navigation size={17} />{lang === 'ar' ? 'الاتجاهات' : 'Directions'}</a>}
           <a href={googleMapsPlaceUrl(place)} target="_blank" rel="noopener noreferrer" className="button outline"><MapPin size={17} />Google Maps</a>
           {!p.checkedOn && <a href={googleReviewSearchUrl(place)} target="_blank" rel="noopener noreferrer" className="button outline"><Star size={17} />Reviews</a>}
           {!p.checkedOn && <a href={plannerHref(place)} className="button outline"><Hotel size={17}/>{p.kind === 'hotel' ? 'Plan Activities' : 'Find Nearby Hotels'}</a>}
@@ -330,6 +345,7 @@ function PlaceProfile({ lang, place }: { lang: Lang; place: Place }) {
         <div className="profile-main">
           <section className="profile-card">
             <SectionHead kicker="PLACE SNAPSHOT" title={lang === 'ar' ? 'معلومات سريعة' : 'Quick facts'} />
+            <MedicalNotice place={place} lang={lang} />
             <div className="quick-facts">
               {[
                 ['Category', safeText(p.category)],

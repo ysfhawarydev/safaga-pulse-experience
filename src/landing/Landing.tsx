@@ -150,6 +150,7 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
             </ul>
             <p>{t.creditEdits}</p>
           </details>
+          <a href="/data-licenses.html">{lang === 'ar' ? 'البيانات والتراخيص' : 'Data and licenses'}</a>
           <a href="#surface">{t.back}</a>
         </footer>
       </div>

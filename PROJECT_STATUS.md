@@ -1,5 +1,12 @@
 # Project status
 
+## Task 6 · Final quality and release readiness · 29 Nov 2026
+
+- Final audit completed on the independent production build. The two original workflows and GIS-01 through GIS-09 pass on the preserved bundled graph.
+- Fixed landing contrast in motion, mobile controls and attribution overlap, obscured pin targets, local Escape handling, validation semantics and medical location context. Added independent-origin metadata, production header configuration and public license downloads.
+- Passed 85 counted automated cases and 38 browser scenarios across Chromium, Firefox and WebKit, plus three byte-exact graph downloads. All four Lighthouse runs scored 100 for performance, accessibility and SEO.
+- Public release remains blocked on workbook-derived publication rights and clearance or replacement of the shoreline extract. Satellite remains off pending authorized verification. No deployment or Task 7 work began. [Release matrix and evidence](docs/RELEASE_READINESS.md)
+
 ## Task 5.1 · Geographic and photographic enrichment · 29 Nov 2026
 
 - **Catalog.** 95 → 111 places. The original 50 hotels and 45 activities are preserved. Added three hospitals, one clinic, one pharmacy, five restaurants/cafes, three transport facilities, two fuel stations and one public-service record. Four original positions have source-backed corrections with the workbook coordinates preserved. The workbook export, both spreadsheets, both diagrams and the routing graph match `c75281d`. [Counts and provenance](docs/DATA_ENRICHMENT.md)

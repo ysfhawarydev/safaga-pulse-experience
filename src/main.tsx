@@ -21,7 +21,7 @@ function oldChapter(path: string) {
   if (path === '/articles/marine') return 'reef';
   if (path === '/articles/winds' || path === '/articles/hotels') return 'shore';
   if (path === '/methodology' || path === '/analytics' || path === '/directory'
-    || path === '/articles' || path.startsWith('/articles/')) return 'atlas';
+    || path === '/discover' || path === '/articles' || path.startsWith('/articles/')) return 'atlas';
   return null;
 }
 
@@ -112,7 +112,7 @@ window.addEventListener('hashchange', showLocation);
 if (window.location.hash.startsWith('#/')) void showLocation();
 
 window.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && tool.dataset.atlas === 'open' && !document.fullscreenElement) {
+  if (event.key === 'Escape' && !event.defaultPrevented && tool.dataset.atlas === 'open' && !document.fullscreenElement) {
     event.preventDefault();
     location.hash = landingHash || '#atlas';
   }
