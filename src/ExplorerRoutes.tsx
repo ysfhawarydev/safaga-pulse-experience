@@ -177,7 +177,7 @@ function PlaceCard({ place, lang, open }: { place: Place; lang: Lang; open: (p: 
 }
 
 
-export function Explorer({ lang, active }: { lang: Lang; active: boolean }) {
+export function Explorer({ lang, active, landingPlace }: { lang: Lang; active: boolean; landingPlace?: string }) {
   const ar = lang === 'ar';
   const l = (en: string, arabic: string) => ar ? arabic : en;
   const [search, setSearch] = useState('');
@@ -219,6 +219,19 @@ export function Explorer({ lang, active }: { lang: Lang; active: boolean }) {
     else { setSelected(place); setTab('overview'); }
     setSheetOpen(true);
   };
+  useEffect(() => {
+    const place = active && landingPlace ? sourceByUid.get(landingPlace) : undefined;
+    if (!place) return;
+    setNearby(false);
+    setSearch('');
+    setGroup('all');
+    setVerified(false);
+    setPriced(false);
+    setHidden(new Set());
+    setSelected(place);
+    setTab('overview');
+    setSheetOpen(true);
+  }, [active, landingPlace]);
   const mapSelection = nearby ? (view.step === 'results' ? sourceByUid.get(view.destination?.uid ?? '') ?? null : null) : selected;
   const peers = selected ? findCoordinateNeighbors(selected, atlasPlaces) : [];
   const photo = selected && markerPhoto(selected.properties.uid);

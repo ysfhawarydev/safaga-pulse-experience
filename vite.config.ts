@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs';
 import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup, renderToString } from 'react-dom/server';
 import { defineConfig, loadEnv, type Plugin, type Rollup } from 'vite';
 import react from '@vitejs/plugin-react';
 import { Landing } from './src/landing/Landing';
 import { copy } from './src/landing/copy';
-import type { Lang } from './src/types';
+import type { Lang, PlacesCollection } from './src/types';
 import corrections from './src/data/coordinate-corrections.json';
+import photos from './src/data/venue-images.json';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 type HeaderRule = { source: string; headers: { key: string; value: string }[] };
@@ -28,6 +29,7 @@ function productionOrigin(input: string | undefined) {
 }
 
 function landingPages(origin: string): Plugin {
+  const places = (JSON.parse(read('./src/data/locations.geojson')) as PlacesCollection).features;
   const paths = { ar: '/', en: '/en/' };
   const e = React.createElement;
   return {
@@ -46,9 +48,9 @@ function landingPages(origin: string): Plugin {
       order: 'post',
       handler(html) {
         const lang: Lang = html.includes('<html lang="en"') ? 'en' : 'ar';
-        const { title, description, brand, hero, chartAlt } = copy[lang];
+        const { title, description, brand, hero } = copy[lang];
         const canonical = origin && origin + paths[lang];
-        const shareImage = origin && origin + '/expedition/chart.webp';
+        const shareImage = origin && origin + '/expedition/arrival.webp';
         const metadata = renderToStaticMarkup(e(React.Fragment, null,
           e('title', null, title),
           e('meta', { name: 'description', content: description }),
@@ -63,7 +65,7 @@ function landingPages(origin: string): Plugin {
             e('link', { rel: 'canonical', href: canonical }),
             e('meta', { property: 'og:url', content: canonical }),
             e('meta', { property: 'og:image', content: shareImage }),
-            e('meta', { property: 'og:image:alt', content: chartAlt }),
+            e('meta', { property: 'og:image:alt', content: hero }),
           ) : e('meta', { name: 'robots', content: 'noindex' }),
           e('link', { rel: 'alternate', hrefLang: 'ar', href: origin + paths.ar }),
           e('link', { rel: 'alternate', hrefLang: 'en', href: origin + paths.en }),
@@ -82,7 +84,7 @@ function landingPages(origin: string): Plugin {
             containedInPlace: { '@type': 'Country', name: lang === 'en' ? 'Egypt' : 'مصر' },
           },
         }).replaceAll('<', '\\u003c');
-        const content = renderToStaticMarkup(React.createElement(Landing, { lang }));
+        const content = renderToString(React.createElement(Landing, { lang, places }));
         return html
           .replace('<!-- film-metadata -->', () => `${metadata}<script type="application/ld+json">${destination}</script>`)
           .replace('<!-- film-content -->', () => content);
@@ -143,7 +145,12 @@ function landingPages(origin: string): Plugin {
               link('https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_36RWQ_20251110_0_L2A', 'Sentinel-2 tile 36RWQ'), ' · ',
               link('https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_36RXQ_20251110_0_L2A', 'Sentinel-2 tile 36RXQ'),
               '. True-color layers mosaicked, resampled and color-graded for the visual experience.'),
-            e('p', null, link('/en/',  'English landing'), ' · ', e('a', { href: '/', lang: 'ar' }, 'الصفحة العربية')),
+            e('p', null, 'The expedition field chart adapts the same shoreline and road preview with contours derived from the Mapzen elevation grid. ', link('/expedition/field-chart.svg', 'Open field chart'), '.'),
+            e('h2', { id: 'venue-imagery' }, 'Venue imagery'),
+            e('ul', null, photos.map(photo => e('li', { key: photo.marker },
+              link(photo.sourceUrl, photo.title), ' · ', photo.author, ' · ', link(photo.licenseUrl, photo.license), '. ', photo.adaptation, '.'))),
+            e('p', null, 'The dive chapter uses a generated illustration. It does not depict surveyed underwater geography or a listed venue.'),
+            e('p', null, link('/en/',   'English landing'), ' · ', e('a', { href: '/', lang: 'ar' }, 'الصفحة العربية')),
           )),
         );
         emit('data-licenses.html', '<!doctype html>' + renderToStaticMarkup(notices));

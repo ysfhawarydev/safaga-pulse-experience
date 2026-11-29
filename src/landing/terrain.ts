@@ -19,25 +19,27 @@ export function smooth(from: number, to: number, progress: number) {
   return value * value * (3 - 2 * value);
 }
 
-function framing(progress: number, width: number, height: number): Camera {
+function framing(progress: number, width: number, height: number, desert: boolean): Camera {
   const narrow = width <= 810;
   const travel = smooth(0, 1, progress);
   const dive = smooth(.06, .96, progress);
-  const angle = mix(151, 113, travel) * Math.PI / 180;
-  const target: Vec = [
+  const angle = (desert ? mix(115, 63, travel) : mix(151, 113, travel)) * Math.PI / 180;
+  const target: Vec = desert ? [
+    mix(-12, -19, travel), .85, mix(-2.8, 2.2, travel),
+  ] : [
     mix(narrow ? 4.2 : 3.8, narrow ? .8 : -2.8, travel),
     0,
     mix(narrow ? -3.5 : -2.8, narrow ? -.3 : .7, travel),
   ];
-  const distance = mix(narrow ? 13 : 16, narrow ? 21 : 24, dive);
-  const altitude = mix(narrow ? 32 : 36, narrow ? 8.9 : 11.1, dive);
+  const distance = desert ? mix(21, 15, dive) : mix(narrow ? 13 : 16, narrow ? 21 : 24, dive);
+  const altitude = desert ? mix(9.4, 4.5, dive) : mix(narrow ? 32 : 36, narrow ? 8.9 : 11.1, dive);
   const eye: Vec = [target[0] + Math.sin(angle) * distance, altitude, target[2] + Math.cos(angle) * distance];
   const forward = normalize(subtract(target, eye));
   const right = normalize(cross(forward, [0, 1, 0]));
   const up = cross(right, forward);
-  const fov = mix(narrow ? 55 : 46, narrow ? 48 : 40, dive) * Math.PI / 180;
+  const fov = (desert ? mix(narrow ? 57 : 47, narrow ? 49 : 38, dive) : mix(narrow ? 55 : 46, narrow ? 48 : 40, dive)) * Math.PI / 180;
   const fy = 1 / Math.tan(fov / 2);
-  return { eye, forward, right, up, fy, fx: fy * height / width, shift: narrow ? .23 : 0 };
+  return { eye, forward, right, up, fy, fx: fy * height / width, shift: desert ? -.10 : narrow ? .12 : 0 };
 }
 
 export function geographicPoint(longitude: number, latitude: number, altitude = 0): Vec {
@@ -104,7 +106,7 @@ const fragment = `#version 300 es
 precision highp float;
 uniform sampler2D uElevation, uColor;
 uniform vec3 uEye;
-uniform float uNatural;
+uniform float uNatural, uDesert;
 in vec2 vUv;
 in vec3 vWorld, vNormal;
 in float vElevation;
@@ -122,7 +124,7 @@ float random(vec2 p) {
 void main() {
   vec3 normal = normalize(vNormal);
   vec3 view = normalize(uEye - vWorld);
-  vec3 sun = normalize(vec3(-.72, .68, -.47));
+  vec3 sun = normalize(mix(vec3(-.72, .68, -.47), vec3(.64, .29, -.66), uDesert));
   float sunlit = clamp(dot(normal, sun), 0., 1.);
   float slope = 1. - normal.y;
   vec3 satellite = texture(uColor, vUv).rgb;
@@ -144,7 +146,7 @@ void main() {
   float luminance = dot(satellite, vec3(.24, .67, .09));
   vec3 ground = mix(vec3(.32, .20, .134), vec3(.77, .607, .43), smoothstep(.15, .68, luminance));
   ground = mix(ground, satellite * vec3(1.16, 1.07, .95), .47);
-  ground *= .51 + .78 * sunlit;
+  ground *= mix(.51, .47, uDesert) + mix(.78, 1.10, uDesert) * sunlit;
   ground += vec3(.030, .047, .059) * (1. - sunlit);
   vec3 natural = mix(ocean, ground, land);
 
@@ -167,11 +169,11 @@ void main() {
   vec3 color = mix(chart, natural, uNatural);
   float distance = length(uEye - vWorld);
   float fog = (1. - exp(-distance * .020)) * smoothstep(13., 65., distance);
-  vec3 haze = mix(vec3(.091, .145, .163), vec3(.53, .60, .59), uNatural);
+  vec3 haze = mix(mix(vec3(.091, .145, .163), vec3(.53, .60, .59), uNatural), vec3(.77,.58,.43), uDesert);
   color = mix(color, haze, fog * mix(.21, .83, uNatural));
   color += (random(gl_FragCoord.xy) - .5) * .014;
   float edge = min(min(vUv.x, 1. - vUv.x), min(vUv.y, 1. - vUv.y));
-  float edgeWidth = mix(.085, .21, uNatural * smoothstep(22., 46., distance));
+  float edgeWidth = mix(mix(.085, .21, uNatural * smoothstep(22., 46., distance)),.088,uDesert);
   float coverage = smoothstep(0., edgeWidth, edge);
   fragColor = vec4(color * coverage, coverage);
 }`;
@@ -201,7 +203,7 @@ export async function loadTerrain() {
   return Promise.all([loadImage('/expedition/elevation.png'), loadImage('/expedition/sentinel.webp')]);
 }
 
-export function createTerrain(gl: WebGL2RenderingContext, assets: HTMLImageElement[], compact: boolean): Scene {
+export function createTerrain(gl: WebGL2RenderingContext, assets: HTMLImageElement[], compact: boolean, mode: 'coast' | 'desert' = 'coast'): Scene {
   const resources: (() => void)[] = [];
   const dispose = () => { for (const release of resources.reverse()) release(); resources.length = 0; };
   try {
@@ -217,7 +219,7 @@ export function createTerrain(gl: WebGL2RenderingContext, assets: HTMLImageEleme
     gl.useProgram(program);
 
     const uniforms = Object.fromEntries(
-      ['uElevation', 'uColor', 'uEye', 'uRight', 'uUp', 'uForward', 'uFocal', 'uExtent', 'uShift', 'uRelief', 'uNatural']
+      ['uElevation', 'uColor', 'uEye', 'uRight', 'uUp', 'uForward', 'uFocal', 'uExtent', 'uShift', 'uRelief', 'uNatural', 'uDesert']
         .map(name => [name, gl.getUniformLocation(program, name)]),
     );
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
@@ -236,6 +238,8 @@ export function createTerrain(gl: WebGL2RenderingContext, assets: HTMLImageEleme
     gl.uniform1i(uniforms.uElevation, 0);
     gl.uniform1i(uniforms.uColor, 1);
     gl.uniform2f(uniforms.uExtent, ...extent);
+    const desert = mode === 'desert';
+    gl.uniform1f(uniforms.uDesert, Number(desert));
 
     const columns = compact ? 192 : 390;
     const rows = compact ? 164 : 334;
@@ -266,8 +270,8 @@ export function createTerrain(gl: WebGL2RenderingContext, assets: HTMLImageEleme
 
     return {
       draw(progress, width, height) {
-        const camera = framing(progress, width, height);
-        const natural = smooth(.16, .94, progress);
+        const camera = framing(progress, width, height, desert);
+        const natural = desert ? 1 : smooth(.16, .94, progress);
         gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -278,7 +282,7 @@ export function createTerrain(gl: WebGL2RenderingContext, assets: HTMLImageEleme
         gl.uniform2f(uniforms.uFocal, camera.fx, camera.fy);
         gl.uniform1f(uniforms.uShift, camera.shift);
         gl.uniform1f(uniforms.uNatural, natural);
-        gl.uniform1f(uniforms.uRelief, mix(1.95, 2.4, natural));
+        gl.uniform1f(uniforms.uRelief, desert ? mix(2.22, 2.61, progress) : mix(1.95, 2.4, natural));
         gl.drawElements(gl.TRIANGLES, triangles.length, gl.UNSIGNED_INT, 0);
         return camera;
       },

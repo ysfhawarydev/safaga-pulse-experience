@@ -20,10 +20,10 @@ for (const [file, lang, dir, alternate] of [
   descriptions.add(html.match(/<meta name="description" content="([^"]+)"/)[1]);
   assert.equal((main.match(/<h1\b/g) ?? []).length, 1);
   assert.deepEqual([...main.matchAll(/<section id="([^"]+)"/g)].map(match => match[1]),
-    ['surface', 'shore', 'atlas']);
+    ['surface', 'shore', 'reef', 'desert', 'activities', 'stays', 'intelligence', 'atlas']);
   assert.ok(main.includes('href="#/explorer"'));
   assert.ok(main.includes('href="#shore"'));
-  for (const name of ['chart', 'chart-mobile', 'relief', 'relief-mobile'])
+  for (const name of ['arrival', 'arrival-mobile', 'chart', 'chart-mobile', 'relief', 'relief-mobile', 'desert', 'desert-mobile', 'dive', 'dive-mobile'])
     assert.ok(main.includes(`/expedition/${name}.webp`));
   assert.ok(html.includes(`rel="alternate" hrefLang="${lang === 'ar' ? 'en' : 'ar'}" href="${sitemap ? origin : ''}${alternate}"`));
   assert.ok(html.includes('hrefLang="x-default"'));
@@ -32,7 +32,7 @@ for (const [file, lang, dir, alternate] of [
     const canonical = origin + (lang === 'en' ? '/en/' : '/');
     assert.ok(html.includes(`rel="canonical" href="${canonical}"`));
     assert.ok(html.includes(`property="og:url" content="${canonical}"`));
-    assert.ok(html.includes(`property="og:image" content="${origin}/expedition/chart.webp"`));
+    assert.ok(html.includes(`property="og:image" content="${origin}/expedition/arrival.webp"`));
     assert.ok(sitemap.includes(`<loc>${canonical}</loc>`));
     assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
   } else {

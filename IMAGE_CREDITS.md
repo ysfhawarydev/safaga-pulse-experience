@@ -17,3 +17,7 @@ Nine venue photographs appear on ten catalog records. Two preserved workbook UID
 The photo files referenced in the source spreadsheet are identifiers only. Actual files weren't supplied. To add one, establish the reuse rights and venue association, then register it in the venue image manifest and build the local WebP sizes.
 
 **Do not** use broad Wikimedia search results as venue photographs: search ranking is not proof that an image depicts the place. Do not claim visitor reviews, prices or ratings that weren't verified.
+
+## The Living Coordinates
+
+The arrival sky and sea are procedural. The distant silhouette is derived from the same Safaga-area elevation grid used in the terrain views. The dive chapter uses an original generated illustration processed with a runtime water shader. It depicts a plausible reef environment and does not represent a named reef, underwater survey, or any of the selectable venues. The activity and hotel imagery uses the venue manifest above. The shoreline chart derives from the existing ODbL shoreline and road preview with contour lines derived from the Mapzen elevation grid.
