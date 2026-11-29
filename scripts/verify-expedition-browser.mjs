@@ -128,6 +128,7 @@ try {
     await checkProgress(page,'reef','waterProgress',1);
     const hotspots = page.locator('.lc-reef-options button');
     if (mobile) {
+      await hotspots.nth(1).scrollIntoViewIfNeeded();
       const box = await hotspots.nth(1).boundingBox();
       await page.touchscreen.tap(box.x + box.width/2,box.y + box.height/2);
     } else await hotspots.nth(1).click();
@@ -203,13 +204,16 @@ try {
     await save('08-atlas');
     const cta = page.locator('.film-map-link');
     await cta.focus();
+    const beforeAtlas = await page.evaluate(() => scrollY);
     await page.keyboard.press('Enter');
     await page.locator('.atlas-workspace').waitFor();
     assert.equal(await page.locator('#film').getAttribute('inert'),'');
-    await page.keyboard.press('Escape');
+    await save('08b-atlas-workspace');
+    await page.locator('.film-tool-back').click();
     await page.locator('#film-tool').waitFor({state:'hidden'});
     await cta.waitFor();
     assert.ok(await cta.evaluate(el=>el === document.activeElement),'Focus returns to the atlas launcher');
+    assert.ok(Math.abs((await page.evaluate(() => scrollY)) - beforeAtlas) <= 1, 'Scrolling returns to the atlas launcher');
     await page.locator('.lc-stay-caption .lc-locate').click();
     await page.waitForURL(/explorer\?place=hotel-010/);
     await page.locator('.atlas-workspace[data-sheet=open]').waitFor();

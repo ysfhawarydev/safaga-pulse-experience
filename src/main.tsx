@@ -116,10 +116,21 @@ error.querySelector('[data-retry]')?.addEventListener('click', event => {
 window.addEventListener('hashchange', showLocation);
 if (window.location.hash.startsWith('#/')) void showLocation();
 
+function returnToLanding() {
+  // A native fragment jump would expose the horizon behind the closing atlas.
+  history.pushState(history.state, '', landingHash || '#atlas');
+  void showLocation();
+}
+
+toolClose.addEventListener('click', event => {
+  if (tool.dataset.atlas !== 'open' || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  returnToLanding();
+});
 window.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !event.defaultPrevented && tool.dataset.atlas === 'open' && !document.fullscreenElement) {
     event.preventDefault();
-    location.hash = landingHash || '#atlas';
+    returnToLanding();
   }
 });
 
