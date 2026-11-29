@@ -10,6 +10,7 @@ export interface MediaAsset {
   author: string;
   license: string;
   scope: 'venue' | 'regional';
+  marker?: string;
 }
 
 export function filePage(asset: MediaAsset) {
@@ -27,9 +28,9 @@ const images: Record<string, MediaAsset> = {
   port: { filename:'At Safaga port, Red Sea (3418647008).jpg', title:'Port of Safaga', area:'Safaga', author:'see Commons file page', license:'see Commons file page', scope:'regional' },
   marina: { filename:'Marina Soma Bay.JPG', title:'Marina in Soma Bay', area:'Soma Bay', author:'Simplex2', license:'CC BY-SA 3.0', scope:'regional' },
   aerial: { filename:'ISS074-E-834655 - View of Egypt - Red Sea - Soma Bay - Tobia Island - Ras Abu Soma - Makadi Bay - Mersa Abu Mokhadig - Sahl Hasheesh (cropped).jpg', title:'Soma Bay and Tobia Island from orbit', area:'Soma Bay', author:'NASA / ISS', license:'see Commons file page', scope:'regional' },
-  menaville: { filename:'Safaga - panoramio (3).jpg', title:'Menaville Safaga Hotel & Resort', area:'Menaville', author:'romek61', license:'CC BY-SA 3.0', scope:'venue' },
-  menavilleBeach: { filename:'Lotus Bay-Menaville beach & palms - panoramio.jpg', title:'Lotus Bay / Menaville beachfront', area:'Lotus Bay / Menaville', author:'see Commons file page', license:'see Commons file page', scope:'venue' },
-  palmRoyale: { filename:'Palm Royale Waterfall (109206637).jpeg', title:'Palm Royale resort waterfall', area:'Palm Royale resort', author:'see Commons file page', license:'see Commons file page', scope:'venue' },
+  menaville: { filename:'Safaga - panoramio (3).jpg', title:'Menaville Safaga Hotel & Resort', area:'Menaville', author:'romek61', license:'CC BY-SA 3.0', scope:'venue', marker:'menaville' },
+  menavilleBeach: { filename:'Lotus Bay-Menaville beach & palms - panoramio.jpg', title:'Lotus Bay / Menaville beachfront', area:'Lotus Bay / Menaville', author:'Piotr Piętka', license:'CC BY 3.0', scope:'venue', marker:'lotus-bay' },
+  palmRoyale: { filename:'Palm Royale Waterfall (109206637).jpeg', title:'Palm Royale resort waterfall', area:'Palm Royale resort', author:'Dmitriy Soloduhin', license:'CC BY-SA 3.0', scope:'venue', marker:'palm-royale' },
 };
 
 export const landingMedia = { coast: images.safagaBeach, reef: images.reef, pier: images.pier };
@@ -46,3 +47,7 @@ export const venueMedia: Record<string, MediaAsset[]> = {
 };
 
 export function mediaForPlace(uid: string): MediaAsset[] { return venueMedia[uid] ?? []; }
+
+export function markerPhoto(uid: string) {
+  return mediaForPlace(uid).find(asset => asset.scope === 'venue' && asset.marker);
+}

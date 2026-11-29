@@ -8,7 +8,7 @@ import { orderedResults, type Action, type Exploration, type Problem } from '../
 import type { Objective } from '../gis/routing';
 import type { Ranking } from '../gis/search';
 
-type Props = { lang: Lang; catalog: DomainPlace[]; state: Exploration; send: Dispatch<Action> };
+type Props = { lang: Lang; catalog: DomainPlace[]; state: Exploration; send: Dispatch<Action>; visibleUids: ReadonlySet<string> };
 
 const issues: Record<Problem, [string, string]> = {
   coordinate: ['Enter valid decimal coordinates.', 'أدخل إحداثيات عشرية صحيحة.'],
@@ -43,7 +43,7 @@ function RecordDetails({ place, lang }: { place: DomainPlace; lang: Lang }) {
   </dl></details>;
 }
 
-export function NearbyPanel({ lang, catalog, state, send }: Props) {
+export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) {
   const ar = lang === 'ar';
   const l = (en: string, arabic: string) => ar ? arabic : en;
   const [lat, setLat] = useState(''), [lng, setLng] = useState('');
@@ -77,6 +77,10 @@ export function NearbyPanel({ lang, catalog, state, send }: Props) {
   const destinationUid = v.step === 'results' ? v.destination?.uid : undefined;
   useEffect(() => { if (destinationUid) destinationHeading.current?.focus(); }, [destinationUid]);
   const origin = v.step !== 'origin' ? v.origin : null;
+  const previous = state.history.slice().reverse().find(view => view.step !== 'origin' && view.origin !== origin);
+  const previousOrigin = previous?.step !== 'origin' ? previous?.origin : null;
+  const priorUid = previousOrigin?.method === 'place' ? previousOrigin.uid : null;
+  const priorPlace = catalog.find(p => p.uid === priorUid);
   const placeOrigin = origin?.method === 'place' ? catalog.find(p => p.uid === origin.uid) : null;
   const methods = { gps: 'GPS', map: l('Map point', 'نقطة على الخريطة'), manual: l('Coordinates', 'الإحداثيات'), place: '' };
   const objectiveLabel = (o: Objective) => o === 'fastest-time' ? l('Fastest time', 'أسرع وقت') : l('Shortest distance', 'أقصر مسافة');
@@ -89,11 +93,12 @@ export function NearbyPanel({ lang, catalog, state, send }: Props) {
 
   return <aside className="atlas-sidebar nearby-panel" aria-label={l('Nearby search', 'البحث عن الأماكن القريبة')}>
     <div className="atlas-sidebar-scroll">
-      <h2>{l('Nearby search', 'البحث عن الأماكن القريبة')}</h2>
+      <h2>{v.step === 'results' ? l('Nearby places', 'أماكن قريبة') : l('Nearby search', 'البحث عن الأماكن القريبة')}</h2>
       <div className="nearby-actions">
         <button disabled={!state.history.length && state.gpsId === null} onClick={() => send({ type: 'back' })}>{l('Back one step', 'الخطوة السابقة')}</button>
         <button onClick={() => { setLat(''); setLng(''); setCustom(''); send({ type: 'reset' }); }}>{l('Reset search', 'بدء بحث جديد')}</button>
       </div>
+      {priorPlace && <p className="atlas-previous-origin">{l('Previous origin', 'نقطة البداية السابقة')} · <bdi>{priorPlace.name.original}</bdi></p>}
       {state.problem && <p role="alert">{issues[state.problem][ar ? 1 : 0]}</p>}
       {v.step === 'origin' ? <section>
         <h3>{l('Choose an origin', 'اختر نقطة البداية')}</h3>
@@ -124,7 +129,7 @@ export function NearbyPanel({ lang, catalog, state, send }: Props) {
           </select></label>}
       </section>}
       {v.step === 'results' && <section>
-        <h3>{categoryLabel(v.category)}</h3>
+        {v.cross && <h3>{categoryLabel(v.category)}</h3>}
         {v.scope.kind === 'radius' ? <>
           <label>{l('Geographic radius', 'نصف القطر الجغرافي')}<select value={v.scope.meters} onChange={e => send({ type: 'radius', meters: e.target.value })}>
             {Array.from(new Set<number>([...presets, v.scope.meters])).sort((a,b) => a-b).map(n => <option key={n} value={n}>{n} {l('m', 'م')}</option>)}
@@ -140,7 +145,7 @@ export function NearbyPanel({ lang, catalog, state, send }: Props) {
           {v.ranking.by === 'cost' && <p>{l('Only saved USD nightly quotes have a comparable unit. Activity prices omit their billing unit.', 'تتوفر وحدة مقارنة لأسعار الليلة المسجلة بالدولار فقط. لا يذكر المصدر وحدة تسعير الأنشطة.')}</p>}
           <button disabled={!v.rows.length} onClick={() => send({ type: 'nearest' })}>{l('Select geographically nearest', 'اختر الأقرب جغرافيًا')}</button>
         </> : <p>{l('Nearest by road across this category', 'الأقرب عبر الطرق في هذه الفئة')}</p>}
-        <p role="status">{l('Candidates', 'الأماكن المرشحة')} · {v.rows.length}</p>
+        <p role="status">{l('Candidates', 'الأماكن المرشحة')} · {v.rows.length}{visibleUids.size !== v.rows.length && <> · {visibleUids.size} {l('visible', 'ظاهرة')}</>}</p>
         {!v.rows.length && <p>{l('No matching places.', 'لا توجد أماكن مطابقة.')}</p>}
         {!!v.rows.length && <fieldset><legend>{l('Find nearest by road', 'اكتشف الأقرب عبر الطرق')}</legend>
           {(['fastest-time','shortest-distance'] as const).map(objective => <button key={objective} onClick={() => send({ type: 'road', purpose: 'direct', objective })}>{objectiveLabel(objective)}</button>)}
@@ -155,13 +160,14 @@ export function NearbyPanel({ lang, catalog, state, send }: Props) {
           {path && driving && <>
             <p>{l('Road length', 'طول الطريق')} · {number.format(driving.meters)} {l('m', 'م')}<br/>
               {l('Estimated driving time', 'زمن القيادة التقديري')} · {number.format(driving.seconds/60)} {l('min', 'دقيقة')}</p>
-            <p>{l('Blue origin · red destination · purple road endpoints', 'البداية بالأزرق · الوجهة بالأحمر · نقطتا الطريق بالبنفسجي')}</p>
+            <p>{l('Blue origin · red destination · outlined road snaps · dotted off-road gaps', 'البداية بالأزرق · الوجهة بالأحمر · نقاط الارتباط بإطار · الفجوات خارج الطريق بخط منقّط')}</p>
             <p>{l('Distance to mapped road at start / end', 'البعد عن الطريق عند البداية / النهاية')} · {number.format(path.originOffset)} / {number.format(path.destinationOffset)} {l('m', 'م')}</p>
           </>}
           <small>{l('Road snapshot', 'تاريخ بيانات الطرق')} · {route.metrics.provider} · <a href="https://www.openstreetmap.org/copyright">ODbL</a> · <a href={graphDownload} download>{l('Download graph', 'تنزيل شبكة الطرق')}</a></small>
         </div>}
         {v.destination && <section className="nearby-destination">
           <h3 tabIndex={-1} ref={destinationHeading}>{l('Destination', 'الوجهة')} · {v.destination.name.translations[lang] ?? v.destination.name.original}</h3>
+          <p className="atlas-discovery-label">{v.geographicWinner ? l('Geographic nearest', 'الأقرب جغرافيًا') : route?.request.purpose === 'direct' && path ? l('Nearest by the selected road objective', 'الأقرب وفق معيار الطريق المحدد') : null}</p>
           <button onClick={() => send({ type: 'close-details' })}>{l('Clear destination', 'إلغاء تحديد الوجهة')}</button>
           <RecordDetails lang={lang} place={v.destination} />
           <fieldset><legend>{l('Route to this place', 'المسار إلى هذا المكان')}</legend>
@@ -172,7 +178,7 @@ export function NearbyPanel({ lang, catalog, state, send }: Props) {
             <button onClick={() => send({ type: 'cross', mode: 'nearest-road' })}>{l('Nearest on the road', 'الأقرب عبر الطرق')}</button>
           </fieldset>}
         </section>}
-        {v.scope.kind === 'radius' && <ul>{orderedResults(v).map(row => {
+        {v.scope.kind === 'radius' && <ul>{orderedResults(v).filter(row => visibleUids.has(row.place.uid)).map(row => {
           const unit = v.ranking.by === 'driving-duration' ? l('s', 'ث') : l('m', 'م');
           let value = unavailable;
           if (v.ranking.by === 'driving-duration' || v.ranking.by === 'driving-distance') {

@@ -1,74 +1,29 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Map, NavigationControl, GeolocateControl, FullscreenControl,
-  ScaleControl, type GeoJSONSource,
-} from '../lib/maplibre';
-import { Layers3, LocateFixed, MapPinned, Map as MapIcon, Moon, Satellite, Flame, Ruler, X } from 'lucide-react';
+import { Crosshair, Layers3, Maximize, Mountain, Ruler, Satellite } from 'lucide-react';
+import { Map, NavigationControl, GeolocateControl, ScaleControl, type GeoJSONSource } from '../lib/maplibre';
+import type { LngLatBoundsLike, MapOptions, PaddingOptions, StyleSpecification } from 'maplibre-gl';
 import type { Place, Lang, MapStyle } from '../types';
 import type { RoadPath } from '../gis/routing';
 import { bufferPolygon, distanceMeters, type Coordinates } from '../gis/geography';
 import { asCollection } from '../lib/places';
 import { t } from '../lib/i18n';
+import { AtlasPins, pinLayer } from '../atlas/AtlasPins';
+import { adaptStyle, arabicMapLabels, fallbackStyle, satelliteKey, setRelief, styleUrl } from '../atlas/presentation';
+import { CategorySymbol, categoryLabel, markerCategories, markerCategory, type MarkerCategory } from '../atlas/categories';
 
-const OPEN_STYLES: Record<Exclude<MapStyle, 'satellite'>, string> = {
-  streets: 'https://tiles.openfreemap.org/styles/liberty',
-  light: 'https://tiles.openfreemap.org/styles/positron',
-  dark: 'https://tiles.openfreemap.org/styles/dark',
-};
-const MAPTILER_KEY = import.meta.env.VITE_MAPTILER_KEY?.trim() ?? '';
-function styleUrl(style: MapStyle): string {
-  if (style !== 'satellite') return OPEN_STYLES[style];
-  return `https://api.maptiler.com/maps/satellite/style.json?key=${encodeURIComponent(MAPTILER_KEY)}`;
-}
-
-async function fetchAreaFeatures() {
-  const names = ['Safaga, Red Sea Governorate, Egypt', 'Tobia Island, Egypt', 'Safaga Island, Egypt'];
-  const features: any[] = [];
-  for (const name of names) {
-    try {
-      const url = new URL('https://nominatim.openstreetmap.org/search');
-      url.searchParams.set('q', name);
-      url.searchParams.set('format', 'jsonv2');
-      url.searchParams.set('polygon_geojson', '1');
-      url.searchParams.set('limit', '1');
-      const res = await fetch(url.toString(), { headers: { Accept: 'application/json' } });
-      const data = await res.json() as any[];
-      const first = data?.[0];
-      if (!first?.geojson) continue;
-      const geometry = first.geojson;
-      if (!['Polygon','MultiPolygon'].includes(geometry.type)) continue;
-      features.push({
-        type: 'Feature',
-        properties: { name: first.display_name },
-        geometry,
-      });
-    } catch {}
-  }
-  return { type: 'FeatureCollection', features };
-}
-
-async function fetchRoadFeatures() {
-  const query = `[out:json][timeout:25];(way["highway"~"motorway|trunk|primary|secondary|tertiary"](26.58,33.78,26.92,34.08););out geom;`;
-  const form = new URLSearchParams({ data: query });
-  const res = await fetch('https://overpass-api.de/api/interpreter', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-    body: form.toString(),
-  });
-  const json = await res.json() as { elements?: any[] };
-  const features = (json.elements ?? [])
-    .filter((item) => item.type === 'way' && Array.isArray(item.geometry) && item.geometry.length > 1)
-    .map((item) => ({
-      type: 'Feature',
-      properties: { id: item.id, highway: item.tags?.highway ?? 'road', name: item.tags?.name ?? '' },
-      geometry: { type: 'LineString', coordinates: item.geometry.map((pt: any) => [pt.lon, pt.lat]) },
-    }));
-  return { type: 'FeatureCollection', features };
-}
+const empty: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
+const defaultCamera = { center: [33.895, 26.805] as [number, number], zoom: 11.2, bearing: 0, pitch: 0 };
+type Camera = typeof defaultCamera & { padding: PaddingOptions };
 
 interface Props {
   lang: Lang;
+  active: boolean;
+  sheetOpen: boolean;
   visible: Place[];
+  filtered: Place[];
+  all: Place[];
+  hidden: ReadonlySet<MarkerCategory>;
+  onToggle: (category: MarkerCategory) => void;
   selected: Place | null;
   onSelect: (place: Place) => void;
   onMapOrigin: ((lat: number, lng: number) => void) | null;
@@ -79,374 +34,429 @@ interface Props {
   fitRequest: number;
 }
 
-export function MapExplorer({ lang, visible, selected, onSelect, onMapOrigin, origin, radius, directory, roadPath, fitRequest }: Props) {
+function bounds(points: number[][]): LngLatBoundsLike {
+  const lngs = points.map(p => p[0]), lats = points.map(p => p[1]);
+  return [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]];
+}
+
+export function MapExplorer({ lang, active, sheetOpen, visible, filtered, all, hidden, onToggle, selected,
+  onSelect, onMapOrigin, origin, radius, directory, roadPath, fitRequest }: Props) {
   const ui = t(lang);
-  const container = useRef<HTMLDivElement | null>(null);
+  const ar = lang === 'ar';
+  const l = (en: string, arabic: string) => ar ? arabic : en;
+  const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map | null>(null);
-  const latestItems = useRef(visible);
-  const selectedIdRef = useRef(selected?.properties.uid ?? '');
-  const appliedStyleRef = useRef<MapStyle>('streets');
-  const latestSelect = useRef(onSelect);
-  const mapPick = useRef(onMapOrigin);
-  mapPick.current = onMapOrigin;
-  const overlay = useMemo<GeoJSON.FeatureCollection>(() => {
-    const features: GeoJSON.Feature[] = [];
-    if (origin) {
-      features.push({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [origin.lng, origin.lat] } });
-      if (radius !== null) features.push({ type: 'Feature', properties: {}, geometry: bufferPolygon(origin, radius) });
-    }
-    return { type: 'FeatureCollection', features };
-  }, [origin, radius]);
-  const routeData = useMemo<GeoJSON.FeatureCollection>(() => {
-    const features: GeoJSON.Feature[] = [];
-    if (roadPath && selected) {
-      const line = roadPath.coordinates;
-      features.push({ type:'Feature', properties:{}, geometry:{ type:'LineString', coordinates:line } });
-      for (const coordinates of [line[0],line[line.length-1]]) {
-        features.push({ type:'Feature', properties:{ role:'snap' }, geometry:{ type:'Point', coordinates } });
-      }
-      features.push({ type:'Feature', properties:{ role:'destination' }, geometry:selected.geometry });
-    }
-    return { type:'FeatureCollection', features };
-  },[roadPath,selected]);
-  const latestRoute = useRef(routeData);
-  latestRoute.current = routeData;
-  const latestOverlay = useRef(overlay);
-  latestOverlay.current = overlay;
+  const camera = useRef<Camera | null>(null);
+  const styleRequest = useRef<AbortController | null>(null);
+  const [map, setMap] = useState<Map | null>(null);
   const [style, setStyle] = useState<MapStyle>('streets');
-  const [mapError, setMapError] = useState(false);
-  const [mapLoading, setMapLoading] = useState(true);
-  const roadsData = useRef<GeoJSON.FeatureCollection | null>(null);
-  const areasData = useRef<GeoJSON.FeatureCollection | null>(null);
+  const [relief, setReliefMode] = useState(false);
+  const [mapError, setMapError] = useState<'style' | 'webgl' | null>(null);
+  const [terrainError, setTerrainError] = useState(false);
+  const [ready, setReady] = useState(false);
   const [density, setDensity] = useState(false);
-  const densityRef = useRef(false);
-  const [showRoads, setShowRoads] = useState(true);
-  const [showAreas, setShowAreas] = useState(true);
-  const roadsRef = useRef(true);
-  const areasRef = useRef(true);
+  const [roads, setRoads] = useState(false);
+  const [areas, setAreas] = useState(true);
   const [measuring, setMeasuring] = useState(false);
-  const measuringRef = useRef(false);
-  const measureCoordinates = useRef<[number, number][]>([]);
   const [measurementKm, setMeasurementKm] = useState<number | null>(null);
-  densityRef.current = density;
-  roadsRef.current = showRoads;
-  areasRef.current = showAreas;
-  measuringRef.current = measuring;
-  const geojson = useMemo(() => asCollection(visible), [visible]);
-  latestItems.current = visible;
-  selectedIdRef.current = selected?.properties.uid ?? '';
-  latestSelect.current = onSelect;
-
-  // Map instance is created once. Styles can be changed without losing markers.
+  const measurePoints = useRef<number[][]>([]);
+  const [legend, setLegend] = useState(false);
+  const [layers, setLayers] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const lowPower = useMemo(() => {
+    const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+    return (deviceMemory !== undefined && deviceMemory <= 4) || navigator.hardwareConcurrency <= 4;
+  }, []);
+  const motion = !reducedMotion && !lowPower;
   useEffect(() => {
-    if (!container.current) return;
-    const map = new Map({
-      container: container.current,
-      style: OPEN_STYLES.streets,
-      center: [33.947, 26.776],
-      zoom: 10.4,
-      minZoom: 2.5,
-      maxZoom: 19,
-      attributionControl: { compact: true },
-    });
-    mapRef.current = map;
-    map.addControl(new NavigationControl({ showCompass: true, visualizePitch: true }), 'top-right');
-    map.addControl(new FullscreenControl(), 'top-right');
-    map.addControl(new ScaleControl({ maxWidth: 130, unit: 'metric' }), 'bottom-left');
-
-    const installLayers = () => {
-      if (map.getSource('locations')) return;
-      map.addSource('locations', {
-        type: 'geojson', data: asCollection(latestItems.current),
-        cluster: true, clusterRadius: 46, clusterMaxZoom: 15,
-      });
-      map.addSource('density-points', { type: 'geojson', data: asCollection(latestItems.current) });
-      map.addSource('atlas-measure', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
-      map.addSource('safaga-roads', { type: 'geojson', data: roadsData.current ?? { type: 'FeatureCollection', features: [] } });
-      map.addSource('safaga-areas', { type: 'geojson', data: areasData.current ?? { type: 'FeatureCollection', features: [] } });
-      map.addLayer({
-        id: 'safaga-area-fill', type: 'fill', source: 'safaga-areas',
-        layout: { visibility: areasRef.current ? 'visible' : 'none' },
-        paint: { 'fill-color': '#89d2bf', 'fill-opacity': 0.15 }
-      });
-      map.addLayer({
-        id: 'safaga-area-line', type: 'line', source: 'safaga-areas',
-        layout: { visibility: areasRef.current ? 'visible' : 'none' },
-        paint: { 'line-color': '#168276', 'line-width': 2, 'line-opacity': 0.7 }
-      });
-      map.addLayer({
-        id: 'safaga-roads-line', type: 'line', source: 'safaga-roads',
-        layout: { visibility: roadsRef.current ? 'visible' : 'none' },
-        paint: { 'line-color': '#ff8a3d', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.2, 13, 3.5], 'line-opacity': 0.85 }
-      });
-      map.addLayer({
-        id: 'heat-density', type: 'heatmap', source: 'density-points',
-        layout: {visibility: densityRef.current ? 'visible' : 'none'},
-        paint: {
-          'heatmap-weight': 1,
-          'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 5, 12, 14, 35],
-          'heatmap-intensity': 1.5,
-          'heatmap-opacity': 0.55,
-          'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', 0.35, '#add9ce', 0.7, '#4da8a0', 1, '#176d77']
-        }
-      });
-      map.addSource('search-area', { type: 'geojson', data: latestOverlay.current });
-      map.addLayer({ id: 'search-buffer', type: 'fill', source: 'search-area', filter: ['==', '$type', 'Polygon'],
-        paint: { 'fill-color': '#206d92', 'fill-opacity': 0.12 } });
-      map.addLayer({ id: 'search-boundary', type: 'line', source: 'search-area', filter: ['==', '$type', 'Polygon'],
-        paint: { 'line-color': '#206d92', 'line-width': 2 } });
-      map.addLayer({id:'measure-line', type:'line', source:'atlas-measure',paint:{'line-color':'#d28444','line-width':4,'line-dasharray':[2,1]}});
-      map.addLayer({id:'measure-dots', type:'circle', source:'atlas-measure',paint:{'circle-color':'#d28444','circle-radius':7,'circle-stroke-color':'#fff','circle-stroke-width':2}});
-      map.addLayer({
-        id: 'place-clusters' , type: 'circle', source: 'locations',
-        filter: ['has', 'point_count'],
-        paint: {
-          'circle-color': '#1f817f',
-          'circle-radius': ['step', ['get', 'point_count'], 19, 10, 25, 30, 32],
-          'circle-stroke-color': '#ffffff', 'circle-stroke-width': 3,
-        },
-      });
-      map.addLayer({
-        id: 'cluster-count', type: 'symbol', source: 'locations',
-        filter: ['has', 'point_count'],
-        layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-size': 12 },
-        paint: { 'text-color': '#ffffff' },
-      });
-      map.addLayer({
-        id: 'place-point', type: 'circle', source: 'locations',
-        filter: ['!', ['has', 'point_count']],
-        paint: {
-          'circle-color': ['match', ['get', 'kind'], 'hotel', '#ecae69', '#13bcb6'],
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 7, 5, 13, 9, 17, 12],
-          'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.5,
-        },
-      });
-      map.addLayer({
-        id: 'selected-ring', type: 'circle', source: 'locations',
-        filter: ['==', ['get', 'uid'], selectedIdRef.current],
-        paint: {
-          'circle-radius': 17, 'circle-color': 'rgba(255,255,255,0)',
-          'circle-stroke-color': '#ffdf93', 'circle-stroke-width': 4,
-        },
-      });
-      map.addSource('road-route', {type:'geojson', data:latestRoute.current,
-        attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'});
-      map.addLayer({id:'driving-route',type:'line',source:'road-route',filter:['==','$type','LineString'],
-        paint:{'line-color':'#792f99','line-width':5},layout:{'line-join':'round','line-cap':'round'}});
-      map.addLayer({id:'road-destination',type:'circle',source:'road-route',filter:['==','role','destination'],
-        paint:{'circle-color':'#b03759','circle-radius':10,'circle-stroke-color':'white','circle-stroke-width':2}});
-      map.addLayer({id:'road-snaps',type:'circle',source:'road-route',filter:['==','role','snap'],
-        paint:{'circle-color':'#792f99','circle-radius':4,'circle-stroke-color':'white','circle-stroke-width':1}});
-      map.addLayer({ id: 'search-origin', type: 'circle', source: 'search-area', filter: ['==', '$type', 'Point'],
-        paint: { 'circle-color': '#174d76', 'circle-radius': 6, 'circle-stroke-width': 2, 'circle-stroke-color': '#fff' } });
-    };
-    map.on('style.load', installLayers);
-    map.on('idle', () => setMapLoading(false));
-    map.on('click', 'place-clusters', async (event) => {
-      if (measuringRef.current || mapPick.current) return;
-      const feature = event.features?.[0];
-      if (!feature || feature.geometry.type !== 'Point') return;
-      const source = map.getSource('locations') as GeoJSONSource | undefined;
-      if (!source) return;
-      const id = Number(feature.properties?.cluster_id);
-      const itemsAtClick = latestItems.current;
-      try {
-        const zoom = await source.getClusterExpansionZoom(id);
-        if (mapRef.current !== map || source !== map.getSource('locations') ||
-            itemsAtClick !== latestItems.current || mapPick.current) return;
-        map.easeTo({ center: feature.geometry.coordinates as [number, number], zoom: Math.min(zoom + 0.3, 17) });
-      } catch { /* Style may have changed during the request. */ }
-    });
-    map.on('click', 'place-point', (event) => {
-      if (measuringRef.current || mapPick.current) return;
-      const feature = event.features?.[0];
-      const uid = feature?.properties?.uid as string | undefined;
-      const place = latestItems.current.find((item) => item.properties.uid === uid);
-      if (!place) return;
-      latestSelect.current(place);
-    });
-    map.on('click', event => {
-      if (mapPick.current) {
-        mapPick.current(event.lngLat.lat, event.lngLat.lng);
-        return;
-      }
-      if (!measuringRef.current) return;
-      const next: [number, number] = [event.lngLat.lng, event.lngLat.lat];
-      measureCoordinates.current = measureCoordinates.current.length >= 2 ? [next] : [...measureCoordinates.current, next];
-      const pts = measureCoordinates.current;
-      const features: GeoJSON.Feature[] = pts.map(coordinates => ({ type:'Feature',properties:{},geometry:{type:'Point',coordinates} }));
-      if (pts.length===2) features.push({type:'Feature',properties:{},geometry:{type:'LineString', coordinates:pts}});
-      (map.getSource('atlas-measure') as GeoJSONSource | undefined)?.setData({type:'FeatureCollection', features});
-      if (pts.length === 2) {
-        const [[lngA, latA], [lngB, latB]] = pts;
-        setMeasurementKm(distanceMeters({ lat: latA, lng: lngA }, { lat: latB, lng: lngB }) / 1000);
-      } else setMeasurementKm(null);
-    });
-    for (const layer of ['place-clusters', 'place-point']) {
-      map.on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
-      map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
-    }
-    map.on('error', (event) => {
-      // Keep a visible recovery path if the basemap provider cannot be reached.
-      if (/fetch|network|load/i.test(String(event.error?.message ?? ''))) {
-        setMapError(true);
-        setMapLoading(false);
-      }
-    });
-
-    let cancelled = false;
-    (async () => {
-      const [areas, roads] = await Promise.allSettled([fetchAreaFeatures(), fetchRoadFeatures()]);
-      if (cancelled) return;
-      if (areas.status === 'fulfilled') areasData.current = areas.value as GeoJSON.FeatureCollection;
-      if (roads.status === 'fulfilled') roadsData.current = roads.value as GeoJSON.FeatureCollection;
-      if (map.getStyle()) {
-        const areaSource = map.getSource('safaga-areas') as GeoJSONSource | undefined;
-        const roadSource = map.getSource('safaga-roads') as GeoJSONSource | undefined;
-        if (areasData.current) areaSource?.setData(areasData.current);
-        if (roadsData.current) roadSource?.setData(roadsData.current);
-      }
-    })();
-    return () => { cancelled = true; mapRef.current = null; map.remove(); };
+    const query = matchMedia('(prefers-reduced-motion: reduce)');
+    const change = () => setReducedMotion(query.matches);
+    query.addEventListener('change', change);
+    return () => query.removeEventListener('change', change);
   }, []);
 
+  const overlay = useMemo<GeoJSON.FeatureCollection>(() => {
+    if (!origin) return empty;
+    const point: GeoJSON.Feature = { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [origin.lng, origin.lat] } };
+    return { type: 'FeatureCollection', features: radius === null ? [point] : [point, { type: 'Feature', properties: {}, geometry: bufferPolygon(origin, radius) }] };
+  }, [origin, radius]);
+  const routeData = useMemo<GeoJSON.FeatureCollection>(() => {
+    if (!roadPath || !selected || !origin) return empty;
+    const line = roadPath.coordinates;
+    const ends = [line[0], line[line.length - 1]];
+    const actual = [[origin.lng, origin.lat], selected.geometry.coordinates];
+    const features: GeoJSON.Feature[] = [
+      { type: 'Feature', properties: { role: 'route' }, geometry: { type: 'LineString', coordinates: line } },
+      ...ends.map((coordinates): GeoJSON.Feature => ({ type: 'Feature', properties: { role: 'snap' }, geometry: { type: 'Point', coordinates } })),
+      ...actual.map((coordinates, i): GeoJSON.Feature => ({ type: 'Feature', properties: { role: 'gap' }, geometry: { type: 'LineString', coordinates: [coordinates, ends[i]] } })),
+      { type: 'Feature', properties: { role: 'destination' }, geometry: selected.geometry },
+    ];
+    return { type: 'FeatureCollection', features };
+  }, [roadPath, selected, origin]);
+  const items = useMemo(() => asCollection(visible), [visible]);
+  const applied = useRef<MapStyle>(style);
+  const latest = useRef({ style, relief, density, roads, areas, items, overlay, routeData, onMapOrigin, measuring, motion, sheetOpen });
+  latest.current = { style, relief, density, roads, areas, items, overlay, routeData, onMapOrigin, measuring, motion, sheetOpen };
+
+  function sourceData(id: string, data: GeoJSON.FeatureCollection) {
+    (mapRef.current?.getSource(id) as GeoJSONSource | undefined)?.setData(data);
+  }
+
+  function padding(map: Map) {
+    const mobile = map.getContainer().clientWidth <= 900;
+    const offset = mobile ? 0 : Math.min(392, map.getContainer().clientWidth * .34) + 34;
+    const sheet = latest.current.sheetOpen ? Math.min(map.getContainer().clientHeight * .50, 445) : 58;
+    return { top: mobile ? Math.min(180, map.getContainer().clientHeight * .23) : 132, left: ar ? 40 : 40 + offset, right: ar ? 40 + offset : 40, bottom: mobile ? sheet + Math.min(78, map.getContainer().clientHeight * .10) : 64 };
+  }
+
+  function applyLayers(map: Map) {
+    const { relief, density, roads, areas } = latest.current;
+    const visibility = (id: string, show: boolean) => {
+      if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', show ? 'visible' : 'none');
+    };
+    setRelief(map, relief);
+    visibility('heat-density', density);
+    visibility('atlas-major-roads', roads);
+    for (const layer of map.getStyle()?.layers ?? []) {
+      if ('source-layer' in layer && layer['source-layer'] === 'boundary') visibility(layer.id, areas);
+    }
+  }
+
   useEffect(() => {
-    const map = mapRef.current;
+    if (!active || !container.current) return;
+    const previousCamera = camera.current;
+    const landingCamera = container.current.clientWidth <= 900
+      ? { ...defaultCamera, center: [33.938, 26.805] as [number, number], zoom: 10.9 }
+      : defaultCamera;
+    const first = !previousCamera;
+    applied.current = latest.current.style;
+    setReady(false);
+    setMapError(null);
+    setTerrainError(false);
+    let instance: Map;
+    try {
+      const start = previousCamera ?? (latest.current.motion
+        ? { ...landingCamera, zoom: landingCamera.zoom - .65, bearing: -14, pitch: 36 }
+        : landingCamera);
+      const options: MapOptions = {
+        container: container.current, ...start, style: fallbackStyle, locale: ar ? arabicMapLabels : undefined, maxZoom: 19, maxPitch: 68,
+        pixelRatio: Math.min(devicePixelRatio, lowPower ? 1 : 1.65),
+        maxTileCacheSize: lowPower ? 72 : 150, renderWorldCopies: false,
+        attributionControl: { compact: true },
+      };
+      instance = new Map(options);
+      if (previousCamera) instance.setPadding(previousCamera.padding);
+    } catch {
+      setMapError('webgl');
+      return;
+    }
+    mapRef.current = instance;
+    setMap(instance);
+    const controls = ar ? 'top-left' : 'top-right';
+    instance.addControl(new NavigationControl({ visualizePitch: true }), controls);
+    instance.addControl(new ScaleControl({ maxWidth: 100, unit: 'metric' }), ar ? 'bottom-right' : 'bottom-left');
+    const canvas = instance.getCanvas();
+    canvas.setAttribute('aria-label', l('Safaga map. Use arrow keys to pan and plus or minus to zoom.', 'خريطة سفاجا. استخدم الأسهم للتحريك وعلامتي الجمع والطرح للتكبير والتصغير.'));
+
+    const install = () => {
+      if (instance.getSource('locations')) return;
+      const data = latest.current;
+      instance.addSource('locations', {
+        type: 'geojson', data: data.items, cluster: true, clusterRadius: 52, clusterMaxZoom: 14,
+        clusterProperties: { hotels: ['+', ['case', ['==', ['get', 'kind'], 'hotel'], 1, 0]] },
+      });
+      instance.addLayer({ id: pinLayer, type: 'circle', source: 'locations', paint: { 'circle-radius': 2, 'circle-opacity': 0 } });
+      instance.addSource('density-points', { type: 'geojson', data: data.items });
+      instance.addLayer({ id: 'heat-density', type: 'heatmap', source: 'density-points', paint: {
+        'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 5, 12, 14, 35], 'heatmap-opacity': .6,
+        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'transparent', .4, '#b5d4ba', 1, '#196e78'],
+      } });
+      if (instance.getSource('openmaptiles')) {
+        instance.addLayer({ id: 'atlas-major-roads', type: 'line', source: 'openmaptiles', 'source-layer': 'transportation',
+          filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'], true, false],
+          paint: { 'line-color': '#9d663a', 'line-width': 2, 'line-opacity': .85 },
+        }, pinLayer);
+      }
+      instance.addSource('atlas-measure', { type: 'geojson', data: measureData(measurePoints.current) });
+      instance.addLayer({ id: 'measure-line', type: 'line', source: 'atlas-measure', paint: { 'line-color': '#805618', 'line-width': 3, 'line-dasharray': [2, 1] } });
+      instance.addLayer({ id: 'measure-dots', type: 'circle', source: 'atlas-measure', paint: { 'circle-color': '#805618', 'circle-radius': 5, 'circle-stroke-width': 2, 'circle-stroke-color': 'white' } });
+
+      instance.addSource('search-area', { type: 'geojson', data: data.overlay });
+      instance.addLayer({ id: 'search-buffer', type: 'fill', source: 'search-area', filter: ['==', '$type', 'Polygon'], paint: { 'fill-color': '#206d92', 'fill-opacity': .13 } });
+      instance.addLayer({ id: 'search-boundary', type: 'line', source: 'search-area', filter: ['==', '$type', 'Polygon'], paint: { 'line-color': '#206d92', 'line-width': 2, 'line-dasharray': [4, 2] } });
+      instance.addSource('road-route', { type: 'geojson', data: data.routeData, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>' });
+      instance.addLayer({ id: 'driving-route-case', type: 'line', source: 'road-route', filter: ['==', 'role', 'route'],
+        paint: { 'line-color': '#fff4db', 'line-width': 9 }, layout: { 'line-join': 'round', 'line-cap': 'round' } });
+      instance.addLayer({ id: 'driving-route', type: 'line', source: 'road-route', filter: ['==', 'role', 'route'],
+        paint: { 'line-color': '#792f99', 'line-width': 5 }, layout: { 'line-join': 'round', 'line-cap': 'round' } });
+      instance.addLayer({ id: 'road-gaps', type: 'line', source: 'road-route', filter: ['==', 'role', 'gap'],
+        paint: { 'line-color': '#443346', 'line-width': 2, 'line-dasharray': [1, 2] } });
+      instance.addLayer({ id: 'road-destination', type: 'circle', source: 'road-route', filter: ['==', 'role', 'destination'],
+        paint: { 'circle-color': '#a63c50', 'circle-radius': 9, 'circle-stroke-color': '#fff3df', 'circle-stroke-width': 3 } });
+      instance.addLayer({ id: 'search-origin', type: 'circle', source: 'search-area', filter: ['==', '$type', 'Point'],
+        paint: { 'circle-color': '#174d76', 'circle-radius': 8, 'circle-stroke-width': 3, 'circle-stroke-color': '#fff4de' } });
+      instance.addLayer({ id: 'road-snaps', type: 'circle', source: 'road-route', filter: ['==', 'role', 'snap'],
+        paint: { 'circle-color': '#fff4de', 'circle-radius': 3.5, 'circle-stroke-color': '#792f99', 'circle-stroke-width': 2 } });
+      applyLayers(instance);
+    };
+
+    // Install a local base immediately. Provider and DEM failures leave the GIS layers usable.
+    const beginProvider = () => {
+      install();
+      setReady(true);
+      performance.mark('safaga-atlas-interactive');
+      const reveal = first && latest.current.motion && !latest.current.overlay.features.length;
+      if (reveal) {
+        instance.easeTo({ ...landingCamera, duration: 960, easing: t => 1 - (1 - t) ** 3 });
+      }
+      loadProvider(instance, applied.current, reveal ? 480 : 0);
+    };
+    instance.on('style.load', install);
+    instance.once('style.load', beginProvider);
+    instance.on('error', event => {
+      const sourceId = 'sourceId' in event ? event.sourceId : null;
+      if (sourceId === 'atlas-dem' || sourceId === 'atlas-shade-dem') {
+        setTerrainError(true);
+        if (instance.getTerrain()) instance.setTerrain(null);
+        if (instance.getLayer('atlas-hillshade')) instance.setLayoutProperty('atlas-hillshade', 'visibility', 'none');
+      } else if (sourceId || !instance.getSource('locations')) {
+        setMapError('style');
+        if (!instance.getSource('locations')) instance.setStyle(fallbackStyle, { diff: false, transformStyle: (_previous, next) => next });
+      }
+    });
+    instance.on('click', event => {
+      const { onMapOrigin: pick, measuring } = latest.current;
+      if (pick) { pick(event.lngLat.lat, event.lngLat.lng); return; }
+      if (!measuring) return;
+      const point = [event.lngLat.lng, event.lngLat.lat];
+      const points = measurePoints.current = measurePoints.current.length === 1 ? [...measurePoints.current, point] : [point];
+      sourceData('atlas-measure', measureData(points));
+      setMeasurementKm(points.length === 2 ? distanceMeters({lng:points[0][0],lat:points[0][1]}, {lng:point[0],lat:point[1]}) / 1000 : null);
+    });
+    return () => {
+      const center = instance.getCenter();
+      camera.current = { center: [center.lng, center.lat], zoom: instance.getZoom(), pitch: instance.getPitch(), bearing: instance.getBearing(), padding: instance.getPadding() };
+      styleRequest.current?.abort();
+      mapRef.current = null;
+      setMap(null);
+      instance.remove();
+    };
+  }, [active]);
+
+  function loadProvider(map: Map, mode: MapStyle, revealDelay = 0) {
+    styleRequest.current?.abort();
+    const controller = new AbortController();
+    styleRequest.current = controller;
+    setMapError(null);
+    setTerrainError(false);
+    if (mode === 'satellite') {
+      map.setStyle(styleUrl(mode), { diff: false });
+      return;
+    }
+    void (async () => {
+      try {
+        const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]);
+        const load = fetch(styleUrl(mode), { signal });
+        const [response] = revealDelay
+          ? await Promise.all([load, new Promise(resolve => setTimeout(resolve, revealDelay))])
+          : [await load];
+        if (!response.ok) throw Error('Basemap style unavailable');
+        const spec = await response.json() as StyleSpecification;
+        if (spec?.version !== 8 || !Array.isArray(spec.layers) || !spec.sources) throw Error('Invalid basemap style');
+        if (controller.signal.aborted || mapRef.current !== map) return;
+        map.setStyle(adaptStyle(spec, lang, mode), { diff: false });
+      } catch {
+        if (!controller.signal.aborted && mapRef.current === map) setMapError('style');
+      }
+    })();
+  }
+
+  useEffect(() => {
+    if (!map || applied.current === style) return;
+    applied.current = style;
+    loadProvider(map, style);
+  }, [map, style]);
+
+  useEffect(() => {
     if (!map || !directory) return;
-    const locate = new GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true });
-    map.addControl(locate, 'top-right');
-    return () => { if (mapRef.current === map) map.removeControl(locate); };
-  }, [directory]);
+    const control = new GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true });
+    map.addControl(control, ar ? 'top-left' : 'top-right');
+    return () => { if (mapRef.current === map) map.removeControl(control); };
+  }, [map, directory]);
+
+  useEffect(() => { sourceData('locations', items); sourceData('density-points', items); }, [items]);
+  useEffect(() => {
+    if (mapRef.current?.getSource('locations')) applyLayers(mapRef.current);
+  }, [relief, roads, areas, density]);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
-    (map.getSource('locations') as GeoJSONSource | undefined)?.setData(geojson);
-    (map.getSource('density-points') as GeoJSONSource | undefined)?.setData(geojson);
-  }, [geojson]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    (map.getSource('search-area') as GeoJSONSource | undefined)?.setData(overlay);
-    if (!origin) return;
+    sourceData('search-area', overlay);
+    if (!map || !origin) return;
     const polygon = overlay.features[1]?.geometry;
-    if (polygon?.type === 'Polygon') {
-      const xs = polygon.coordinates[0].map(p => p[0]), ys = polygon.coordinates[0].map(p => p[1]);
-      map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 38, maxZoom: 16, animate: false });
-    } else map.jumpTo({ center: [origin.lng, origin.lat], zoom: 13 });
+    if (polygon?.type === 'Polygon') map.fitBounds(bounds(polygon.coordinates[0]), { padding: padding(map), absolutePadding: true, maxZoom: 16, duration: 0 });
+    else map.jumpTo({ center: [origin.lng, origin.lat], zoom: 13, padding: padding(map) });
   }, [overlay, origin]);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (map && appliedStyleRef.current !== style) {
-      appliedStyleRef.current = style;
-      setMapLoading(true);
-      map.setStyle(styleUrl(style), { diff:false });
-      setMapError(false);
-    }
-  }, [style]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    if (map.getLayer('selected-ring')) map.setFilter('selected-ring', ['==', ['get', 'uid'], selected?.properties.uid ?? '']);
-    if (selected && !roadPath) map.flyTo({ center: selected.geometry.coordinates as [number, number], zoom: Math.max(map.getZoom(), 16.2), duration: 950 });
+    if (!map || !selected || roadPath) return;
+    map.easeTo({ center: selected.geometry.coordinates as [number, number], zoom: Math.max(map.getZoom(), 15.65),
+      padding: padding(map), duration: motion ? 560 : 0 });
   }, [selected, roadPath]);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
-    (map.getSource('road-route') as GeoJSONSource | undefined)?.setData(routeData);
-    if (!roadPath || !origin || !selected) return;
-    let west = origin.lng, east = west, south = origin.lat, north = south;
-    for (const [lng,lat] of [...roadPath.coordinates, selected.geometry.coordinates]) {
-      west=Math.min(west,lng); east=Math.max(east,lng); south=Math.min(south,lat); north=Math.max(north,lat);
+    sourceData('road-route', routeData);
+    if (!map || !roadPath || !origin || !selected) return;
+    map.fitBounds(bounds([[origin.lng, origin.lat], ...roadPath.coordinates, selected.geometry.coordinates]), {
+      padding: padding(map), absolutePadding: true, maxZoom: 17, duration: 0,
+    });
+    if (motion && map.getLayer('driving-route')) {
+      const start = performance.now();
+      let frame: number;
+      const reveal = (now: number) => {
+        if (!map.getLayer('driving-route')) return;
+        const progress = Math.min((now - start) / 360, 1);
+        for (const id of ['driving-route-case', 'driving-route']) map.setPaintProperty(id, 'line-opacity', .12 + .88 * progress);
+        if (progress < 1) frame = requestAnimationFrame(reveal);
+      };
+      frame = requestAnimationFrame(reveal);
+      return () => {
+        cancelAnimationFrame(frame);
+        if (mapRef.current === map && map.getLayer('driving-route'))
+          for (const id of ['driving-route-case', 'driving-route']) map.setPaintProperty(id, 'line-opacity', 1);
+      };
     }
-    map.fitBounds([[west,south],[east,north]],{padding:48,maxZoom:17,animate:false});
   }, [roadPath, routeData, selected, origin]);
 
-  useEffect(() => {
+  function fitMap() {
     const map = mapRef.current;
-    if (!map || fitRequest === 0 || visible.length === 0) return;
-    const lngs = visible.map((p) => p.geometry.coordinates[0]);
-    const lats = visible.map((p) => p.geometry.coordinates[1]);
-    map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], {
-      padding: 72, maxZoom: 12.8, duration: 900,
+    if (map && visible.length) map.fitBounds(bounds(visible.map(p => p.geometry.coordinates)), {
+      padding: padding(map), absolutePadding: true, maxZoom: 13.65, duration: motion ? 500 : 0,
     });
-  }, [fitRequest, visible]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (map?.getLayer('heat-density')) map.setLayoutProperty('heat-density', 'visibility', density ? 'visible' : 'none');
-  }, [density, style]);
-  useEffect(() => {
-    const map = mapRef.current;
-    if (map?.getLayer('safaga-roads-line')) map.setLayoutProperty('safaga-roads-line', 'visibility', showRoads ? 'visible' : 'none');
-  }, [showRoads, style]);
-  useEffect(() => {
-    const map = mapRef.current;
-    if (map?.getLayer('safaga-area-fill')) map.setLayoutProperty('safaga-area-fill', 'visibility', showAreas ? 'visible' : 'none');
-    if (map?.getLayer('safaga-area-line')) map.setLayoutProperty('safaga-area-line', 'visibility', showAreas ? 'visible' : 'none');
-  }, [showAreas, style]);
-  useEffect(() => {
-    const canvas = mapRef.current?.getCanvas();
-    if (canvas) canvas.style.cursor = measuring || onMapOrigin ? 'crosshair' : '';
-  }, [measuring, onMapOrigin]);
-  const pickingOrigin = onMapOrigin !== null;
-  useEffect(() => {
-    if (pickingOrigin) {
-      setMeasuring(false);
-      resetMeasure();
-    }
-  }, [pickingOrigin]);
-  function resetMeasure() {
-    measureCoordinates.current = [];
-    setMeasurementKm(null);
-    (mapRef.current?.getSource('atlas-measure') as GeoJSONSource | undefined)?.setData({type:'FeatureCollection', features: []});
   }
 
-  const styles: { id: MapStyle; icon: typeof MapIcon }[] = [
-    { id: 'streets', icon: MapIcon }, { id: 'light', icon: Layers3 },
-    { id: 'dark', icon: Moon }, { id: 'satellite', icon: Satellite },
-  ];
+  useEffect(() => { if (fitRequest) fitMap(); }, [fitRequest]);
+  const picking = Boolean(onMapOrigin);
+  useEffect(() => {
+    if (picking) { setMeasuring(false); resetMeasure(); }
+  }, [picking]);
+  useEffect(() => {
+    if (map) map.getCanvas().style.cursor = measuring || picking ? 'crosshair' : '';
+  }, [map, measuring, picking]);
 
-  return (
-    <section className="map-panel" aria-label={ui.map}>
-      <div className="map-header">
-        <div><span className="eyebrow">{ui.map}</span><p>{ui.mapCaption}</p></div>
-        <button className="outline-btn" onClick={() => {
-          if (!visible.length) return;
-          const lngs = visible.map((p) => p.geometry.coordinates[0]);
-          const lats = visible.map((p) => p.geometry.coordinates[1]);
-          mapRef.current?.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: 72, maxZoom: 12.8 });
-        }}><LocateFixed size={15} /> {ui.resetMap}</button>
+  function resetMeasure() {
+    measurePoints.current = [];
+    setMeasurementKm(null);
+    sourceData('atlas-measure', empty);
+  }
+
+  function choose(mode: MapStyle | 'relief') {
+    const isRelief = mode === 'relief';
+    if (isRelief && relief && map) {
+      setTerrainError(false);
+      loadProvider(map, style);
+    }
+    setReliefMode(isRelief);
+    if (isRelief) setTerrainError(false);
+    setStyle(isRelief ? 'streets' : mode);
+    if (map && (isRelief !== relief || isRelief)) {
+      map.easeTo({ pitch: isRelief ? (lowPower ? 42 : 54) : 0, bearing: isRelief ? -23 : 0, duration: motion ? 680 : 0 });
+    }
+  }
+
+  const [fullscreen, setFullscreen] = useState(false);
+  const [fullscreenError, setFullscreenError] = useState(false);
+  useEffect(() => {
+    const update = () => setFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', update);
+    return () => document.removeEventListener('fullscreenchange', update);
+  }, []);
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.getElementById('film-tool')?.requestFullscreen();
+      setFullscreenError(false);
+    } catch { setFullscreenError(true); }
+  }
+
+  const visibleCounts = tally(filtered);
+  const totalCounts = tally(all);
+  return <section className="atlas-canvas-region" aria-label={ui.map} data-ready={ready} data-motion={motion}>
+    <div ref={container} className="atlas-canvas" aria-label={ui.map} />
+    {active && <div className="atlas-scan" aria-hidden="true" />}
+    <div className="atlas-map-toolbar">
+      <div className="atlas-view-switch" role="group" aria-label={l('Map view', 'عرض الخريطة')}>
+        <button aria-pressed={style === 'streets' && !relief} onClick={() => choose('streets')}>{l('Street', 'الشوارع')}</button>
+        <button aria-pressed={relief} onClick={() => choose('relief')}><Mountain size={16} />{l('Relief', 'التضاريس')}</button>
+        <button aria-pressed={style === 'satellite'} disabled={!satelliteKey} title={!satelliteKey ? ui.satelliteKey : undefined}
+          onClick={() => choose('satellite')}><Satellite size={16} />{ui.satellite}</button>
       </div>
-      <div className="map-shell atlas-map-shell">
-        <div ref={container} className="map-canvas" aria-label={ui.map} />
-        {mapLoading && !mapError && <div className="atlas-map-loader" role="status" aria-live="polite"><span className="atlas-map-loader-symbol"><MapPinned size={22}/></span><strong>{lang === 'ar' ? 'جاري تجهيز Interactive Map' : 'Preparing Interactive Map'}</strong><span>{lang === 'ar' ? 'يتم تحميل الـ Basemap وLayers' : 'Loading basemap and layers'}</span><span className="atlas-map-loader-track"/></div>}
-        <div className="basemap-switcher" role="group" aria-label="Basemap style">
-          {styles.map(({ id, icon: Icon }) => (
-            <button key={id} type="button" className={style === id ? 'active' : ''}
-              disabled={id === 'satellite' && !MAPTILER_KEY}
-              title={id === 'satellite' && !MAPTILER_KEY ? ui.satelliteKey : ui[id]}
-              aria-pressed={style === id} onClick={() => setStyle(id)}>
-              <Icon size={15} /><span>{ui[id]}</span>
-            </button>
-          ))}
-        </div>
-        <div className="map-analysis-controls">
-          <button type="button" className={density ? 'active' : ''} onClick={() => setDensity(v => !v)} title="Spatial density of mapped places"><Flame size={16}/> Density</button>
-          <button type="button" className={showRoads ? 'active' : ''} onClick={() => setShowRoads(v => !v)} title="Toggle OSM roads overlay"><MapIcon size={16}/> Roads</button>
-          <button type="button" className={showAreas ? 'active' : ''} onClick={() => setShowAreas(v => !v)} title="Toggle area polygons"><Layers3 size={16}/> Areas</button>
-          <button type="button" disabled={pickingOrigin} className={measuring ? 'active' : ''} onClick={() => {setMeasuring(v => !v);resetMeasure();}} title="Straight-line distance tool"><Ruler size={16}/> Measure</button>
-        </div>
-        {measuring && <div className="measure-info"><Ruler size={16}/><span>{measurementKm !== null ? `Straight-line: ${measurementKm.toFixed(2)} km` : 'Click two points to measure straight-line distance'}</span><button onClick={resetMeasure} aria-label="Reset measurement"><X size={14}/></button></div>}
-        <div className="map-legend"><span><i className="dot turquoise" />{ui.legendActivity}</span><span><i className="dot gold" />{ui.legendHotel}</span></div>
-        {mapError && <div className="map-warning atlas-map-retry" role="status"><span>{ui.layerError}</span><button type="button" onClick={() => { setMapError(false); setMapLoading(true); mapRef.current?.setStyle(styleUrl(style), { diff:false }); }}>{lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}</button></div>}
-        <div className="map-corner-tag"><MapPinned size={13} /> SAFAGA · EGYPT</div>
+      <div className="atlas-map-actions">
+        <button aria-expanded={legend} aria-controls="atlas-legend" onClick={() => { setLegend(!legend); setLayers(false); }}>{l('Legend', 'المفتاح')}</button>
+        <button aria-expanded={layers} aria-controls="atlas-layer-menu" onClick={() => { setLayers(!layers); setLegend(false); }}>
+          <Layers3 size={17} /><span>{l('Layers', 'الطبقات')}</span></button>
+        <button aria-label={l('Fit visible places', 'إظهار الأماكن على الخريطة')} title={l('Fit visible places', 'إظهار الأماكن على الخريطة')} onClick={fitMap}><Crosshair size={18} /></button>
+        {document.fullscreenEnabled && <button aria-pressed={fullscreen} aria-label={l('Native fullscreen', 'ملء الشاشة')} title={l('Native fullscreen', 'ملء الشاشة')}
+          onClick={() => void toggleFullscreen()}><Maximize size={17} /></button>}
       </div>
-      {!MAPTILER_KEY && <p className="map-provider-note">{ui.satelliteKey}</p>}
-    </section>
-  );
+      {legend && <section id="atlas-legend" className="atlas-popover" aria-label={l('Map legend', 'مفتاح الخريطة')}>
+        <h2>{l('Map legend', 'مفتاح الخريطة')}</h2>
+        <p>{l('Current search / catalog. Toggles filter the map and list. Road discovery uses all search candidates.', 'نتائج البحث / الدليل. تؤثر الخيارات على عرض الخريطة والقائمة. يستخدم بحث الطرق جميع مرشحي البحث.')}</p>
+        {markerCategories.filter(c => totalCounts[c] || c === 'hospital').map(category => <button key={category}
+          disabled={!visibleCounts[category]} aria-pressed={!hidden.has(category)} onClick={() => onToggle(category)}>
+          <CategorySymbol category={category} /><span>{categoryLabel(category, lang)}</span><bdi>{visibleCounts[category] ?? 0} / {totalCounts[category] ?? 0}</bdi>
+        </button>)}
+        <p>{l('Framed photo · verified place. Symbol alone · photo unavailable.', 'إطار بصورة · صورة موثقة للمكان. رمز فقط · لا توجد صورة.')}</p>
+      </section>}
+      {layers && <section id="atlas-layer-menu" className="atlas-popover" aria-label={l('Map layers', 'طبقات الخريطة')}>
+        <h2>{l('Cartography', 'رسم الخرائط')}</h2>
+        <div className="atlas-layer-options">
+          <button aria-pressed={style === 'light'} onClick={() => choose('light')}>{ui.light}</button>
+          <button aria-pressed={style === 'dark'} onClick={() => choose('dark')}>{ui.dark}</button>
+          <button aria-pressed={density} onClick={() => setDensity(!density)}>{l('Place density', 'كثافة الأماكن')}</button>
+          <button aria-pressed={roads} onClick={() => setRoads(!roads)}>{l('Major roads', 'الطرق الرئيسية')}</button>
+          <button aria-pressed={areas} onClick={() => setAreas(!areas)}>{l('Boundaries', 'الحدود')}</button>
+          <button aria-pressed={measuring} disabled={picking} onClick={() => { setMeasuring(!measuring); resetMeasure(); }}><Ruler size={15} />{l('Measure', 'قياس')}</button>
+        </div>
+        {!satelliteKey && <p>{l('Satellite requires an authorized MapTiler browser key.', 'تتطلب صور الأقمار الصناعية مفتاح MapTiler مصرحًا به.')}</p>}
+        {relief && <p>{l('Elevation · Mapzen / USGS. Buildings use OpenStreetMap footprints and available height attributes.', 'الارتفاعات · Mapzen / USGS. تعتمد المباني على مساقط OpenStreetMap وبيانات الارتفاع المتوفرة.')}</p>}
+      </section>}
+    </div>
+    <AtlasPins map={active ? map : null} places={visible} selected={selected} lang={lang}
+      motion={motion} budget={lowPower ? 12 : 24} onSelect={place => {
+        if (onMapOrigin) onMapOrigin(place.geometry.coordinates[1], place.geometry.coordinates[0]);
+        else if (!measuring) onSelect(place);
+      }} />
+    <div className="atlas-map-status" aria-live="polite">
+      {picking && <p>{l('Choose a point on the map', 'اختر نقطة على الخريطة')}</p>}
+      {mapError && <p>{mapError === 'webgl' ? l('WebGL unavailable. Use the place lists and search controls.', 'WebGL غير متاح. استخدم قوائم الأماكن وأدوات البحث.')
+        : <>{l('Some basemap data is unavailable.', 'بعض بيانات الخريطة غير متاحة.')} <button onClick={() => map && loadProvider(map, style)}>{l('Retry', 'إعادة المحاولة')}</button></>}</p>}
+      {relief && terrainError && <p>{l('Elevation unavailable. Tilt and buildings are still available.', 'الارتفاعات غير متاحة. لا يزال عرض الميل والمباني متاحًا.')}</p>}
+      {fullscreenError && <p>{l('This browser declined native fullscreen.', 'لم يسمح المتصفح بملء الشاشة.')}</p>}
+      {measuring && <p>{measurementKm === null ? l('Choose two points to measure geographic distance.', 'اختر نقطتين لقياس المسافة الجغرافية.')
+        : `${l('Geographic distance', 'المسافة الجغرافية')} · ${measurementKm.toFixed(2)} ${l('km', 'كم')}`}
+        {' '}<button onClick={resetMeasure}>{l('Clear', 'مسح')}</button></p>}
+    </div>
+    {origin && <div className="atlas-map-key">
+      <span>{l('Origin', 'البداية')}</span>{radius !== null && <span>{l('Geographic radius', 'النطاق الجغرافي')} · <bdi>{radius >= 1000 ? `${radius / 1000} km` : `${radius} m`}</bdi></span>}
+      {roadPath && <span>{l('Road route', 'مسار القيادة')}</span>}
+    </div>}
+  </section>;
+}
+
+function measureData(points: number[][]): GeoJSON.FeatureCollection {
+  const features: GeoJSON.Feature[] = points.map(coordinates => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates } }));
+  if (points.length === 2) features.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: points } });
+  return { type: 'FeatureCollection', features };
+}
+
+function tally(places: Place[]) {
+  const counts: Partial<Record<MarkerCategory, number>> = {};
+  for (const place of places) {
+    const category = markerCategory(place.properties);
+    counts[category] = (counts[category] ?? 0) + 1;
+  }
+  return counts;
 }

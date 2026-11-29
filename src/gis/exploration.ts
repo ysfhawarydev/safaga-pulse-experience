@@ -13,6 +13,7 @@ interface Results {
   ranking: Ranking;
   rankingMetrics: ValidatedMetrics | null;
   destination: DomainPlace | null;
+  geographicWinner?: boolean;
   route: { failed?: boolean; request: MetricsRequest; metrics: ValidatedMetrics | null } | null;
 }
 type View = { step: 'origin'; pickOnMap: boolean } | { step: 'category'; origin: Origin } | Results;
@@ -106,7 +107,7 @@ export function transition(places: readonly DomainPlace[], state: Exploration, a
       originRoadExcluded: excluded(places.find(p => p.uid === originUid)),
       destinations: targets.map(p => ({ uid: p.uid, point: p.point, roadExcluded: excluded(p) })),
     };
-    return visit({ ...view, destination: purpose === 'direct' ? null : view.destination, route: { request, metrics: null } });
+    return visit({ ...view, destination: purpose === 'direct' ? null : view.destination, geographicWinner: purpose !== 'direct' && view.geographicWinner, route: { request, metrics: null } });
   }
 
   switch (action.type) {
@@ -121,9 +122,9 @@ export function transition(places: readonly DomainPlace[], state: Exploration, a
       if (v.scope.kind !== 'radius') return state;
       const place = action.type === 'select' ? v.rows.find(row => row.place.uid === action.uid)?.place
         : rank(v.rows, { by: 'geographic' })[0]?.place;
-      return place ? visit({ ...v, destination: place, route: null }) : state;
+      return place ? visit({ ...v, destination: place, geographicWinner: action.type === 'nearest', route: null }) : state;
     }
-    case 'close-details': return v.destination ? visit({ ...v, destination: null, route: null }) : state;
+    case 'close-details': return v.destination ? visit({ ...v, destination: null, geographicWinner: false, route: null }) : state;
     case 'cross': {
       const place = v.destination;
       if (!place || !covered(place.point) || (place.kind !== 'hotel' && place.kind !== 'activity')) return state;

@@ -1,5 +1,5 @@
-import { useMemo, useReducer, useState } from 'react';
-import { ArrowUpLeft, Compass, ExternalLink, Hotel, MapPin, Navigation, Star, Waves, X } from 'lucide-react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { ArrowUpLeft, ChevronDown, Compass, ExternalLink, Hotel, MapPin, Navigation, Star, Waves, X } from 'lucide-react';
 import type { GroupFilter, Lang, Place } from './types';
 import { filterPlaces, findCoordinateNeighbors, googleMapsDirectionsUrl, googleMapsPlaceUrl, places } from './lib/places';
 import { groupLabels } from './lib/i18n';
@@ -7,7 +7,10 @@ import { straightLineKm } from './lib/insights';
 import { displayName, locationCoords, urlSafe } from './lib/presentation';
 import { MapExplorer } from './components/MapExplorer';
 import { PlaceGallery, PlaceImage } from './components/CommonsImage';
-import { mediaForPlace } from './lib/media';
+import { markerPhoto, mediaForPlace } from './lib/media';
+import { PinPhotoCredit } from './atlas/AtlasPins';
+import { markerCategory, type MarkerCategory } from './atlas/categories';
+import './atlas/workspace.css';
 import { MapSidebar } from './components/MapSidebar';
 import { NearbyPanel } from './components/NearbyPanel';
 import { normalizePlaces } from './gis/catalog';
@@ -148,107 +151,126 @@ function PlaceCard({ place, lang, open }: { place: Place; lang: Lang; open: (p: 
 }
 
 
-export function Explorer({ lang }: { lang: Lang }) {
+export function Explorer({ lang, active }: { lang: Lang; active: boolean }) {
+  const ar = lang === 'ar';
+  const l = (en: string, arabic: string) => ar ? arabic : en;
   const [search, setSearch] = useState('');
   const [group, setGroup] = useState<GroupFilter>('all');
   const [verified, setVerified] = useState(false);
   const [priced, setPriced] = useState(false);
+  const [hidden, setHidden] = useState<ReadonlySet<MarkerCategory>>(() => new Set());
   const [selected, setSelected] = useState<Place | null>(null);
   const [nearby, setNearby] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const catalog = useMemo(() => normalizePlaces(places, readHotelQuotes()), []);
   const [exploration, send] = useReducer((state: Exploration, action: Action) => transition(catalog, state, action), initial);
-  useRoadRouting(nearby, exploration, send);
+  useRoadRouting(active && nearby, exploration, send);
   const view = exploration.view;
   const rows = view.step === 'results' ? view.rows : null;
   const nearbyMarkers = useMemo(() => rows ? rows.map(row => sourceByUid.get(row.place.uid)!) : places, [rows]);
   const [fit, setFit] = useState(0);
   const [tab, setTab] = useState<'overview' | 'snapshot' | 'reviews'>('overview');
   const items = useMemo(() => filterPlaces(places, { search, group, verifiedOnly: verified, pricedOnly: priced }), [search, group, verified, priced]);
+  const filtered = nearby ? nearbyMarkers : items;
+  const visible = useMemo(() => filtered.filter(place => !hidden.has(markerCategory(place.properties))), [filtered, hidden]);
+  const visibleUids = useMemo(() => new Set(visible.map(place => place.properties.uid)), [visible]);
+  const pickMode = nearby && view.step === 'origin' && view.pickOnMap;
+  const modeButton = useRef<HTMLButtonElement>(null);
+  const detailsHeading = useRef<HTMLHeadingElement>(null);
+  const sheetContent = useRef<HTMLDivElement>(null);
   const select = (place: Place) => {
-    setSelected(place);
-    setTab('overview');
+    if (nearby) send(view.step === 'origin' ? { type: 'place-origin', uid: place.properties.uid } : { type: 'select', uid: place.properties.uid });
+    else { setSelected(place); setTab('overview'); }
+    setSheetOpen(true);
   };
+  const mapSelection = nearby ? (view.step === 'results' ? sourceByUid.get(view.destination?.uid ?? '') ?? null : null) : selected;
   const peers = selected ? findCoordinateNeighbors(selected) : [];
+  const photo = selected && markerPhoto(selected.properties.uid);
+  useEffect(() => {
+    if (nearby || !selected || !active) return;
+    if (sheetContent.current) sheetContent.current.scrollTop = 0;
+    detailsHeading.current?.focus({ preventScroll: true });
+  }, [nearby, selected, active]);
+  useEffect(() => { if (pickMode) setSheetOpen(false); }, [pickMode]);
 
-  return (
-    <main className="container workspace-page">
-      <SectionHead
-        kicker={lang === 'ar' ? 'أطلس سفاجا' : 'Safaga Atlas'}
-        title={lang === 'ar' ? 'خريطة سفاجا التفاعلية' : 'Interactive map of Safaga'}
-        level={1}
-        subtitle={lang === 'ar' ? 'صفّ الأماكن واختر موقعًا لعرض تفاصيله أو مراجعاته أو اتجاهات الوصول إليه.' : 'Filter the map, inspect places, and jump to directions or reviews in one flow.'}
-      />
-      <div className="nearby-actions explorer-modes">
-        <button aria-pressed={!nearby} onClick={() => { setNearby(false); send({ type: 'reset' }); }}>{lang === 'ar' ? 'دليل الأماكن' : 'Place directory'}</button>
-        <button aria-pressed={nearby} onClick={() => setNearby(true)}>{lang === 'ar' ? 'البحث حول نقطة بداية' : 'Search around an origin'}</button>
-      </div>
-      <div className="workspace">
-        {nearby ? <NearbyPanel lang={lang} catalog={catalog} state={exploration} send={send} /> : <MapSidebar
-          lang={lang} allPlaces={places} visible={items} selected={selected}
-          search={search} group={group} verified={verified} priced={priced}
-          onSearch={setSearch} onGroup={setGroup} onVerified={setVerified}
-          onPriced={setPriced} onSelect={select} onFit={() => setFit((value) => value + 1)}
-        />}
-
-        <div className="workspace-map">
-          <MapExplorer lang={lang} roadPath={nearby && view.step === 'results' ? view.route?.metrics?.path : undefined} directory={!nearby} visible={nearby ? nearbyMarkers : items}
-            selected={nearby ? (view.step === 'results' ? sourceByUid.get(view.destination?.uid ?? '') ?? null : null) : selected}
-            onSelect={nearby ? p => send({ type: 'select', uid: p.properties.uid }) : select}
-            onMapOrigin={nearby && view.step === 'origin' && view.pickOnMap ? (lat, lng) => send({ type: 'point', method: 'map', lat, lng }) : null}
-            origin={nearby && view.step !== 'origin' ? view.origin.point : null}
-            radius={nearby && view.step === 'results' && view.scope.kind === 'radius' ? view.scope.meters : null}
-            fitRequest={nearby ? 0 : fit} />
-          {!nearby && selected ? (
-            <div className="map-selection clean-selection">
-              <div className="selection-head">
-                <span>{selected.properties.sourceId} / {groupLabels[lang][selected.properties.group]}</span>
-                <button onClick={() => setSelected(null)} aria-label="Close" type="button"><X size={19} /></button>
-              </div>
-              <h3 dir="auto">{displayName(selected)}</h3>
-              <div className="detail-tabs">
-                <button className={tab === 'overview' ? 'active' : ''} onClick={() => setTab('overview')} type="button">Overview</button>
-                <button className={tab === 'snapshot' ? 'active' : ''} onClick={() => setTab('snapshot')} type="button">Snapshot</button>
-                <button className={tab === 'reviews' ? 'active' : ''} onClick={() => setTab('reviews')} type="button">Reviews</button>
-              </div>
-              <div className="selection-scroll">
-                {tab === 'overview' ? (
-                  <>
-                    <p dir="auto">{safeText(selected.properties.description, lang === 'ar' ? 'مكان مميز داخل منطقة سفاجا الساحلية.' : 'A notable place within the Safaga coastal region.')}</p>
-                    <dl>
-                      <dt>Category</dt><dd dir="auto">{safeText(selected.properties.category)}</dd>
-                      <dt>Activity Type</dt><dd dir="auto">{safeText(selected.properties.activityType)}</dd>
-                      <dt>Price</dt><dd dir="auto">{safeText(selected.properties.price)}</dd>
-                      <dt>Duration</dt><dd dir="auto">{safeText(selected.properties.hours)}</dd>
-                      <dt>Coordinates</dt><dd>{locationCoords(selected)}</dd>
-                    </dl>
-                    {peers.length > 1 ? (
-                      <div className="shared-small polished-shared">
-                        <b>{lang === 'ar' ? 'أماكن قريبة في نفس الموضع' : 'Places at the same coordinate cluster'} ×{peers.length}</b>
-                        {peers.map((place) => <button key={place.properties.uid} onClick={() => select(place)} type="button">{displayName(place)}</button>)}
-                      </div>
-                    ) : null}
-                  </>
-                ) : tab === 'snapshot' ? (
-                  <SnapshotFields place={selected} />
-                ) : (
-                  <ReviewPanel place={selected} lang={lang} />
-                )}
-              </div>
-              <div className="selection-actions">
-                <button className="button primary" onClick={() => open(selected)} type="button">Full Place Profile <ArrowUpLeft size={16} /></button>
-                <a href={googleMapsDirectionsUrl(selected)} target="_blank" rel="noopener noreferrer" className="button outline"><Navigation size={16} />Directions</a>
-                <a href={plannerHref(selected)} className="button outline"><Hotel size={16}/>{selected.properties.kind === 'hotel' ? 'Find Activities' : 'Find Hotels'}</a>
-              </div>
-            </div>
-          ) : (
-            <div className="map-empty-tip"><MapPin size={17} /> {lang === 'ar' ? 'اختر أي Marker لعرض Overview وReviews وDetails.' : 'Select any marker to open the overview, reviews, and details.'}</div>
-          )}
+  return <main className="atlas-workspace" data-sheet={sheetOpen && !pickMode ? 'open' : 'closed'}>
+    <h1 className="atlas-heading" tabIndex={-1}><Compass size={22} /><span>{l('Safaga Atlas', 'أطلس سفاجا')}</span></h1>
+    <MapExplorer lang={lang} active={active} sheetOpen={sheetOpen && !pickMode} directory={!nearby}
+      roadPath={nearby && view.step === 'results' ? view.route?.metrics?.path : undefined}
+      visible={visible} filtered={filtered} all={places} hidden={hidden}
+      onToggle={category => setHidden(current => {
+        const next = new Set(current);
+        if (next.has(category)) next.delete(category); else next.add(category);
+        return next;
+      })}
+      selected={mapSelection} onSelect={select}
+      onMapOrigin={pickMode ? (lat, lng) => { send({ type: 'point', method: 'map', lat, lng }); setSheetOpen(true); } : null}
+      origin={nearby && view.step !== 'origin' ? view.origin.point : null}
+      radius={nearby && view.step === 'results' && view.scope.kind === 'radius' ? view.scope.meters : null}
+      fitRequest={nearby ? 0 : fit} />
+    <div className="atlas-sheet">
+      <div className="atlas-sheet-header">
+        <div className="nearby-actions explorer-modes" role="group" aria-label={l('Explorer mode', 'وضع الاستكشاف')}>
+          <button ref={modeButton} aria-pressed={!nearby} onClick={() => { setNearby(false); setSheetOpen(true); }}>{l('Place directory', 'دليل الأماكن')}</button>
+          <button aria-pressed={nearby} onClick={() => { setNearby(true); setSheetOpen(true); }}>{l('Search around an origin', 'البحث حول نقطة بداية')}</button>
         </div>
+        <button type="button" className="atlas-sheet-toggle" aria-expanded={sheetOpen && !pickMode} aria-controls="atlas-sheet-content"
+          aria-label={sheetOpen && !pickMode ? l('Collapse panel', 'طي اللوحة') : l('Expand panel', 'توسيع اللوحة')}
+          onClick={() => {
+            if (pickMode) send({ type: 'map-pick' });
+            setSheetOpen(!sheetOpen || pickMode);
+          }}><ChevronDown size={19} /></button>
       </div>
-    </main>
-  );
+      <div className="atlas-sheet-content" id="atlas-sheet-content" ref={sheetContent}>
+        {nearby ? <NearbyPanel lang={lang} catalog={catalog} state={exploration} send={send} visibleUids={visibleUids} /> :
+          selected ? <aside className="atlas-detail" aria-label={l('Place details', 'تفاصيل المكان')}>
+            <div className="atlas-detail-top">
+              <span>{groupLabels[lang][selected.properties.group]} · <bdi>{selected.properties.sourceId}</bdi></span>
+              <button onClick={() => { setSelected(null); modeButton.current?.focus(); }} aria-label={l('Close place details', 'إغلاق تفاصيل المكان')} type="button"><X size={19} /></button>
+            </div>
+            <h2 dir="auto" ref={detailsHeading} tabIndex={-1}>{displayName(selected)}</h2>
+            {photo && <figure className="atlas-detail-photo">
+              <img src={`/photos/atlas/${photo.marker}-256.webp`} alt={photo.title} />
+              <figcaption><PinPhotoCredit place={selected} lang={lang} /></figcaption>
+            </figure>}
+            <div className="detail-tabs">
+              {([['overview', l('Overview', 'نظرة عامة')], ['snapshot', l('Source record', 'سجل المصدر')], ['reviews', l('Reviews', 'المراجعات')]] as const)
+                .map(([id, label]) => <button aria-pressed={tab === id} key={id} onClick={() => setTab(id)} type="button">{label}</button>)}
+            </div>
+            <div className="atlas-detail-body">
+              {tab === 'overview' ? <>
+                <p dir="auto">{safeText(selected.properties.description, l('A place in the Safaga study area.', 'مكان ضمن نطاق دراسة سفاجا.'))}</p>
+                <dl>
+                  <dt>{l('Category', 'التصنيف')}</dt><dd dir="auto">{safeText(selected.properties.category)}</dd>
+                  <dt>{l('Activity', 'النشاط')}</dt><dd dir="auto">{safeText(selected.properties.activityType)}</dd>
+                  <dt>{l('Price', 'السعر')}</dt><dd dir="auto">{safeText(selected.properties.price)}</dd>
+                  <dt>{l('Duration', 'المدة')}</dt><dd dir="auto">{safeText(selected.properties.hours)}</dd>
+                  <dt>{l('Coordinates', 'الإحداثيات')}</dt><dd dir="ltr">{locationCoords(selected)}</dd>
+                </dl>
+                {peers.length > 1 && <div className="shared-small">
+                  <b>{l('Places at the same coordinates', 'أماكن عند الإحداثيات نفسها')} · {peers.length}</b>
+                  {peers.map(place => <button key={place.properties.uid} onClick={() => select(place)} type="button">{displayName(place)}</button>)}
+                </div>}
+              </> : tab === 'snapshot' ? <SnapshotFields place={selected} /> : <ReviewPanel place={selected} lang={lang} />}
+            </div>
+            <div className="atlas-detail-actions">
+              <button onClick={() => {
+                if (view.step !== 'origin') send({ type: 'replace' });
+                send({ type: 'place-origin', uid: selected.properties.uid });
+                setNearby(true);
+              }}>{l('Start here', 'ابدأ من هنا')}</button>
+              <button onClick={() => open(selected)} type="button">{l('Place profile', 'صفحة المكان')} <ArrowUpLeft size={16} /></button>
+              <a href={googleMapsDirectionsUrl(selected)} target="_blank" rel="noopener noreferrer"><Navigation size={16} />{l('Directions', 'الاتجاهات')}</a>
+              <a href={plannerHref(selected)}><Hotel size={16}/>{selected.properties.kind === 'hotel' ? l('Find activities', 'ابحث عن أنشطة') : l('Find hotels', 'ابحث عن فنادق')}</a>
+            </div>
+          </aside> : <MapSidebar lang={lang} allPlaces={places} visible={visible} selected={selected}
+            search={search} group={group} verified={verified} priced={priced}
+            onSearch={setSearch} onGroup={setGroup} onVerified={setVerified}
+            onPriced={setPriced} onSelect={select} onFit={() => setFit(value => value + 1)} />}
+      </div>
+    </div>
+  </main>;
 }
-
 
 function PlaceProfile({ lang, place }: { lang: Lang; place: Place }) {
   const p = place.properties;

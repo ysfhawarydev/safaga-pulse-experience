@@ -17,3 +17,20 @@ Sources are [workflow-01.png](references/workflow-01.png) and [workflow-02.png](
 “Driving Time” and “Driving Distance” are optimization objectives over driveable roads. The radius is a spatial candidate buffer. The direct paths from step 3 and list-selection paths in steps 4–6 both require routing. For the direct Activities exit, the implementation selects the lowest objective cost among geographically eligible, reachable records once the entire batch is accounted for. Direct Hotels follows the same rule. Exact ties use ascending stable UID. The separate step 7 nearest-road branch considers the entire opposite category. Both directions also support a user-entered geographic radius.
 
 Run `npm run verify:gis` for geographic and road-engine acceptance. Independent solver, browser and preprocessing checks are documented in [regional driving routes](ROAD_ROUTING.md).
+
+
+## Task 5 · Atlas regression
+
+| Case | Result on Task 5 |
+| --- | --- |
+| GIS-01 | Pass. Browser covers manual recovery, map, simulated GPS and workbook origins. The state suite covers permission denial and stale fixes. |
+| GIS-02 | Pass. Both kinds and all categories use the selected origin. The map legend also controls list visibility. |
+| GIS-03 | Pass. All 14 preset boundaries and the 1 km default remain verified. Geographic buffers paint independently of the road route. |
+| GIS-04 | Pass. Both direct road objectives preserve full eligible candidates and select the verified winners. |
+| GIS-05 | Pass. Both kinds retain selectable results and full workbook detail, including empty search recovery. |
+| GIS-06 | Pass. Both explicit objectives use the unchanged graph, with expected path pixels and restored geometry across exit and style changes. |
+| GIS-07 | Pass. Hotel-to-activity numeric-radius and nearest-road branches remain objective-specific. |
+| GIS-08 | Pass. Activity-to-hotel branches retain the activity as both geographic center and route origin. |
+| GIS-09 | Pass. Back restores the completed leg and its route. Reset, failure/retry and reopening are covered. |
+
+See [Chromium screenshots](evidence/task-5/README.md) and [run details](../PROJECT_STATUS.md). The original workflows, 95 source records, workbooks and road graph were compared byte for byte with `579632f`.

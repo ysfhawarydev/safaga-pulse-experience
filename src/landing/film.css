@@ -374,3 +374,44 @@ body { margin: 0; }
 @media (min-width: 900px) {
   .film-shore-photo { max-height: 68svh; }
 }
+
+/* The atlas expands over the landing chapter while its runtime loads. */
+html:has(.film-tool[data-atlas]) { overflow: hidden; }
+.film-tool[data-atlas] {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  overflow: hidden;
+  min-height: 0;
+  background: #193c42;
+  color: #f4eddd;
+}
+.film-tool[data-atlas] .film-tool-header {
+  position: absolute;
+  z-index: 6;
+  inset: 0 0 auto;
+  justify-content: flex-end;
+  gap: clamp(12px,3vw,30px);
+  height: 62px;
+  padding-inline: 16px;
+  font-size: .87rem;
+  background: transparent;
+}
+.film-tool[data-atlas] > p {
+  position: absolute;
+  inset: 46% 0 auto;
+  text-align: center;
+  color: #f4eddd;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .film-tool[data-atlas='open'] { animation: atlas-enter 610ms cubic-bezier(.2,.7,.2,1) both; }
+  .film-tool[data-atlas='exit'] { animation: atlas-exit 260ms ease-in both; pointer-events: none; }
+  @keyframes atlas-enter {
+    from { clip-path: inset(25% 12% 20% 12%); opacity: .25; }
+    to { clip-path: inset(0); opacity: 1; }
+  }
+  @keyframes atlas-exit {
+    from { clip-path: inset(0); opacity: 1; }
+    to { clip-path: inset(8% 6% 8% 6%); opacity: 0; }
+  }
+}

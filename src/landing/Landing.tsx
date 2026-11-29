@@ -155,7 +155,7 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
       </div>
       <div id="film-tool" className="film-tool" hidden>
         <header className="film-tool-header">
-          <a className="film-tool-back" href="#atlas">{t.close}</a>
+          <a className="film-tool-back" href="#atlas" aria-label={t.close}><span>{t.close}</span></a>
           <a className="film-language" href={other === 'en' ? '/en/' : '/'} lang={other} hrefLang={other}>{t.language}</a>
         </header>
         <p id="film-tool-status" role="status" tabIndex={-1}>{t.loading}</p>

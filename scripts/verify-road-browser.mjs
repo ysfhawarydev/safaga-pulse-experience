@@ -2,6 +2,9 @@
 // responses are fixtures. Worker, graph, reducer, route geometry and UI are production code.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+const evidence = process.env.ATLAS_EVIDENCE;
+if (evidence) mkdirSync(evidence, { recursive: true });
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const port = '4228', base = 'http://127.0.0.1:'+port;
 const server = spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port',port,'--strictPort'],
@@ -19,7 +22,7 @@ try {
     const context=await browser.newContext({viewport:ar?{width:390,height:844}:{width:1440,height:900},reducedMotion:'reduce'});
     const errors=[], requests=[];
     context.on('request',r=>requests.push(r.url()));
-    await context.route('https://**/*',r=>{
+    if (!process.env.ATLAS_LIVE) await context.route('https://**/*',r=>{
       const host=new URL(r.request().url()).hostname;
       if(host==='tiles.openfreemap.org')return r.fulfill({json:{version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#d4e5df'}}]}});
       if(host==='nominatim.openstreetmap.org')return r.fulfill({json:[]});
@@ -28,6 +31,12 @@ try {
     });
     const page=await context.newPage();
     page.on('pageerror',e=>errors.push(e.message));
+    async function capture(label, target) {
+      if (!evidence) return;
+      if (target) await target.evaluate(element => element.scrollIntoView({ block: 'nearest' }));
+      await page.waitForTimeout(650); // Allow the WebGL style and source tiles to paint.
+      await page.screenshot({ path: `${evidence}/${lang}-${label}.png`, timeout: 12000 });
+    }
     const button=name=>page.getByRole('button',{name,exact:true});
     const combo=name=>page.getByRole('combobox',{name,exact:true});
     const panel=page.locator('.nearby-panel'), summary=panel.locator('.road-summary');
@@ -64,6 +73,7 @@ try {
     await combo(l('Start at a place','ابدأ من مكان مسجل')).selectOption('activity-004');
     await combo(l('Category','التصنيف')).selectOption('hotel');
     await combo(l('Geographic radius','نصف القطر الجغرافي')).selectOption('5000');
+    await capture('nearby-buffer', panel.locator('li button').first());
     await panel.locator('li button').filter({hasText:'Amarina Abu Soma Resort & Aquapark'}).click();
     assert.ok(requests.every(url=>!url.includes('safaga.json-')));
     const cold=performance.now();
@@ -71,18 +81,31 @@ try {
     const coldMs=Math.round(performance.now()-cold);
     assert.ok((await summary.innerText()).includes(new Intl.NumberFormat(lang,{maximumFractionDigits:1}).format(5081.059)));
     await expectPathPixels();
+    await capture('shortest-route', summary);
     await action(specific,fastest);await ready();
     const fastText=await summary.innerText();
     assert.ok(fastText.includes(new Intl.NumberFormat(lang,{maximumFractionDigits:1}).format(5409.143)));
+    await capture('fastest-route', summary);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => location.hash === '#atlas' && document.querySelector('.film-map-link') === document.activeElement);
+    await page.locator('.film-map-link').click();
+    await ready();
+    assert.equal(await summary.innerText(), fastText);
+    await expectPathPixels();
+    await button(l('Layers','الطبقات')).click();
     const dark=page.waitForResponse(r=>r.url().endsWith('/styles/dark'));
-    await button(l('Dark','داكنة')).click();await dark;await expectPathPixels();
+    await button(l('Dark','داكنة')).click();await dark;
+    await button(l('Layers','الطبقات')).click();
+    await expectPathPixels();
     await button(l('Within a radius','داخل نطاق جغرافي')).click();
     await panel.locator('form input').fill('4400.5');
     await button(l('Apply radius','تطبيق النطاق')).click();
     await action(direct,shortest);await ready();
     assert.ok((await panel.innerText()).includes('Amarina Abu Soma Resort & Aquapark'));
+    await capture('hotel-to-activity', summary);
     await button(l('Nearest on the road','الأقرب عبر الطرق')).click();
     await action(direct,fastest);await ready();
+    await capture('activity-to-hotel', summary);
     // Restore the earlier explicit leg and re-check its geometry and costs.
     for(let n=0;n<8 && !(await summary.count() && (await summary.innerText())===fastText);n++)
       await button(l('Back one step','الخطوة السابقة')).click();
