@@ -23,6 +23,10 @@ export function candidates(places: readonly DomainPlace[], origin: Origin, categ
   return result;
 }
 
+export function sameCostBasis(a: CostBasis, b: CostBasis) {
+  return a.currency === b.currency && a.unit === b.unit && a.service === b.service;
+}
+
 export function rank(candidates: readonly Candidate[], ranking: Ranking, metrics?: ReadonlyMap<string, RoadMetrics | null>) {
   function value({ place, meters }: Candidate): number | null {
     switch (ranking.by) {
@@ -38,10 +42,10 @@ export function rank(candidates: readonly Candidate[], ranking: Ranking, metrics
       case 'cost': {
         const price = place.price;
         const basis = price?.basis;
-        if (!basis || price.min === null || !Number.isFinite(price.min) || price.min < 0 ||
-            basis.currency !== price.currency || basis.currency !== ranking.basis.currency ||
-            basis.unit !== ranking.basis.unit || basis.service !== ranking.basis.service) return null;
-        return price.min;
+        const amounts = (place.publishedPrices ?? []).filter(offer => sameCostBasis(offer, ranking.basis)).map(offer => offer.min);
+        if (basis && price.min !== null && basis.currency === price.currency && sameCostBasis(basis, ranking.basis)) amounts.push(price.min);
+        const comparable = amounts.filter(amount => Number.isFinite(amount) && amount >= 0);
+        return comparable.length ? Math.min(...comparable) : null;
       }
     }
   }

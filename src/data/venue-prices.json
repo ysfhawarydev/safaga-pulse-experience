@@ -1,0 +1,75 @@
+{
+  "activity-007": [
+    {
+      "min": 66,
+      "max": 66,
+      "currency": "EUR",
+      "unit": "session",
+      "service": "two-boat-dives",
+      "source": "https://www.menadive.com/unsere-preise/",
+      "date": "2026-11-29",
+      "terms": {
+        "en": "One day, two boat dives. Guiding, food and other extras are listed separately.",
+        "ar": "يوم واحد وغوصتان من القارب. تُسعّر الإرشادات والطعام والإضافات الأخرى منفصلة."
+      }
+    },
+    {
+      "min": 25,
+      "max": 25,
+      "currency": "EUR",
+      "unit": "day",
+      "service": "dive-equipment-rental",
+      "source": "https://www.menadive.com/unsere-preise/",
+      "date": "2026-11-29",
+      "terms": {
+        "en": "One day, diving equipment set with BCD, regulator, short wetsuit, mask and fins.",
+        "ar": "طقم معدات غوص ليوم واحد يشمل سترة الطفو والمنظم وبدلة قصيرة وقناعًا وزعانف."
+      }
+    }
+  ],
+  "activity-033": [
+    {
+      "min": 58,
+      "max": 58,
+      "currency": "EUR",
+      "unit": "session",
+      "service": "two-boat-dives",
+      "source": "https://shamsdivingcenters.com/shams-safaga-dc/shams-safaga-dc-price-list/",
+      "date": "2026-11-29",
+      "terms": {
+        "en": "2026 tariff. One day, two boat dives with tank and weights. EUR 8 permit fee is additional.",
+        "ar": "تعرفة ٢٠٢٦. يوم واحد وغوصتان من القارب مع الأسطوانة والأوزان. رسوم التصريح ٨ يورو إضافية."
+      }
+    }
+  ],
+  "activity-009": [
+    {
+      "min": 60,
+      "max": 60,
+      "currency": "EUR",
+      "unit": "session",
+      "service": "two-boat-dives",
+      "source": "https://www.ducks-safaga.com/price-list/",
+      "date": "2026-11-29",
+      "terms": {
+        "en": "Full-day trip with two dives. EUR 5 daily taxes and permits and EUR 4 boat fuel surcharge are listed separately.",
+        "ar": "رحلة يوم كامل تشمل غوصتين. تُضاف رسوم يومية قدرها ٥ يورو للضرائب والتصاريح و٤ يورو لوقود القارب."
+      }
+    }
+  ],
+  "activity-041": [
+    {
+      "min": 735,
+      "max": 735,
+      "currency": "EUR",
+      "unit": "person",
+      "service": "seven-night-dive-stay",
+      "source": "https://www.orca-diveclubs.com/egypt/safaga",
+      "date": "2026-11-29",
+      "terms": {
+        "en": "3 Jan–8 Mar 2027 promotion. Seven all-inclusive nights in a standard double with five two-dive trips or a four-day Open Water Diver course.",
+        "ar": "عرض من ٣ يناير إلى ٨ مارس ٢٠٢٧. سبع ليالٍ شاملة في غرفة مزدوجة قياسية مع خمس رحلات غوص مزدوجة أو دورة غوص لأربعة أيام."
+      }
+    }
+  ]
+}

@@ -1,33 +1,8 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useId, useState } from 'react';
 import { Compass, ExternalLink, MapPin } from 'lucide-react';
-import type { Place } from '../types';
-import { displayName, photoNames } from '../lib/presentation';
-import { fileImage, filePage, mediaForPlace } from '../lib/media';
-
-const localChecks = new Map<string, Promise<boolean>>();
-function checkLocalImage(path: string): Promise<boolean> {
-  if (!localChecks.has(path)) {
-    localChecks.set(path, fetch(path, { method: 'HEAD' })
-      .then(response => response.ok && (response.headers.get('content-type') ?? '').startsWith('image/'))
-      .catch(() => false));
-  }
-  return localChecks.get(path)!;
-}
-
-function useLocalPhotos(place: Place) {
-  const names = useMemo(() => photoNames(place), [place]);
-  const [urls, setUrls] = useState<string[]>([]);
-  useEffect(() => {
-    let live = true;
-    setUrls([]);
-    Promise.all(names.map(async name => {
-      const path = `/photos/${encodeURIComponent(name)}`;
-      return await checkLocalImage(path) ? path : null;
-    })).then(found => { if (live) setUrls(found.filter((value): value is string => value !== null)); });
-    return () => { live = false; };
-  }, [names]);
-  return urls;
-}
+import type { Lang, Place } from '../types';
+import { displayName } from '../lib/presentation';
+import { fileImage, filePage, mediaForPlace, type MediaAsset } from '../lib/media';
 
 function accentFor(place: Place) {
   switch (place.properties.group) {
@@ -76,9 +51,8 @@ export function PlaceArtwork({ place, className = '' }: { place: Place; classNam
 
 /** Never renders broad search hits as exact venue photographs. */
 export function PlaceImage({ place, alt, className = '', showCaption = false }: { place: Place; alt?: string; className?: string; showCaption?: boolean }) {
-  const local = useLocalPhotos(place);
   const venue = mediaForPlace(place.properties.uid)[0];
-  const src = local[0] ?? (venue ? fileImage(venue, 950) : null);
+  const src = venue ? assetUrl(venue) : null;
   const [failed, setFailed] = useState<string | null>(null);
   if (!src || src === failed) return <PlaceArtwork place={place} className={className} />;
   return (
@@ -89,25 +63,25 @@ export function PlaceImage({ place, alt, className = '', showCaption = false }: 
   );
 }
 
-/** Only checks locally available photos and a hand-verified venue media manifest. */
-export function PlaceGallery({ place, className = '' }: { place: Place; limit?: number; className?: string }) {
-  const local = useLocalPhotos(place);
+function assetUrl(asset: MediaAsset) {
+  return asset.marker ? `/photos/atlas/${asset.marker}-256.webp` : fileImage(asset);
+}
+
+export function PlaceGallery({ place, lang, limit, className = '' }: { place: Place; lang: Lang; limit?: number; className?: string }) {
   const assets = mediaForPlace(place.properties.uid);
   const [failed, setFailed] = useState<string[]>([]);
-  const pictures = [
-    ...local.map((src) => ({ src, title: displayName(place), page: '', credit: '' })),
-    ...assets.map((asset) => ({ src: fileImage(asset, 1200), title: asset.title, page: filePage(asset), credit: `${asset.author} · ${asset.license}` })),
-  ].filter((item) => !failed.includes(item.src));
+  const pictures = assets.map(asset => ({ asset, src: assetUrl(asset) }))
+    .filter(item => !failed.includes(item.src)).slice(0, limit ?? assets.length);
 
   if (!pictures.length) {
-    return <div className={`place-location-portrait ${className}`}><PlaceArtwork place={place} /><div className="place-portrait-caption"><Compass size={18} /><span>PLACE LOCATION</span></div></div>;
+    return <div className={`place-location-portrait ${className}`}><PlaceArtwork place={place} /><div className="place-portrait-caption"><Compass size={18} /><span>{lang === 'ar' ? 'موقع المكان' : 'Place location'}</span></div></div>;
   }
   return (
     <div className={`verified-gallery ${className}`}>
       {pictures.map((photo, index) => (
         <figure key={`${photo.src}-${index}`} className={`verified-photo ${index === 0 ? 'is-lead' : ''}`}>
-          <img src={photo.src} alt={photo.title} loading="lazy" onError={() => setFailed(current => [...current, photo.src])} />
-          <figcaption><span>{photo.title}</span>{photo.page && <a href={photo.page} target="_blank" rel="noopener noreferrer" aria-label="Image source"><ExternalLink size={13} /> Credits</a>}</figcaption>
+          <img src={photo.src} alt={photo.asset.title} loading="lazy" onError={() => setFailed(current => [...current, photo.src])} />
+          <figcaption><span>{photo.asset.title}</span><a href={filePage(photo.asset)} target="_blank" rel="noopener noreferrer"><ExternalLink size={13} /> {photo.asset.author}</a> · <a href={photo.asset.licenseUrl}>{photo.asset.license}</a> · {lang === 'ar' ? 'اقتصاص وتصغير' : 'Cropped and resized'}</figcaption>
         </figure>
       ))}
     </div>

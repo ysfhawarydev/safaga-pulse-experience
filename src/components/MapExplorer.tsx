@@ -8,6 +8,7 @@ import { bufferPolygon, distanceMeters, type Coordinates } from '../gis/geograph
 import { asCollection } from '../lib/places';
 import { t } from '../lib/i18n';
 import { AtlasPins, pinLayer } from '../atlas/AtlasPins';
+import facilityDownload from '../data/safaga-facilities.json?url&no-inline';
 import { adaptStyle, arabicMapLabels, fallbackStyle, satelliteKey, setRelief, styleUrl } from '../atlas/presentation';
 import { CategorySymbol, categoryLabel, markerCategories, markerCategory, type MarkerCategory } from '../atlas/categories';
 
@@ -162,7 +163,9 @@ export function MapExplorer({ lang, active, sheetOpen, visible, filtered, all, h
       if (instance.getSource('locations')) return;
       const data = latest.current;
       instance.addSource('locations', {
-        type: 'geojson', data: data.items, cluster: true, clusterRadius: 52, clusterMaxZoom: 14,
+        type: 'geojson', data: data.items,
+        attribution: 'Facility data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a href="' + facilityDownload + '" download>ODbL data</a>',
+        cluster: true, clusterRadius: 52, clusterMaxZoom: 14,
         clusterProperties: { hotels: ['+', ['case', ['==', ['get', 'kind'], 'hotel'], 1, 0]] },
       });
       instance.addLayer({ id: pinLayer, type: 'circle', source: 'locations', paint: { 'circle-radius': 2, 'circle-opacity': 0 } });

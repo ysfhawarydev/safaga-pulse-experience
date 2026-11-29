@@ -153,7 +153,7 @@ export function AtlasPins({ map, places, selected, lang, budget, motion, onSelec
       const active = Boolean(place && place === selected);
       const photo = place && markerPhoto(place.properties.uid);
       const category = place && markerCategory(place.properties);
-      const name = place && displayName(place);
+      const name = place && displayName(place, lang);
       const [dx, dy] = pin.shift ?? [0, 0];
       const moved = dx !== 0 || dy !== 0;
       return <PositionedPin map={map} point={pin.point} key={pin.id} selected={active}>
@@ -187,7 +187,7 @@ export function AtlasPins({ map, places, selected, lang, budget, motion, onSelec
           (groupTrigger.current?.isConnected ? groupTrigger.current : map.getCanvas()).focus();
         }}><X size={17} /></button></header>
       <ul>{group.map(place => <li key={place.properties.uid}><button onClick={() => { setGroup([]); onSelect(place); }}>
-        <CategorySymbol category={markerCategory(place.properties)} /><bdi>{displayName(place)}</bdi></button></li>)}</ul>
+        <CategorySymbol category={markerCategory(place.properties)} /><bdi>{displayName(place, lang)}</bdi></button></li>)}</ul>
     </section>}
   </>;
 }
@@ -195,6 +195,6 @@ export function AtlasPins({ map, places, selected, lang, budget, motion, onSelec
 export function PinPhotoCredit({ place, lang }: { place: Place; lang: Lang }) {
   const asset = markerPhoto(place.properties.uid);
   return asset && <p className="atlas-photo-credit"><a href={filePage(asset)} target="_blank" rel="noreferrer">
-    {asset.author} · {asset.license}
-  </a><span> · {lang === 'ar' ? 'اقتصاص وتصغير' : 'Cropped and resized'}</span></p>;
+    {asset.author}
+  </a> · <a href={asset.licenseUrl}>{asset.license}</a><span> · {lang === 'ar' ? 'اقتصاص وتصغير' : 'Cropped and resized'}</span></p>;
 }

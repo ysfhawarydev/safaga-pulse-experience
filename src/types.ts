@@ -2,14 +2,21 @@ import type { Feature, FeatureCollection, Point } from 'geojson';
 
 export type Lang = 'en' | 'ar';
 export type MapStyle = 'streets' | 'light' | 'dark' | 'satellite';
-export type Group = 'hotel' | 'water' | 'wind' | 'boat' | 'leisure' | 'nature' | 'port';
+export type FacilityGroup = 'hospital' | 'clinic' | 'pharmacy' | 'restaurant' | 'transport' | 'fuel' | 'service';
+export type Group = FacilityGroup | 'hotel' | 'water' | 'wind' | 'boat' | 'leisure' | 'nature' | 'port';
 export type GroupFilter = 'all' | Group;
 
 export interface PlaceProperties {
   uid: string;
   sourceId: string | null;
   name: string;
-  kind: 'hotel' | 'activity';
+  nameAr?: string;
+  nameEn?: string;
+  address?: string;
+  website?: string;
+  checkedOn?: string;
+  corroboration?: string;
+  kind: 'hotel' | 'activity' | FacilityGroup;
   group: Group;
   category: string | null;
   activityType: string | null;
@@ -23,7 +30,7 @@ export interface PlaceProperties {
   verificationStatus: string | null;
   jsonFileRef: string | null;
   sourceFile: string;
-  sourceRow: number;
+  sourceRow: number | null;
   coordinateQuality: string | null;
   sharedCoordinateCount: number;
 }

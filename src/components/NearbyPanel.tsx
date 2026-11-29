@@ -1,12 +1,13 @@
 import graphDownload from '../gis/roads/safaga.json.gz?url';
 import { useEffect, useRef, useState, type Dispatch } from 'react';
 import type { Lang, PlaceProperties } from '../types';
+import { CoordinateEvidence } from './CoordinateEvidence';
 import { groupLabels, t } from '../lib/i18n';
-import { type Category, type DomainPlace, nightlyUSD } from '../gis/catalog';
+import { type Category, type CostBasis, type DomainPlace, nightlyUSD } from '../gis/catalog';
 import { coverage, maxRadius, presets } from '../gis/geography';
 import { orderedResults, type Action, type Exploration, type Problem } from '../gis/exploration';
 import type { Objective } from '../gis/routing';
-import type { Ranking } from '../gis/search';
+import { sameCostBasis, type Ranking } from '../gis/search';
 
 type Props = { lang: Lang; catalog: DomainPlace[]; state: Exploration; send: Dispatch<Action>; visibleUids: ReadonlySet<string> };
 
@@ -21,26 +22,40 @@ const issues: Record<Problem, [string, string]> = {
   unreachable: ['No driveable connection was found.', 'لم يُعثر على اتصال عبر شبكة الطرق.'],
 };
 
+export function PriceOffers({ uidPrices, lang }: { uidPrices: DomainPlace['publishedPrices']; lang: Lang }) {
+  if (!uidPrices?.length) return null;
+  return <ul>{uidPrices.map(offer => <li key={offer.service + offer.source}>
+    <a href={offer.source} target="_blank" rel="noreferrer">{offer.min === offer.max ? offer.min : `${offer.min}–${offer.max}`} {offer.currency} · {offer.date}</a>
+    {' · '}{offer.terms[lang]}
+  </li>)}</ul>;
+}
+
 function RecordDetails({ place, lang }: { place: DomainPlace; lang: Lang }) {
   const ui = t(lang);
   const ar = lang === 'ar';
   const labels: Record<keyof PlaceProperties, string> = {
     uid: ar ? 'المعرّف' : 'UID', name: ar ? 'الاسم' : 'Name', sourceId: ui.sourceRef, kind: ar ? 'النوع' : 'Kind',
+    nameAr: ar ? 'الاسم العربي' : 'Arabic name', nameEn: ar ? 'الاسم الإنجليزي' : 'English name',
+    address: ar ? 'العنوان' : 'Address', website: ar ? 'الموقع الإلكتروني' : 'Website',
+    checkedOn: ar ? 'تاريخ المراجعة' : 'Checked on', corroboration: ar ? 'مصدر مستقل' : 'Independent source',
     group: ar ? 'المجموعة' : 'Group', category: ui.category, activityType: ui.activityTypeLabel,
     price: ui.price, hours: ui.hours, description: ui.description, contact: ui.contact, photoRef: ui.photoRefLabel,
     sourceUrl: ui.source, verified: ui.showVerified, verificationStatus: ui.verificationStatusLabel,
-    jsonFileRef: ui.jsonRefLabel, sourceFile: ar ? 'ملف المصدر' : 'Workbook', sourceRow: ar ? 'الصف' : 'Row',
+    jsonFileRef: ui.jsonRefLabel, sourceFile: ar ? 'المصدر' : 'Source dataset', sourceRow: ar ? 'الصف' : 'Row',
     coordinateQuality: ui.qualityLabel, sharedCoordinateCount: ar ? 'عدد السجلات في الموقع' : 'Records at coordinate',
   };
   const missing = ar ? 'غير متاح' : 'Unavailable';
   return <details><summary>{ar ? 'بيانات السجل ومصادره' : 'Full record and sources'}</summary><dl>
     <dt>{ui.coordinates}</dt><dd dir="ltr">{place.point.lat}, {place.point.lng}</dd>
     {Object.entries(place.source.properties).map(([key, value]) => <div key={key}>
-      <dt>{labels[key as keyof PlaceProperties]}</dt><dd dir="auto">{value == null ? missing : String(value)}</dd>
+      <dt>{labels[key as keyof PlaceProperties]}</dt><dd dir="auto">{typeof value === 'string' && /^https?:\/\//i.test(value)
+        ? <a href={value} target="_blank" rel="noreferrer">{value}</a> : value == null ? missing : String(value)}</dd>
     </div>)}
-    <dt>{ar ? 'تقييم المسافرين' : 'Traveller rating'}</dt>
-    <dd>{place.rating ? <a href={place.rating.url} target="_blank" rel="noreferrer">{place.rating.value}/{place.rating.scale} · {place.rating.provider} · {place.rating.date}</a> : missing}</dd>
-  </dl></details>;
+    <dt>{ar ? 'تقييم المسافرين' : 'Traveller rating snapshot'}</dt>
+    <dd>{place.rating ? <a href={place.rating.url} target="_blank" rel="noreferrer">{place.rating.value}/{place.rating.scale} · {place.rating.provider} · {place.rating.reviews} · {place.rating.date}</a> : missing}</dd>
+    <dt>{ar ? 'الأسعار المنشورة' : 'Published prices'}</dt>
+    <dd>{place.publishedPrices?.length ? <PriceOffers uidPrices={place.publishedPrices} lang={lang} /> : missing}</dd>
+  </dl><CoordinateEvidence uid={place.uid} lang={lang} /></details>;
 }
 
 export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) {
@@ -53,7 +68,6 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
   function categoryLabel(category: Category) {
     if (category === 'all') return l('All categories', 'جميع الفئات');
     if (category === 'activity') return l('Activities', 'الأنشطة');
-    if (category === 'hospital') return l('Hospitals', 'المستشفيات');
     return groupLabels[lang][category];
   }
   function gps() {
@@ -69,9 +83,22 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
     } catch { send({ type: 'gps-error', id, problem: 'gps-unavailable' }); }
   }
   const ranks: Record<Ranking['by'], string> = {
-    geographic: l('Geographic distance', 'المسافة الجغرافية'), cost: l('Personal quote · USD/night', 'السعر الشخصي · دولار/ليلة'),
-    rating: l('Traveller rating', 'تقييم المسافرين'), 'driving-distance': l('Driving distance', 'مسافة القيادة'),
+    geographic: l('Geographic distance', 'المسافة الجغرافية'), cost: l('Cost', 'التكلفة'),
+    rating: l('Traveller rating snapshot', 'لقطة تقييم المسافرين'), 'driving-distance': l('Driving distance', 'مسافة القيادة'),
     'driving-duration': l('Estimated driving time', 'زمن القيادة المقدّر'),
+  };
+  const bases: CostBasis[] = [nightlyUSD];
+  if (v.step === 'results') {
+    for (const { place } of v.rows) for (const offer of place.publishedPrices ?? []) {
+      if (!bases.some(basis => sameCostBasis(basis, offer))) bases.push(offer);
+    }
+  }
+  const cost = v.step === 'results' && v.ranking.by === 'cost' ? v.ranking.basis : null;
+  const costLabels: Record<string, string> = {
+    accommodation: l('Personal quote · USD/night', 'السعر الشخصي · دولار/ليلة'),
+    'two-boat-dives': l('Two boat dives · EUR/session', 'غوصتان من القارب · يورو/جلسة'),
+    'dive-equipment-rental': l('Dive equipment · EUR/day', 'معدات الغوص · يورو/يوم'),
+    'seven-night-dive-stay': l('Seven-night dive stay · EUR/person', 'إقامة وغوص لسبع ليالٍ · يورو/شخص'),
   };
   const destinationHeading = useRef<HTMLHeadingElement>(null);
   const destinationUid = v.step === 'results' ? v.destination?.uid : undefined;
@@ -98,7 +125,7 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
         <button disabled={!state.history.length && state.gpsId === null} onClick={() => send({ type: 'back' })}>{l('Back one step', 'الخطوة السابقة')}</button>
         <button onClick={() => { setLat(''); setLng(''); setCustom(''); send({ type: 'reset' }); }}>{l('Reset search', 'بدء بحث جديد')}</button>
       </div>
-      {priorPlace && <p className="atlas-previous-origin">{l('Previous origin', 'نقطة البداية السابقة')} · <bdi>{priorPlace.name.original}</bdi></p>}
+      {priorPlace && <p className="atlas-previous-origin">{l('Previous origin', 'نقطة البداية السابقة')} · <bdi>{priorPlace.name.translations[lang] ?? priorPlace.name.original}</bdi></p>}
       {state.problem && <p role="alert">{issues[state.problem][ar ? 1 : 0]}</p>}
       {v.step === 'origin' ? <section>
         <h3>{l('Choose an origin', 'اختر نقطة البداية')}</h3>
@@ -119,7 +146,7 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
           {catalog.map(p => <option key={p.uid} value={p.uid}>{p.name.translations[lang] ?? p.name.original} · {p.uid}</option>)}
         </select></label>
       </section> : <section>
-        <p>{l('Origin', 'البداية')} · <strong>{placeOrigin?.name.original ?? methods[v.origin.method]}</strong><br/>
+        <p>{l('Origin', 'البداية')} · <strong>{placeOrigin?.name.translations[lang] ?? placeOrigin?.name.original ?? methods[v.origin.method]}</strong><br/>
           <bdi>{v.origin.point.lat.toFixed(5)}, {v.origin.point.lng.toFixed(5)}</bdi></p>
         <button onClick={() => send({ type: 'replace' })}>{l('Replace origin', 'تغيير نقطة البداية')}</button>
         {(v.step === 'category' || !v.cross) && <label>{t(lang).category}
@@ -142,7 +169,13 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
             const by = e.target.value as Ranking['by'];
             send({ type: 'rank', ranking: by === 'cost' ? { by, basis: nightlyUSD } : { by } });
           }}>{Object.entries(ranks).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
-          {v.ranking.by === 'cost' && <p>{l('Only saved USD nightly quotes have a comparable unit. Activity prices omit their billing unit.', 'تتوفر وحدة مقارنة لأسعار الليلة المسجلة بالدولار فقط. لا يذكر المصدر وحدة تسعير الأنشطة.')}</p>}
+          {cost && <>
+            <label>{l('Compare prices for', 'مقارنة أسعار')}<select value={bases.findIndex(basis => sameCostBasis(basis, cost))}
+              onChange={e => send({ type: 'rank', ranking: { by: 'cost', basis: bases[Number(e.target.value)] } })}>
+              {bases.map((basis, index) => <option value={index} key={basis.service}>{costLabels[basis.service] ?? `${basis.service} · ${basis.currency}/${basis.unit}`}</option>)}
+            </select></label>
+            <p>{l('Published base prices are dated. Check each offer for fees and inclusions. Workbook prices omit billing units.', 'الأسعار الأساسية المنشورة مؤرخة. راجع الرسوم وما يشمله كل عرض. أسعار ملف المصدر بلا وحدات فوترة.')}</p>
+          </>}
           <button disabled={!v.rows.length} onClick={() => send({ type: 'nearest' })}>{l('Select geographically nearest', 'اختر الأقرب جغرافيًا')}</button>
         </> : <p>{l('Nearest by road across this category', 'الأقرب عبر الطرق في هذه الفئة')}</p>}
         <p role="status">{l('Candidates', 'الأماكن المرشحة')} · {v.rows.length}{visibleUids.size !== v.rows.length && <> · {visibleUids.size} {l('visible', 'ظاهرة')}</>}</p>
@@ -173,7 +206,7 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
           <fieldset><legend>{l('Route to this place', 'المسار إلى هذا المكان')}</legend>
             {(['fastest-time','shortest-distance'] as const).map(objective => <button key={objective} onClick={() => send({ type: 'road', purpose: 'selected', objective })}>{objectiveLabel(objective)}</button>)}
           </fieldset>
-          {v.destination.kind !== 'hospital' && <fieldset><legend>{v.destination.kind === 'hotel' ? l('Find activities from this hotel', 'ابحث عن أنشطة من هذا الفندق') : l('Find hotels from this activity', 'ابحث عن فنادق من هذا النشاط')}</legend>
+          {(v.destination.kind === 'hotel' || v.destination.kind === 'activity') && <fieldset><legend>{v.destination.kind === 'hotel' ? l('Find activities from this hotel', 'ابحث عن أنشطة من هذا الفندق') : l('Find hotels from this activity', 'ابحث عن فنادق من هذا النشاط')}</legend>
             <button onClick={() => send({ type: 'cross', mode: 'radius' })}>{l('Within a radius', 'داخل نطاق جغرافي')}</button>
             <button onClick={() => send({ type: 'cross', mode: 'nearest-road' })}>{l('Nearest on the road', 'الأقرب عبر الطرق')}</button>
           </fieldset>}
@@ -188,8 +221,8 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
             else value = l('Unknown', 'غير معروف');
           }
           if (row.value !== null) {
-            if (v.ranking.by === 'rating' && row.place.rating) value = `${row.place.rating.value}/${row.place.rating.scale}`;
-            else if (v.ranking.by === 'cost') value = `${row.value} USD`;
+            if (v.ranking.by === 'rating' && row.place.rating) value = `${row.place.rating.value}/${row.place.rating.scale} · ${row.place.rating.date}`;
+            else if (v.ranking.by === 'cost') value = `${row.value} ${v.ranking.basis.currency}`;
             else value = `${row.value.toFixed(1)} ${unit}`;
           }
           return <li key={row.place.uid}><button onClick={() => send({ type: 'select', uid: row.place.uid })}>

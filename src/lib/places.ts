@@ -25,7 +25,7 @@ export function filterPlaces(source: Place[], filters: Filters): Place[] {
     if (filters.verifiedOnly && !(p.kind === 'activity' && p.verified === true)) return false;
     if (filters.pricedOnly && !(p.price && p.price.trim().length)) return false;
     if (!q) return true;
-    return [p.name, p.sourceId, p.category, p.activityType, p.description]
+    return [p.name, p.nameAr, p.nameEn, p.address, p.sourceId, p.category, p.activityType, p.description]
       .some((value) => value?.toLocaleLowerCase().includes(q));
   });
 }
@@ -34,9 +34,9 @@ export function asCollection(items: Place[]): PlacesCollection {
   return { type: 'FeatureCollection', features: items };
 }
 
-export function findCoordinateNeighbors(selected: Place): Place[] {
+export function findCoordinateNeighbors(selected: Place, records = places): Place[] {
   const [lng, lat] = selected.geometry.coordinates;
-  return places.filter(({ geometry }) =>
+  return records.filter(({ geometry }) =>
     geometry.coordinates[0] === lng && geometry.coordinates[1] === lat,
   );
 }

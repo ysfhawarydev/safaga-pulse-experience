@@ -1,6 +1,6 @@
 import {
-  Anchor, BedDouble, Bus, createLucideIcon, Cross, Droplets, Fish, Mountain, Pill, Sailboat,
-  Ship, TreePine, Utensils, Waves, Wind,
+  Anchor, BedDouble, Bus, createLucideIcon, Cross, Droplets, Fish, Fuel, Landmark, Mountain, Pill, Sailboat,
+  TreePine, Utensils, Waves, Wind,
 } from 'lucide-react';
 import type { Lang } from '../types';
 
@@ -21,10 +21,12 @@ const categories = {
   port: [Anchor, '#5c637d', 'Ports', 'موانئ'],
   beach: [Waves, '#237a72', 'Beaches', 'شواطئ'],
   hospital: [Cross, '#a24559', 'Hospitals', 'مستشفيات'],
+  clinic: [Cross, '#895368', 'Clinics', 'عيادات'],
+  fuel: [Fuel, '#785c43', 'Fuel stations', 'محطات وقود'],
   pharmacy: [Pill, '#80547c', 'Pharmacies', 'صيدليات'],
-  dining: [Utensils, '#8f5f48', 'Restaurants', 'مطاعم'],
+  dining: [Utensils, '#8f5f48', 'Restaurants & cafes', 'مطاعم ومقاهٍ'],
   transport: [Bus, '#526e91', 'Transportation', 'مواصلات'],
-  service: [Ship, '#586b70', 'Other services', 'خدمات أخرى'],
+  service: [Landmark, '#586b70', 'Public services', 'خدمات عامة'],
 } as const;
 
 export type MarkerCategory = keyof typeof categories;
@@ -40,7 +42,7 @@ export function markerCategory(p: { kind: string; group: string; category?: stri
     case 'nature': return 'reserve';
     case 'port': return 'port';
     case 'beach': return 'beach';
-    case 'hospital': return 'hospital';
+    case 'hospital': case 'clinic': case 'fuel': return p.group;
     case 'pharmacy': return 'pharmacy';
     case 'restaurant': return 'dining';
     case 'transport': return 'transport';

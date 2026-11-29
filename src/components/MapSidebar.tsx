@@ -22,7 +22,7 @@ interface Props {
   onFit: () => void;
 }
 
-const groupIcon: Record<Group, typeof MapPin> = {
+const groupIcon: Partial<Record<Group, typeof MapPin>> = {
   hotel: Hotel, water: Waves, wind: Wind, boat: Ship,
   leisure: Sparkles, nature: TreePine, port: Compass,
 };
@@ -46,9 +46,9 @@ export function MapSidebar({ lang, allPlaces, visible, selected, search, group, 
           <summary>{ar ? 'تصفية الدليل' : 'Directory filters'}{hasFilters ? ' •' : ''}</summary>
         <div className="atlas-category-grid" role="group" aria-label={ui.category}>
           <button type="button" className={group === 'all' ? 'active' : ''} aria-pressed={group === 'all'} onClick={() => onGroup('all')}><Compass size={17}/><span>{ar ? 'الكل' : 'All'}</span><b>{countFor('all')}</b></button>
-          {groups.map((item) => {
+          {[...new Set([...groups, ...allPlaces.map(place => place.properties.group)])].map(item => {
             const Icon = groupIcon[item];
-            return <button type="button" key={item} className={group === item ? 'active' : ''} aria-pressed={group === item} onClick={() => onGroup(item)}><Icon size={17}/><span>{groupLabels[lang][item]}</span><b>{countFor(item)}</b></button>;
+            return <button type="button" key={item} className={group === item ? 'active' : ''} aria-pressed={group === item} onClick={() => onGroup(item)}>{Icon ? <Icon size={17}/> : <CategorySymbol category={markerCategory({ group: item, kind: item })} />}<span>{groupLabels[lang][item]}</span><b>{countFor(item)}</b></button>;
           })}
         </div>
         <div className="atlas-sidebar-switches">
@@ -63,7 +63,7 @@ export function MapSidebar({ lang, allPlaces, visible, selected, search, group, 
             const active = selected?.properties.uid === place.properties.uid;
             return <button key={place.properties.uid} type="button" className={`atlas-place-item${active ? ' active' : ''}`} aria-pressed={active} onClick={() => onSelect(place)}>
               <CategorySymbol category={category} />
-              <span className="atlas-place-name"><strong dir="auto">{displayName(place)}</strong><small>{categoryLabel(category, lang)} · {place.properties.sourceId || 'Safaga'}</small></span>
+              <span className="atlas-place-name"><strong dir="auto">{displayName(place, lang)}</strong><small>{categoryLabel(category, lang)} · {place.properties.sourceId || 'Safaga'}</small></span>
               <MapPin size={16} className="atlas-place-pin"/>
             </button>;
           }) : <div className="atlas-sidebar-empty"><Search size={24}/><p>{ar ? 'جرّب بحثًا أو تصنيفًا آخر.' : 'Try a different search or category.'}</p><button type="button" onClick={reset}>{ar ? 'عرض كل الأماكن' : 'Show all places'}</button></div>}

@@ -1,0 +1,33 @@
+[
+  {
+    "uid": "safaga-central-hospital",
+    "group": "hospital",
+    "subcategory": "hospital",
+    "name": "مستشفى سفاجا المركزي",
+    "nameAr": "مستشفى سفاجا المركزي",
+    "nameEn": "Safaga Central Hospital",
+    "point": [33.941005, 26.755699],
+    "accuracy": "Published facility point · entrance unverified",
+    "source": "https://de.wikivoyage.org/wiki/Saf%C4%81g%C4%81#Gesundheit",
+    "corroboration": "https://www.mohp.gov.eg/DynamicPages.aspx?page_id=35",
+    "checkedOn": "2026-11-29",
+    "address": "شارع مجلس المدينة، سفاجا",
+    "contact": "+20 65 3251549"
+  },
+  {
+    "uid": "safaga-deco-world",
+    "group": "clinic",
+    "subcategory": "hyperbaric clinic",
+    "name": "DECO World Safaga",
+    "nameAr": "ديكو وورلد سفاجا",
+    "nameEn": "DECO World Safaga",
+    "point": [33.941633, 26.755869],
+    "accuracy": "Published facility point · entrance unverified",
+    "source": "https://de.wikivoyage.org/wiki/Saf%C4%81g%C4%81#Gesundheit",
+    "corroboration": "https://cdws.travel/medical-facilities/safaga/10",
+    "checkedOn": "2026-11-29",
+    "address": "Safaga Central Hospital campus, Safaga",
+    "contact": "+20 106 4211728",
+    "website": "https://decoworld.org/"
+  }
+]

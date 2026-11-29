@@ -1,0 +1,90 @@
+[
+  {
+    "uid": "hotel-006",
+    "original": [
+      34.028889,
+      26.579167
+    ],
+    "point": [
+      34.0677273,
+      26.5114007
+    ],
+    "date": "2026-11-29",
+    "source": "https://www.openstreetmap.org/node/1023314982",
+    "corroboration": "https://www.magiclife.com/en/en/resort-holiday/egypt/hurghada/resort-details/",
+    "accuracy": {
+      "en": "Mapped resort position. Entrance and survey accuracy are unverified.",
+      "ar": "موضع المنتجع على الخريطة. لم يُتحقق من المدخل أو دقة المسح."
+    },
+    "reason": {
+      "en": "The workbook pin is inland northwest of the mapped Kalawy Bay resort. The operator’s resort map and dated Commons photographs locate it at Kalawy Bay.",
+      "ar": "تقع نقطة الملف داخل اليابسة بعيدًا عن المنتجع المرسوم على خليج كلاوي. تؤكد خريطة المشغل وصور ويكيميديا المؤرخة أن الموقع على الخليج."
+    }
+  },
+  {
+    "uid": "activity-047",
+    "original": [
+      33.997,
+      26.81
+    ],
+    "point": [
+      33.9788889,
+      26.8147222
+    ],
+    "date": "2026-11-29",
+    "source": "https://www.cdws.travel/divesites",
+    "corroboration": "https://www.thebreakers-somabay.com/sports/diving/",
+    "accuracy": {
+      "en": "Published dive-site reference point to the nearest arcsecond. Survey accuracy is unverified.",
+      "ar": "نقطة مرجعية منشورة لموقع الغوص لأقرب ثانية قوسية. لم يُتحقق من دقة المسح."
+    },
+    "reason": {
+      "en": "The CDWS directory identifies Tobia Island at 26°48′53″ N, 33°58′44″ E. The point remains offshore and excluded from car routing.",
+      "ar": "يحدد دليل غرفة سياحة الغوص موقع جزيرة طوبيا عند ٢٦°٤٨′٥٣″ شمالًا و٣٣°٥٨′٤٤″ شرقًا. تظل النقطة بحرية وخارج مسارات السيارات."
+    }
+  },
+  {
+    "uid": "hotel-018",
+    "original": [
+      33.935556,
+      26.7925
+    ],
+    "point": [
+      33.9493508,
+      26.8371224
+    ],
+    "date": "2026-11-29",
+    "source": "https://www.openstreetmap.org/way/114958450",
+    "corroboration": "https://www.palmroyaleresort.com/contact-us",
+    "accuracy": {
+      "en": "Midpoint of the mapped main building footprint. Entrance and survey accuracy are unverified.",
+      "ar": "منتصف مسقط المبنى الرئيسي على الخريطة. لم يُتحقق من المدخل أو دقة المسح."
+    },
+    "reason": {
+      "en": "The mapped Palm Royale Resort Soma Bay building and the operator identify the same physical venue. Both workbook aliases point several kilometres south of the resort.",
+      "ar": "يحدد المشغل والخريطة منتجع بالم رويال سوما باي نفسه. تقع نقطتا الملف على بعد عدة كيلومترات جنوب المنتجع."
+    }
+  },
+  {
+    "uid": "hotel-022",
+    "original": [
+      33.943154,
+      26.765877
+    ],
+    "point": [
+      33.9493508,
+      26.8371224
+    ],
+    "date": "2026-11-29",
+    "source": "https://www.openstreetmap.org/way/114958450",
+    "corroboration": "https://www.palmroyaleresort.com/contact-us",
+    "accuracy": {
+      "en": "Midpoint of the mapped main building footprint. Entrance and survey accuracy are unverified.",
+      "ar": "منتصف مسقط المبنى الرئيسي على الخريطة. لم يُتحقق من المدخل أو دقة المسح."
+    },
+    "reason": {
+      "en": "The mapped Palm Royale Resort Soma Bay building and the operator identify the same physical venue. Both workbook aliases point several kilometres south of the resort.",
+      "ar": "يحدد المشغل والخريطة منتجع بالم رويال سوما باي نفسه. تقع نقطتا الملف على بعد عدة كيلومترات جنوب المنتجع."
+    }
+  }
+]

@@ -1,0 +1,218 @@
+[
+  {
+    "uid": "osm-node-10262393523",
+    "group": "restaurant",
+    "subcategory": "restaurant",
+    "point": [
+      33.9341037,
+      26.7935171
+    ],
+    "accuracy": "OSM mapped point",
+    "name": "Al Karnak",
+    "nameEn": "Al Karnak Restaurant",
+    "nameAr": "مطعم الكرنك",
+    "source": "https://www.openstreetmap.org/node/10262393523",
+    "checkedOn": "2026-11-29"
+  },
+  {
+    "uid": "osm-node-13083912855",
+    "group": "hospital",
+    "subcategory": "hospital",
+    "point": [
+      33.8216081,
+      27.1546089
+    ],
+    "accuracy": "OSM mapped point",
+    "name": "Al Haya Hospital",
+    "nameEn": "Al Haya Hospital",
+    "nameAr": "مستشفى الحياة",
+    "source": "https://www.openstreetmap.org/node/13083912855",
+    "checkedOn": "2026-11-29",
+    "corroboration": "https://alhayahospital.com/",
+    "address": "107 Intercontinental area Hurghada",
+    "website": "https://alhayahospital.com/"
+  },
+  {
+    "uid": "osm-node-13337991485",
+    "group": "service",
+    "subcategory": "police",
+    "point": [
+      33.8402235,
+      27.0901973
+    ],
+    "accuracy": "OSM mapped point",
+    "name": "Traffic police",
+    "nameEn": "Traffic Police",
+    "nameAr": "شرطة المرور",
+    "source": "https://www.openstreetmap.org/node/13337991485",
+    "checkedOn": "2026-11-29"
+  },
+  {
+    "uid": "osm-node-311399153",
+    "group": "transport",
+    "subcategory": "marina",
+    "point": [
+      33.9827033,
+      26.8481286
+    ],
+    "accuracy": "OSM mapped point",
+    "name": "Marina Abu Soma",
+    "nameEn": "Soma Bay Marina",
+    "nameAr": "مارينا سوما باي",
+    "source": "https://www.openstreetmap.org/node/311399153",
+    "checkedOn": "2026-11-29",
+    "corroboration": "https://www.mts.gov.eg/en/port/%D9%85%D8%A7%D8%B1%D9%8A%D9%86%D8%A7-%D8%B3%D9%88%D9%85%D9%87-%D8%A8%D8%A7%D9%8A/"
+  },
+  {
+    "uid": "osm-node-4487345085",
+    "group": "restaurant",
+    "subcategory": "cafe",
+    "point": [
+      33.9422267,
+      26.7558401
+    ],
+    "accuracy": "OSM mapped point",
+    "name": "Elbasha",
+    "nameEn": "Elbasha Cafe",
+    "nameAr": "مقهى الباشا",
+    "source": "https://www.openstreetmap.org/node/4487345085",
+    "checkedOn": "2026-11-29"
+  },
+  {
+    "uid": "osm-node-4494501140",
+    "group": "restaurant",
+    "subcategory": "restaurant",
+    "point": [
+      33.9403406,
+      26.7633476
+    ],
+    "accuracy": "OSM mapped point",
+    "name": "Fol & Flafel Toza",
+    "nameEn": "Fol & Flafel Toza",
+    "nameAr": "فول وفلافل توزة",
+    "source": "https://www.openstreetmap.org/node/4494501140",
+    "checkedOn": "2026-11-29"
+  },
+  {
+    "uid": "osm-node-5585396122",
+    "group": "restaurant",
+    "subcategory": "cafe",
+    "point": [
+      33.9395175,
+      26.7979047
+    ],
+    "accuracy": "OSM mapped point",
+    "name": "تيم فور يو كافيه",
+    "nameEn": "Time4you Coffeeshop",
+    "nameAr": "تيم فور يو كافيه",
+    "source": "https://www.openstreetmap.org/node/5585396122",
+    "checkedOn": "2026-11-29"
+  },
+  {
+    "uid": "osm-node-6135167785",
+    "group": "transport",
+    "subcategory": "bus_station",
+    "point": [
+      33.9148369,
+      26.7607926
+    ],
+    "accuracy": "OSM mapped point",
+    "name": "Minibus terminal",
+    "nameEn": "Safaga Minibus Terminal",
+    "nameAr": "موقف ميكروباص سفاجا",
+    "source": "https://www.openstreetmap.org/node/6135167785",
+    "checkedOn": "2026-11-29"
+  },
+  {
+    "uid": "osm-node-7231097549",
+    "group": "transport",
+    "subcategory": "ferry_terminal",
+    "point": [
+      33.9470147,
+      26.7457516
+    ],
+    "accuracy": "OSM mapped point",
+    "name": "Safaga",
+    "nameEn": "Safaga Ferry Terminal",
+    "nameAr": "محطة عبّارات سفاجا",
+    "source": "https://www.openstreetmap.org/node/7231097549",
+    "checkedOn": "2026-11-29",
+    "corroboration": "https://www.mts.gov.eg/en/port/%D9%85%D9%8A%D9%86%D8%A7%D8%A1-%D8%B3%D9%81%D8%A7%D8%AC%D8%A7/"
+  },
+  {
+    "uid": "osm-node-975338185",
+    "group": "fuel",
+    "subcategory": "fuel",
+    "point": [
+      33.9805124,
+      26.8722019
+    ],
+    "accuracy": "OSM mapped point",
+    "name": "Mobil",
+    "nameEn": "Mobil",
+    "nameAr": "موبيل",
+    "source": "https://www.openstreetmap.org/node/975338185",
+    "checkedOn": "2026-11-29"
+  },
+  {
+    "uid": "osm-node-975350769",
+    "group": "fuel",
+    "subcategory": "fuel",
+    "point": [
+      33.8177987,
+      27.0980389
+    ],
+    "accuracy": "OSM mapped point",
+    "name": "Total",
+    "nameEn": "Total",
+    "nameAr": "توتال",
+    "source": "https://www.openstreetmap.org/node/975350769",
+    "checkedOn": "2026-11-29"
+  },
+  {
+    "uid": "osm-way-131285288",
+    "group": "pharmacy",
+    "subcategory": "pharmacy",
+    "point": [
+      34.0670662,
+      26.5113794
+    ],
+    "accuracy": "OSM footprint bounding-box midpoint",
+    "name": "Apotheke",
+    "nameEn": "Kalawy resort pharmacy",
+    "nameAr": "صيدلية منتجع كلاوي",
+    "source": "https://www.openstreetmap.org/way/131285288",
+    "checkedOn": "2026-11-29"
+  },
+  {
+    "uid": "osm-way-171487925",
+    "group": "hospital",
+    "subcategory": "hospital",
+    "point": [
+      33.8186494,
+      27.260334
+    ],
+    "accuracy": "OSM footprint bounding-box midpoint",
+    "name": "مستشفي الغردقه العام",
+    "nameEn": "Hurghada General Hospital",
+    "nameAr": "مستشفى الغردقة العام",
+    "source": "https://www.openstreetmap.org/way/171487925",
+    "checkedOn": "2026-11-29",
+    "corroboration": "https://www.gov.uk/government/publications/egypt-list-of-medical-facilities-practitioners/egypt-doctors-and-medical-facilities"
+  },
+  {
+    "uid": "osm-way-200782028",
+    "group": "restaurant",
+    "subcategory": "cafe",
+    "point": [
+      33.9337503,
+      26.7937236
+    ],
+    "accuracy": "OSM footprint bounding-box midpoint",
+    "name": "MishMish",
+    "nameEn": "MishMish Cafe",
+    "nameAr": "مقهى مشمش",
+    "source": "https://www.openstreetmap.org/way/200782028",
+    "checkedOn": "2026-11-29"
+  }
+]

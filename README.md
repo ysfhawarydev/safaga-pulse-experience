@@ -36,13 +36,11 @@ The landing uses documented photographs of the region. Venue photography and dat
 
 ## Satellite map
 
-Create a `.env.local` file next to `package.json` and add:
+1. In [MapTiler Cloud API keys](https://cloud.maptiler.com/account/keys/), create a browser key for this independent project. Set **Allowed HTTP origins** to the approved hostnames. For local testing with a separate development key, add `127.0.0.1` if you use the repository’s default Vite host.
+2. Copy `.env.example` to the ignored `.env.local` in this checkout and set `VITE_MAPTILER_KEY`. Restart Vite. For future hosting, set the same variable in the independent host’s build environment and rebuild. The browser receives the key, so use an origin-restricted key and keep account credentials out of the variable.
+3. Open the atlas and switch to Satellite. Check that imagery loads and the map attribution control shows the provider credits. With an empty key, the satellite button is disabled and the atlas makes no MapTiler calls. Street, Light and Dark use OpenFreeMap.
 
-```dotenv
-VITE_MAPTILER_KEY=YOUR_MAPTILER_BROWSER_KEY
-```
-
-Restart Vite. OpenFreeMap supplies the street/light/dark base styles without a Google Maps API key. Satellite needs an authorized MapTiler browser key. **This key is exposed to the browser** even when loaded from `.env.local`; restrict allowed website origins in your MapTiler settings and leave attribution visible. Directions are links to Google Maps, not in-app routing.
+See [MapTiler’s browser-key instructions](https://docs.maptiler.com/guides/developer/credentials/api-key/). In-atlas road routing uses the bundled graph and works independently of the basemap. [Road-routing details](docs/ROAD_ROUTING.md)
 
 ## Hotel and activity planner
 

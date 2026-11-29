@@ -11,6 +11,7 @@
     "verify:data": "node scripts/verify.mjs",
     "verify:planner": "node scripts/verify-planner.mjs",
     "verify:landing": "node scripts/verify-landing.mjs",
+    "verify:enrichment": "node --experimental-strip-types scripts/verify-enrichment.mjs",
     "verify:gis": "node --experimental-strip-types scripts/verify-gis.mjs && node --experimental-strip-types scripts/verify-roads.mjs"
   },
   "dependencies": {

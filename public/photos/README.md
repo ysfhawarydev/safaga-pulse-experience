@@ -1,3 +1,1 @@
-Add actual photos from your GIS team here, preserving their exact filenames from the Excel Photo_ID column. Only photo filename references, not the image binaries, were provided. The website will display matches automatically and show 'Photo not supplied' when absent.
-
-The `atlas/` folder contains the three separately curated venue-thumbnail pairs. See [marker coverage and licenses](../../docs/IMAGE_COVERAGE.md).
+The `atlas/` directory contains 128 × 88 and 256 × 176 WebP thumbnails for sources reviewed in the [venue image manifest](../../src/data/venue-images.json). Register verified source files there by stable place UID and document reuse rights before adding the local thumbnails. See [coverage and licenses](../../docs/IMAGE_COVERAGE.md).

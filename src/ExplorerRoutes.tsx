@@ -9,16 +9,22 @@ import { MapExplorer } from './components/MapExplorer';
 import { PlaceGallery, PlaceImage } from './components/CommonsImage';
 import { markerPhoto, mediaForPlace } from './lib/media';
 import { PinPhotoCredit } from './atlas/AtlasPins';
-import { markerCategory, type MarkerCategory } from './atlas/categories';
+import { CategorySymbol, markerCategory, type MarkerCategory } from './atlas/categories';
 import './atlas/workspace.css';
 import { MapSidebar } from './components/MapSidebar';
-import { NearbyPanel } from './components/NearbyPanel';
-import { normalizePlaces } from './gis/catalog';
+import { CoordinateEvidence } from './components/CoordinateEvidence';
+import { applyCoordinateCorrection } from './data/corrections';
+import { NearbyPanel, PriceOffers } from './components/NearbyPanel';
+import osmFacilities from './data/safaga-facilities.json';
+import localFacilities from './data/local-facilities.json';
+import { facilityPlace, type Facility } from './data/facilities';
+import { normalizePlaces, publishedPrices } from './gis/catalog';
 import { useRoadRouting } from './gis/roads/useRoadRouting';
 import { initial, transition, type Action, type Exploration } from './gis/exploration';
 import { plannerHref, readHotelQuotes } from './lib/planning';
 
-const sourceByUid = new Map(places.map(place => [place.properties.uid, place]));
+const atlasPlaces = [...places.map(applyCoordinateCorrection), ...([...osmFacilities, ...localFacilities] as Facility[]).map(facilityPlace)];
+const sourceByUid = new Map(atlasPlaces.map(place => [place.properties.uid, place]));
 
 function open(place: Place) {
   window.location.hash = `/place/${place.properties.uid}`;
@@ -100,6 +106,22 @@ function ReviewPanel({ place, lang }: { place: Place; lang: Lang }) {
   );
 }
 
+function FacilityFields({ place, lang }: { place: Place; lang: Lang }) {
+  const p = place.properties;
+  if (!p.checkedOn) return null;
+  const l = (en: string, ar: string) => lang === 'ar' ? ar : en;
+  const missing = l('Unavailable', 'غير متاح');
+  return <dl>
+    <dt>{l('Address', 'العنوان')}</dt><dd dir="auto">{p.address ?? missing}</dd>
+    <dt>{l('Contact', 'التواصل')}</dt><dd dir="auto">{p.contact ?? missing}</dd>
+    <dt>{l('Opening hours', 'ساعات العمل')}</dt><dd dir="auto">{p.hours ?? missing}</dd>
+    <dt>{l('Website', 'الموقع الإلكتروني')}</dt><dd>{p.website ? <a href={p.website} target="_blank" rel="noreferrer">{l('Visit website', 'زيارة الموقع')}</a> : missing}</dd>
+    <dt>{l('Position and source', 'الموقع والمصدر')}</dt>
+    <dd><a href={p.sourceUrl ?? undefined} target="_blank" rel="noreferrer">{p.coordinateQuality} · {p.sourceFile}</a> · <bdi>{p.checkedOn}</bdi></dd>
+    {p.corroboration && <><dt>{l('Independent source', 'مصدر مستقل')}</dt><dd><a href={p.corroboration} target="_blank" rel="noreferrer">{l('View source', 'عرض المصدر')}</a></dd></>}
+  </dl>;
+}
+
 function SnapshotFields({ place }: { place: Place }) {
   const p = place.properties;
   const fields: Array<[string, string]> = [
@@ -129,20 +151,20 @@ function PlaceCard({ place, lang, open }: { place: Place; lang: Lang; open: (p: 
   return (
     <button className="record-card record-card-equal" type="button" onClick={() => open(place)}>
       <div className={`record-card-art art-${p.group} record-card-photo-art`}>
-        <PlaceImage place={place} alt={displayName(place)} className="record-card-photo" />
+        <PlaceImage place={place} alt={displayName(place, lang)} className="record-card-photo" />
         <div className="record-art-overlay" />
         <span className="record-number">{p.sourceId || p.uid}</span>
-        <span className="art-symbol">{p.kind === 'hotel' ? <Hotel size={29} /> : <Waves size={30} />}</span>
+        <span className="art-symbol">{p.checkedOn ? <CategorySymbol category={markerCategory(p)} size={19} /> : p.kind === 'hotel' ? <Hotel size={29} /> : <Waves size={30} />}</span>
       </div>
       <div className="record-card-inner">
         <span className="record-group">{groupLabels[lang][p.group]}</span>
-        <h3 dir="auto">{displayName(place)}</h3>
+        <h3 dir="auto">{displayName(place, lang)}</h3>
         <p className="record-description" dir="auto">
           {safeText(p.description || p.activityType || p.category, lang === 'ar' ? 'وجهة تستحق الاكتشاف.' : 'A destination worth exploring.')}
         </p>
         <small dir="ltr">{locationCoords(place)}</small>
         <div className="record-card-bottom">
-          <span>{p.kind === 'hotel' ? 'Stay' : 'Experience'}</span>
+          <span>{p.checkedOn ? groupLabels[lang][p.group] : p.kind === 'hotel' ? 'Stay' : 'Experience'}</span>
           <ArrowUpLeft size={17} />
         </div>
       </div>
@@ -162,15 +184,15 @@ export function Explorer({ lang, active }: { lang: Lang; active: boolean }) {
   const [selected, setSelected] = useState<Place | null>(null);
   const [nearby, setNearby] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const catalog = useMemo(() => normalizePlaces(places, readHotelQuotes()), []);
+  const catalog = useMemo(() => normalizePlaces(atlasPlaces, readHotelQuotes()), []);
   const [exploration, send] = useReducer((state: Exploration, action: Action) => transition(catalog, state, action), initial);
   useRoadRouting(active && nearby, exploration, send);
   const view = exploration.view;
   const rows = view.step === 'results' ? view.rows : null;
-  const nearbyMarkers = useMemo(() => rows ? rows.map(row => sourceByUid.get(row.place.uid)!) : places, [rows]);
+  const nearbyMarkers = useMemo(() => rows ? rows.map(row => sourceByUid.get(row.place.uid)!) : atlasPlaces, [rows]);
   const [fit, setFit] = useState(0);
   const [tab, setTab] = useState<'overview' | 'snapshot' | 'reviews'>('overview');
-  const items = useMemo(() => filterPlaces(places, { search, group, verifiedOnly: verified, pricedOnly: priced }), [search, group, verified, priced]);
+  const items = useMemo(() => filterPlaces(atlasPlaces, { search, group, verifiedOnly: verified, pricedOnly: priced }), [search, group, verified, priced]);
   const filtered = nearby ? nearbyMarkers : items;
   const visible = useMemo(() => filtered.filter(place => !hidden.has(markerCategory(place.properties))), [filtered, hidden]);
   const visibleUids = useMemo(() => new Set(visible.map(place => place.properties.uid)), [visible]);
@@ -184,7 +206,7 @@ export function Explorer({ lang, active }: { lang: Lang; active: boolean }) {
     setSheetOpen(true);
   };
   const mapSelection = nearby ? (view.step === 'results' ? sourceByUid.get(view.destination?.uid ?? '') ?? null : null) : selected;
-  const peers = selected ? findCoordinateNeighbors(selected) : [];
+  const peers = selected ? findCoordinateNeighbors(selected, atlasPlaces) : [];
   const photo = selected && markerPhoto(selected.properties.uid);
   useEffect(() => {
     if (nearby || !selected || !active) return;
@@ -197,7 +219,7 @@ export function Explorer({ lang, active }: { lang: Lang; active: boolean }) {
     <h1 className="atlas-heading" tabIndex={-1}><Compass size={22} /><span>{l('Safaga Atlas', 'أطلس سفاجا')}</span></h1>
     <MapExplorer lang={lang} active={active} sheetOpen={sheetOpen && !pickMode} directory={!nearby}
       roadPath={nearby && view.step === 'results' ? view.route?.metrics?.path : undefined}
-      visible={visible} filtered={filtered} all={places} hidden={hidden}
+      visible={visible} filtered={filtered} all={atlasPlaces} hidden={hidden}
       onToggle={category => setHidden(current => {
         const next = new Set(current);
         if (next.has(category)) next.delete(category); else next.add(category);
@@ -228,28 +250,33 @@ export function Explorer({ lang, active }: { lang: Lang; active: boolean }) {
               <span>{groupLabels[lang][selected.properties.group]} · <bdi>{selected.properties.sourceId}</bdi></span>
               <button onClick={() => { setSelected(null); modeButton.current?.focus(); }} aria-label={l('Close place details', 'إغلاق تفاصيل المكان')} type="button"><X size={19} /></button>
             </div>
-            <h2 dir="auto" ref={detailsHeading} tabIndex={-1}>{displayName(selected)}</h2>
+            <h2 dir="auto" ref={detailsHeading} tabIndex={-1}>{displayName(selected, lang)}</h2>
             {photo && <figure className="atlas-detail-photo">
               <img src={`/photos/atlas/${photo.marker}-256.webp`} alt={photo.title} />
               <figcaption><PinPhotoCredit place={selected} lang={lang} /></figcaption>
             </figure>}
-            <div className="detail-tabs">
+            {!selected.properties.checkedOn && <div className="detail-tabs">
               {([['overview', l('Overview', 'نظرة عامة')], ['snapshot', l('Source record', 'سجل المصدر')], ['reviews', l('Reviews', 'المراجعات')]] as const)
                 .map(([id, label]) => <button aria-pressed={tab === id} key={id} onClick={() => setTab(id)} type="button">{label}</button>)}
-            </div>
+            </div>}
             <div className="atlas-detail-body">
               {tab === 'overview' ? <>
                 <p dir="auto">{safeText(selected.properties.description, l('A place in the Safaga study area.', 'مكان ضمن نطاق دراسة سفاجا.'))}</p>
                 <dl>
                   <dt>{l('Category', 'التصنيف')}</dt><dd dir="auto">{safeText(selected.properties.category)}</dd>
-                  <dt>{l('Activity', 'النشاط')}</dt><dd dir="auto">{safeText(selected.properties.activityType)}</dd>
-                  <dt>{l('Price', 'السعر')}</dt><dd dir="auto">{safeText(selected.properties.price)}</dd>
-                  <dt>{l('Duration', 'المدة')}</dt><dd dir="auto">{safeText(selected.properties.hours)}</dd>
+                  {!selected.properties.checkedOn && <>
+                    <dt>{l('Activity', 'النشاط')}</dt><dd dir="auto">{safeText(selected.properties.activityType)}</dd>
+                    <dt>{l('Price', 'السعر')}</dt><dd dir="auto">{safeText(selected.properties.price)}</dd>
+                    <dt>{l('Duration', 'المدة')}</dt><dd dir="auto">{safeText(selected.properties.hours)}</dd>
+                  </>}
                   <dt>{l('Coordinates', 'الإحداثيات')}</dt><dd dir="ltr">{locationCoords(selected)}</dd>
                 </dl>
+                <FacilityFields place={selected} lang={lang} />
+                <CoordinateEvidence uid={selected.properties.uid} lang={lang} />
+                <PriceOffers uidPrices={publishedPrices[selected.properties.uid]} lang={lang} />
                 {peers.length > 1 && <div className="shared-small">
                   <b>{l('Places at the same coordinates', 'أماكن عند الإحداثيات نفسها')} · {peers.length}</b>
-                  {peers.map(place => <button key={place.properties.uid} onClick={() => select(place)} type="button">{displayName(place)}</button>)}
+                  {peers.map(place => <button key={place.properties.uid} onClick={() => select(place)} type="button">{displayName(place, lang)}</button>)}
                 </div>}
               </> : tab === 'snapshot' ? <SnapshotFields place={selected} /> : <ReviewPanel place={selected} lang={lang} />}
             </div>
@@ -261,9 +288,9 @@ export function Explorer({ lang, active }: { lang: Lang; active: boolean }) {
               }}>{l('Start here', 'ابدأ من هنا')}</button>
               <button onClick={() => open(selected)} type="button">{l('Place profile', 'صفحة المكان')} <ArrowUpLeft size={16} /></button>
               <a href={googleMapsDirectionsUrl(selected)} target="_blank" rel="noopener noreferrer"><Navigation size={16} />{l('Directions', 'الاتجاهات')}</a>
-              <a href={plannerHref(selected)}><Hotel size={16}/>{selected.properties.kind === 'hotel' ? l('Find activities', 'ابحث عن أنشطة') : l('Find hotels', 'ابحث عن فنادق')}</a>
+              {!selected.properties.checkedOn && <a href={plannerHref(selected)}><Hotel size={16}/>{selected.properties.kind === 'hotel' ? l('Find activities', 'ابحث عن أنشطة') : l('Find hotels', 'ابحث عن فنادق')}</a>}
             </div>
-          </aside> : <MapSidebar lang={lang} allPlaces={places} visible={visible} selected={selected}
+          </aside> : <MapSidebar lang={lang} allPlaces={atlasPlaces} visible={visible} selected={selected}
             search={search} group={group} verified={verified} priced={priced}
             onSearch={setSearch} onGroup={setGroup} onVerified={setVerified}
             onPriced={setPriced} onSelect={select} onFit={() => setFit(value => value + 1)} />}
@@ -274,9 +301,9 @@ export function Explorer({ lang, active }: { lang: Lang; active: boolean }) {
 
 function PlaceProfile({ lang, place }: { lang: Lang; place: Place }) {
   const p = place.properties;
-  const siblings = findCoordinateNeighbors(place);
+  const siblings = findCoordinateNeighbors(place, atlasPlaces);
   const source = urlSafe(p.sourceUrl);
-  const nearby = places
+  const nearby = atlasPlaces
     .filter((item) => item.properties.uid !== p.uid)
     .map((item) => ({ item, km: straightLineKm(place, item) }))
     .sort((a, b) => a.km - b.km)
@@ -284,18 +311,18 @@ function PlaceProfile({ lang, place }: { lang: Lang; place: Place }) {
 
   return (
     <main className="container inner-page place-page">
-      <nav className="breadcrumbs"><a href="#/explorer">{lang === 'ar' ? 'الخريطة' : 'Map'}</a><ArrowUpLeft size={14} />{displayName(place)}</nav>
+      <nav className="breadcrumbs"><a href="#/explorer">{lang === 'ar' ? 'الخريطة' : 'Map'}</a><ArrowUpLeft size={14} />{displayName(place, lang)}</nav>
       <section className="place-heading polished-heading">
         <div>
           <span className="eyebrow">{groupLabels[lang][p.group]} / SAFAGA</span>
-          <h1 dir="auto">{displayName(place)}</h1>
-          <p dir="auto">{safeText(p.description, lang === 'ar' ? 'وجهة ساحلية مميزة ضمن مشهد سفاجا السياحي.' : 'A notable coastal destination within Safaga.')}</p>
+          <h1 dir="auto">{displayName(place, lang)}</h1>
+          <p dir="auto">{safeText(p.description, lang === 'ar' ? 'مكان ضمن نطاق دراسة سفاجا.' : 'A place in the Safaga study area.')}</p>
         </div>
         <div className="place-ctas">
           <a href={googleMapsDirectionsUrl(place)} target="_blank" rel="noopener noreferrer" className="button primary"><Navigation size={17} />Directions</a>
           <a href={googleMapsPlaceUrl(place)} target="_blank" rel="noopener noreferrer" className="button outline"><MapPin size={17} />Google Maps</a>
-          <a href={googleReviewSearchUrl(place)} target="_blank" rel="noopener noreferrer" className="button outline"><Star size={17} />Reviews</a>
-          <a href={plannerHref(place)} className="button outline"><Hotel size={17}/>{p.kind === 'hotel' ? 'Plan Activities' : 'Find Nearby Hotels'}</a>
+          {!p.checkedOn && <a href={googleReviewSearchUrl(place)} target="_blank" rel="noopener noreferrer" className="button outline"><Star size={17} />Reviews</a>}
+          {!p.checkedOn && <a href={plannerHref(place)} className="button outline"><Hotel size={17}/>{p.kind === 'hotel' ? 'Plan Activities' : 'Find Nearby Hotels'}</a>}
         </div>
       </section>
 
@@ -311,21 +338,24 @@ function PlaceProfile({ lang, place }: { lang: Lang; place: Place }) {
                 ['Duration', safeText(p.hours)],
                 ['Contact', safeText(p.contact)],
                 ['Coordinates', locationCoords(place)],
-              ].map(([key, value]) => (
+              ].filter(([key]) => !p.checkedOn || key === 'Category' || key === 'Coordinates').map(([key, value]) => (
                 <div key={key}><small>{key}</small><strong dir="auto">{value}</strong></div>
               ))}
             </div>
+            <FacilityFields place={place} lang={lang} />
+            <CoordinateEvidence uid={p.uid} lang={lang} />
+            <PriceOffers uidPrices={publishedPrices[p.uid]} lang={lang} />
           </section>
 
           <section className="profile-card">
             <SectionHead kicker={mediaForPlace(p.uid).length ? "PLACE PHOTOS" : "LOCATION VIEW"} title={mediaForPlace(p.uid).length ? (lang === 'ar' ? 'صور مرتبطة بالمكان' : 'Place photographs') : (lang === 'ar' ? 'استكشف موقع المكان' : 'Explore this location')} />
-            <PlaceGallery place={place} limit={6} />
+            <PlaceGallery place={place} lang={lang} limit={6} />
           </section>
 
-          <section className="profile-card">
+          {!p.checkedOn && <section className="profile-card">
             <SectionHead kicker="REVIEWS / TRAVEL PLATFORMS" title={lang === 'ar' ? 'روابط المراجعات والمنصات' : 'Review and travel platform links'} />
             <ReviewPanel place={place} lang={lang} />
-          </section>
+          </section>}
 
           {siblings.length > 1 ? (
             <section className="profile-card">
@@ -333,7 +363,7 @@ function PlaceProfile({ lang, place }: { lang: Lang; place: Place }) {
               <div className="related-links">
                 {siblings.map((item) => (
                   <button onClick={() => open(item)} key={item.properties.uid} type="button">
-                    {displayName(item)}
+                    {displayName(item, lang)}
                     <small>{item.properties.sourceId}</small>
                   </button>
                 ))}
@@ -355,10 +385,10 @@ function PlaceProfile({ lang, place }: { lang: Lang; place: Place }) {
         </div>
 
         <aside className="profile-sidebar">
-          <section className="profile-card">
+          {!p.checkedOn && <section className="profile-card">
             <SectionHead kicker="PLACE SNAPSHOT" title={lang === 'ar' ? 'بطاقة مختصرة' : 'Compact snapshot'} />
             <SnapshotFields place={place} />
-          </section>
+          </section>}
           <section className="profile-card source-card">
             <Compass size={20} />
             <span>{safeText(p.sourceId || p.uid)} · {groupLabels[lang][p.group]}</span>
@@ -372,7 +402,7 @@ function PlaceProfile({ lang, place }: { lang: Lang; place: Place }) {
 
 
 export function PlaceRoute({ lang, uid }: { lang: Lang; uid: string }) {
-  const place = places.find(item => item.properties.uid === uid);
+  const place = sourceByUid.get(uid);
   return place ? <PlaceProfile lang={lang} place={place} />
     : <main className="container inner-page"><h1>{lang === 'ar' ? 'المكان غير موجود' : 'Place not found'}</h1></main>;
 }

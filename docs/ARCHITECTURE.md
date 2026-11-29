@@ -1,5 +1,9 @@
 # Architecture
 
+## Task 5.1 · Supplemental atlas data
+
+The lazy atlas combines the workbook records with separate facility, correction, image and price manifests. The landing and dedicated planner still use the original workbook export. Atlas directory searches index supplemental names in Arabic and English. Category filters and the legend share the facility category mapping. General results use the same geodesic and road worker. The dedicated hotel/activity branches keep their kind filters. Photo assets are fetched locally when markers or details render. [Sources, licenses and checks](DATA_ENRICHMENT.md)
+
 ## Task 5 · Fullscreen atlas
 
 - The landing controller opens the atlas in a fixed viewport and makes the landing inert during the transition. The lazy React surface retains exploration, directory and basemap state in memory. Exit removes MapLibre, releases its WebGL resources and cancels map requests and active routing work. Reentry restores camera and viewport padding. Native fullscreen is optional. Browser Escape exits native fullscreen, and Escape from the viewport returns to the launching link and restores landing scroll.

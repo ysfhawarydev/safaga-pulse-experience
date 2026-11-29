@@ -93,7 +93,7 @@ try {
       await page.getByRole('link', { name: 'Preview GeoJSON / ODbL', exact: true }).waitFor({ state: 'attached' });
     }
     if (width === 1440) {
-      const centralCluster = page.locator('.atlas-cluster').filter({ hasText: /^(3[04]|65)$/ }).first();
+      const centralCluster = page.locator('.atlas-cluster').first();
       await centralCluster.press('Enter');
       const memberList = page.locator('.atlas-cluster-list');
       await memberList.waitFor();
@@ -108,8 +108,11 @@ try {
     const hotels = legendPanel.getByRole('button', { name: new RegExp(l('Hotels', 'فنادق')) });
     assert.equal(await hotels.getAttribute('aria-pressed'), 'true');
     const hospital = legendPanel.getByRole('button', { name: new RegExp(l('Hospitals', 'مستشفيات')) });
-    assert.equal(await hospital.isEnabled(), false);
-    assert.match(await hospital.innerText(), /0\s*\/\s*0/);
+    assert.equal(await hospital.isEnabled(), true);
+    assert.match(await hospital.innerText(), /3\s*\/\s*3/);
+    await hospital.click();
+    assert.equal(await hospital.getAttribute('aria-pressed'), 'false');
+    await hospital.click();
     await hotels.click();
     assert.equal(await hotels.getAttribute('aria-pressed'), 'false');
     await save('legend');
@@ -136,7 +139,7 @@ try {
     }));
     if (width <= 900) await button(l('Collapse panel', 'طي اللوحة')).click();
     if (width === 1440) {
-      for (const name of ['Menaville Resort', 'Palm Royale Resort', 'Lotus Bay Resort']) {
+      for (const name of ['Menaville Resort', 'Lotus Bay Resort']) {
         const unselectedPin = page.locator('.atlas-pin-photo button[aria-pressed=false]').filter({ visible: true })
           .and(page.getByRole('button', { name: new RegExp(`^${name},`) }));
         await unselectedPin.locator('img').waitFor();
@@ -144,6 +147,16 @@ try {
       }
     }
     await save('photographic-pins');
+    if (width === 1440) {
+      // The corrected Palm Royale pin is several kilometres outside the Menaville view.
+      await search.fill('Palm Royale');
+      await page.locator('.atlas-place-item').filter({ hasText: 'Palm Royale Resort' }).first().click();
+      const palm = page.locator('.atlas-pin-photo button[aria-pressed=true] img');
+      await palm.waitFor();
+      assert.match(await palm.evaluate(async img => { await img.decode(); return img.currentSrc; }), /palm-royale-/);
+      await button(l('Close place details', 'إغلاق تفاصيل المكان')).click();
+      await search.fill('Resort');
+    }
 
     if (width === 1440 || width === 390) {
       await button(l('Relief', 'التضاريس')).click();

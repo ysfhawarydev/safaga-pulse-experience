@@ -1,14 +1,11 @@
-import type { Feature, Point } from 'geojson';
 import type { Group, Lang, Place, PlaceProperties } from '../types';
 import { spotlightFor } from '../data/publicSpotlights.ts';
 import { mediaForPlace, type MediaAsset } from '../lib/media.ts';
 import { displayName } from '../lib/presentation.ts';
-import { coordinates, type Coordinates } from './geography.ts';
+import prices from '../data/venue-prices.json' with { type: 'json' };
+import { covered, coordinates, type Coordinates } from './geography.ts';
 
-export type Kind = 'hotel' | 'activity' | 'hospital';
-// Future hospital imports can use this adapter without changing the legacy workbook schema.
-type HospitalRecord = Feature<Point, Omit<PlaceProperties, 'kind' | 'group'> & { kind: 'hospital'; group: 'hospital' }>;
-type CatalogRecord = Place | HospitalRecord;
+export type Kind = PlaceProperties['kind'];
 export type Category = Kind | Group | 'all';
 export interface LocalizedText {
   original: string | null;
@@ -16,7 +13,7 @@ export interface LocalizedText {
 }
 export interface CostBasis {
   currency: string;
-  unit: 'night' | 'person' | 'session' | 'hour';
+  unit: 'night' | 'person' | 'session' | 'hour' | 'day' | 'package';
   service: string;
 }
 export interface Price {
@@ -27,23 +24,32 @@ export interface Price {
   basis: CostBasis | null;
   source: string;
 }
+export interface PublishedPrice extends CostBasis {
+  min: number;
+  max: number;
+  source: string;
+  date: string;
+  terms: Record<Lang, string>;
+}
+export const publishedPrices: Readonly<Partial<Record<string, readonly PublishedPrice[]>>> = prices as Record<string, PublishedPrice[]>;
 export const nightlyUSD: CostBasis = { currency: 'USD', unit: 'night', service: 'accommodation' };
 
 export interface DomainPlace {
   uid: string;
   point: Coordinates;
   kind: Kind;
-  group: Group | 'hospital';
+  group: Group;
   subcategory: string | null;
   name: LocalizedText;
   description: LocalizedText;
-  source: CatalogRecord;
+  source: Place;
   images: { workbookReference: string | null; venuePhotos: readonly MediaAsset[] };
   rating: { value: number; scale: number; provider: string; url: string; date: string; reviews: number } | null;
   price: Price | null;
+  publishedPrices?: readonly PublishedPrice[];
 }
 
-function workbookPrice(place: CatalogRecord): Price | null {
+function workbookPrice(place: Place): Price | null {
   const raw = place.properties.price;
   if (!raw) return null;
   const numericRange = raw.replace(/USD|\$/gi, '').trim();
@@ -57,13 +63,13 @@ function workbookPrice(place: CatalogRecord): Price | null {
   };
 }
 
-export function normalizePlaces(records: readonly CatalogRecord[], quotes: Readonly<Record<string, number>> = {}): DomainPlace[] {
+export function normalizePlaces(records: readonly Place[], quotes: Readonly<Record<string, number>> = {}): DomainPlace[] {
   const seen = new Set<string>();
   return records.map(source => {
     const p = source.properties;
     const [lng, lat] = source.geometry.coordinates;
     const point = coordinates(lat, lng);
-    if (!point || typeof lat !== 'number' || typeof lng !== 'number' ||
+    if (!point || !covered(point) || typeof lat !== 'number' || typeof lng !== 'number' ||
         source.geometry.type !== 'Point' || source.geometry.coordinates.length !== 2 ||
         !p.uid || seen.has(p.uid)) throw new Error('Invalid place geometry or identity');
     seen.add(p.uid);
@@ -71,13 +77,14 @@ export function normalizePlaces(records: readonly CatalogRecord[], quotes: Reado
     const quote = quotes[p.uid];
     return {
       uid: p.uid, point, kind: p.kind, group: p.group, subcategory: p.category,
-      name: { original: displayName(source), translations: {} },
+      name: { original: displayName(source), translations: { ...(p.nameAr && { ar: p.nameAr }), ...(p.nameEn && { en: p.nameEn }) } },
       description: { original: p.description, translations: {} }, source,
       images: { workbookReference: p.photoRef, venuePhotos: mediaForPlace(p.uid) },
       rating: snapshot?.kind === p.kind ? {
         value: snapshot.rating, scale: 5, provider: snapshot.provider, reviews: snapshot.reviews,
         date: '2026-11-04', url: snapshot.url,
       } : null,
+      publishedPrices: publishedPrices[p.uid],
       price: p.kind === 'hotel' && Number.isFinite(quote) && quote > 0
         ? { raw: String(quote), min: quote, max: quote, currency: 'USD', basis: nightlyUSD, source: 'personal-quote' }
         : workbookPrice(source),

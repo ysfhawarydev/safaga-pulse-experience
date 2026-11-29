@@ -1,6 +1,6 @@
 # Image provenance and editorial policy
 
-This project uses a small, curated list of *real* regional and venue photography from Wikimedia Commons. See `src/lib/media.ts` for individual filenames, authors and file-page URLs. Review each file's live license and attribution requirements before commercial deployment.
+This project uses a small, curated list of *real* regional and venue photography from Wikimedia Commons. See the [venue image manifest](src/data/venue-images.json) for original filenames, creators, source URLs, licenses and place UIDs. Review each file's live license and attribution requirements before commercial deployment.
 
 The cinematic landing serves responsive WebP versions of the following regional photographs. The display resizes, crops and color-grades the photographs. Each scene identifies its location and the footer links the originals and licenses.
 
@@ -12,8 +12,8 @@ The cinematic landing serves responsive WebP versions of the following regional 
 
 Instrument Serif and Noto Naskh Arabic are distributed under the SIL Open Font License. Their notice files are in [public/film/fonts](public/film/fonts).
 
-The three venue-specific photographs also appear on atlas pins. The [atlas image coverage](docs/IMAGE_COVERAGE.md) records their source, license, author and thumbnail edits. The atlas uses category symbols for records without verified photos.
+Nine venue photographs appear on ten catalog records. Two preserved workbook UIDs refer to Palm Royale and share one photograph. The [atlas image coverage](docs/IMAGE_COVERAGE.md) records their source, license, author and thumbnail edits. The atlas uses category symbols for records without verified photos.
 
-The photo files referenced in the source spreadsheet are identifiers only. Actual files weren't supplied. To use them, save the images under `public/photos/` and they will be picked up where applicable.
+The photo files referenced in the source spreadsheet are identifiers only. Actual files weren't supplied. To add one, establish the reuse rights and venue association, then register it in the venue image manifest and build the local WebP sizes.
 
 **Do not** use broad Wikimedia search results as venue photographs: search ranking is not proof that an image depicts the place. Do not claim visitor reviews, prices or ratings that weren't verified.

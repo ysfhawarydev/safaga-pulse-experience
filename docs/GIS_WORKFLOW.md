@@ -34,3 +34,19 @@ Run `npm run verify:gis` for geographic and road-engine acceptance. Independent 
 | GIS-09 | Pass. Back restores the completed leg and its route. Reset, failure/retry and reopening are covered. |
 
 See [Chromium screenshots](evidence/task-5/README.md) and [run details](../PROJECT_STATUS.md). The original workflows, 95 source records, workbooks and road graph were compared byte for byte with `579632f`.
+
+## Task 5.1 · Enriched catalog regression
+
+| Case | Result on Task 5.1 |
+| --- | --- |
+| GIS-01 | Pass. Existing GPS, manual, map and workbook-origin cases pass. The browser also starts a search at Safaga Central Hospital. |
+| GIS-02 | Pass. New categories appear in the atlas legend and category selector. Hotel and activity searches keep their respective workbook candidates. |
+| GIS-03 | Pass. The 14 hotel/activity preset boundaries and the 1 km default pass with the existing geographic engine. |
+| GIS-04 | Pass. Existing full-set objective tests retain the verified shortest and fastest winners. All-category road-time ranking evaluates nearby facilities on the same graph. |
+| GIS-05 | Pass. Workbook result lists and source records remain available. Facility details show provenance, localized names and unavailable data. |
+| GIS-06 | Pass. Chromium verifies the real graph and path pixels before and after a basemap change. Tobia Island stays offshore and unreachable by car. |
+| GIS-07 | Pass. Hotel-to-activity radius and nearest-road branches retain the selected objective and exclude facilities. |
+| GIS-08 | Pass. Activity-to-hotel radius and nearest-road branches retain the activity origin and exclude facilities. |
+| GIS-09 | Pass. The real-network round trips, changed objectives, Back and retry regressions pass. |
+
+See the [enrichment data checks](DATA_ENRICHMENT.md) and [project verification record](../PROJECT_STATUS.md).

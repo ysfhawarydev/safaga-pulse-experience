@@ -81,10 +81,14 @@ export const groupLabels: Record<Lang, Record<Group, string>> = {
   en: {
     hotel: 'Hotels', water: 'Diving & snorkeling', wind: 'Wind sports',
     boat: 'Boat departures', leisure: 'Leisure', nature: 'Nature reserves', port: 'Port',
+    hospital: 'Hospitals', clinic: 'Clinics', pharmacy: 'Pharmacies', restaurant: 'Restaurants & cafes',
+    transport: 'Transportation', fuel: 'Fuel stations', service: 'Public services',
   },
   ar: {
     hotel: 'فنادق', water: 'غوص وسنوركلينج', wind: 'رياضات الرياح',
     boat: 'رحلات بحرية', leisure: 'ترفيه', nature: 'محميات طبيعية', port: 'ميناء',
+    hospital: 'مستشفيات', clinic: 'عيادات', pharmacy: 'صيدليات', restaurant: 'مطاعم ومقاهٍ',
+    transport: 'مواصلات', fuel: 'محطات وقود', service: 'خدمات عامة',
   },
 };
 

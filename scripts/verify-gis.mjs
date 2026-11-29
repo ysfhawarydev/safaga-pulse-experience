@@ -71,7 +71,7 @@ test('original export fingerprint, all fields, identity and source order survive
 
 test('source prices, review scale, media and empty translations retain provenance', () => {
   assert.equal(dataset.filter(p => p.rating?.scale === 5 && p.rating.date === '2026-11-04' && p.rating.url).length, 8);
-  assert.equal(dataset.filter(p => p.images.venuePhotos.length).length, 3);
+  assert.equal(dataset.filter(p => p.images.venuePhotos.length).length, 8);
   assert.equal(dataset.filter(p => p.images.workbookReference).length, 13);
   assert.equal(dataset.filter(p => p.price).length, 40);
   assert.ok(dataset.every(p => !p.price?.basis));

@@ -1,0 +1,147 @@
+[
+  {
+    "marker": "menaville",
+    "uids": [
+      "hotel-010"
+    ],
+    "filename": "Safaga - panoramio (3).jpg",
+    "title": "Menaville Safaga Hotel & Resort",
+    "area": "Menaville",
+    "author": "romek61",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "checkedOn": "2026-11-29",
+    "evidence": "Commons identifies the Menaville resort grounds.",
+    "adaptation": "Cropped, resized and re-encoded to WebP",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Safaga_-_panoramio_%283%29.jpg"
+  },
+  {
+    "marker": "lotus-bay",
+    "uids": [
+      "hotel-021"
+    ],
+    "filename": "Lotus Bay-Menaville beach & palms - panoramio.jpg",
+    "title": "Lotus Bay / Menaville beachfront",
+    "area": "Safaga",
+    "author": "Piotr Piętka",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "checkedOn": "2026-11-29",
+    "evidence": "Commons names the shared beachfront. The caption identifies both resorts.",
+    "adaptation": "Cropped, resized and re-encoded to WebP",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lotus_Bay-Menaville_beach_%26_palms_-_panoramio.jpg"
+  },
+  {
+    "marker": "palm-royale",
+    "uids": [
+      "hotel-018",
+      "hotel-022"
+    ],
+    "filename": "Palm Royale Waterfall (109206637).jpeg",
+    "title": "Palm Royale Resort waterfall",
+    "area": "Abu Soma",
+    "author": "Dmitriy Soloduhin",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "checkedOn": "2026-11-29",
+    "evidence": "Named resort waterfall. Two preserved workbook records represent this same physical resort.",
+    "adaptation": "Cropped, resized and re-encoded to WebP",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Palm_Royale_Waterfall_%28109206637%29.jpeg"
+  },
+  {
+    "marker": "amwaj",
+    "uids": [
+      "hotel-019"
+    ],
+    "filename": "Amwaj Blue Beach Resort ^ Spa Abu Soma - panoramio.jpg",
+    "title": "Amwaj resort grounds (archive)",
+    "area": "Abu Soma",
+    "author": "ciochond",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "checkedOn": "2026-11-29",
+    "evidence": "Named grounds and geotag at the same resort. Archive view under its former brand.",
+    "adaptation": "Cropped, resized and re-encoded to WebP",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Amwaj_Blue_Beach_Resort_%5E_Spa_Abu_Soma_-_panoramio.jpg"
+  },
+  {
+    "marker": "kalawy",
+    "uids": [
+      "hotel-006"
+    ],
+    "filename": "Kalawy Magic Life 01 2008.JPG",
+    "title": "Magic Life Kalawy beachfront (2008)",
+    "area": "Kalawy",
+    "author": "Joadl",
+    "license": "CC BY-SA 3.0 AT",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/at/",
+    "checkedOn": "2026-11-29",
+    "evidence": "Named resort beachfront and dated location.",
+    "adaptation": "Cropped, resized and re-encoded to WebP",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kalawy_Magic_Life_01_2008.JPG"
+  },
+  {
+    "marker": "caribbean-world",
+    "uids": [
+      "activity-016"
+    ],
+    "filename": "Hotel Caribian World - panoramio.jpg",
+    "title": "Caribbean World resort grounds (archive)",
+    "area": "Abu Soma",
+    "author": "ebazyli",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "checkedOn": "2026-11-29",
+    "evidence": "Named and geotagged host resort grounds. This view depicts the resort, and the water slides are outside the frame.",
+    "adaptation": "Cropped, resized and re-encoded to WebP",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hotel_Caribian_World_-_panoramio.jpg"
+  },
+  {
+    "marker": "soma-jetty",
+    "uids": [
+      "activity-026"
+    ],
+    "filename": "Pier in the Red Sea of Soma Bay, Egypt (51223828649).jpg",
+    "title": "The Breakers house-reef jetty",
+    "area": "Ras Abu Soma",
+    "author": "dronepicr",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "checkedOn": "2026-11-29",
+    "evidence": "Geotag at the eastern end of the long jetty off Ras Abu Soma. The Breakers and ORCA identify it as the dive center’s house-reef access.",
+    "adaptation": "Cropped, resized and re-encoded to WebP",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pier_in_the_Red_Sea_of_Soma_Bay%2C_Egypt_%2851223828649%29.jpg"
+  },
+  {
+    "marker": "safaga-port",
+    "uids": [
+      "osm-node-7231097549"
+    ],
+    "filename": "Port Safaga 01.jpg",
+    "title": "Safaga port precinct (archive)",
+    "area": "Safaga",
+    "author": "MatthiasKabel",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "checkedOn": "2026-11-29",
+    "evidence": "Commons identifies the port precinct. The photo shows the ferry port setting. The passenger-terminal entrance is outside the scope of the image.",
+    "adaptation": "Cropped, resized and re-encoded to WebP",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Port_Safaga_01.jpg"
+  },
+  {
+    "marker": "soma-marina",
+    "uids": [
+      "osm-node-311399153"
+    ],
+    "filename": "Marina Soma Bay.JPG",
+    "title": "Soma Bay Marina waterfront",
+    "area": "Soma Bay",
+    "author": "Simplex2",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "checkedOn": "2026-11-29",
+    "evidence": "Named and visually matched marina storefronts and waterfront.",
+    "adaptation": "Cropped, resized and re-encoded to WebP",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Marina_Soma_Bay.JPG"
+  }
+]
