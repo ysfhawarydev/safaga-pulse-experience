@@ -213,9 +213,10 @@ test('origin replacement, direct geographic discovery, back history and reset', 
   assert.equal(s.view.scope.meters, 1000);
   assert.equal(act(s, select('a1')), s);
   assert.equal(act(s, road('selected', 'shortest-distance')), s);
-  assert.equal(act(s, { type: 'radius', meters: 450 }).problem, 'radius');
+  assert.equal(act(s, { type: 'radius', meters: 0 }).problem, 'radius');
   s = act(s, { type: 'nearest' });
   assert.equal(s.view.destination.uid, 'h2');
+  s = resolve(s);
   const previous = s.view;
   s = act(s, { type: 'replace' });
   assert.equal(s.view.step, 'origin');
@@ -314,6 +315,23 @@ test('stale GPS successes and errors are ignored after replacement and retry', (
     assert.equal(act(state, { type: 'gps-fix', id, ...origin.point }), state);
     assert.equal(act(state, { type: 'gps-error', id, problem: 'denied' }), state);
   }
+});
+
+test('selecting another nearby place reroutes the original origin by shortest distance', () => {
+  const originAction = { type: 'place-origin', uid: 'h1' };
+  const nearby = start(originAction, { type: 'radius', meters: 450 });
+  assert.equal(nearby.view.category, 'all');
+  assert.equal(nearby.view.scope.meters, 450);
+  const first = act(nearby, select('h2'));
+  const second = act(first, select('a1'));
+  const request = second.view.route.request;
+  assert.equal(request.objective, 'shortest-distance');
+  assert.equal(request.originUid, 'h1');
+  assert.deepEqual(request.destinations.map(row => row.uid), ['a1']);
+  assert.equal(act(second, {
+    type: 'response', id: first.view.route.request.id, payload: fixtureResponse(first.view.route.request),
+  }), second);
+  assert.equal(resolve(second).view.route.metrics.path.uid, 'a1');
 });
 
 test('late road responses are ignored after radius, objective, origin, back, reset and replay', () => {

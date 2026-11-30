@@ -1,5 +1,5 @@
 import type { Category, DomainPlace } from './catalog.ts';
-import { coordinates, covered, defaultRadius, presets, radiusMeters } from './geography.ts';
+import { coordinates, covered, defaultRadius, radiusMeters } from './geography.ts';
 import { candidates, rank, type Candidate, type Origin, type Ranking, type Scope } from './search.ts';
 import { acceptMetrics, type MetricsRequest, type Objective, type ValidatedMetrics } from './routing.ts';
 
@@ -16,7 +16,7 @@ interface Results {
   geographicWinner?: boolean;
   route: { failed?: boolean; request: MetricsRequest; metrics: ValidatedMetrics | null } | null;
 }
-type View = { step: 'origin'; pickOnMap: boolean } | { step: 'category'; origin: Origin } | Results;
+type View = { step: 'origin'; pickOnMap: boolean } | Results;
 export type Problem = 'coordinate' | 'coverage' | 'radius' | 'denied' | 'timeout' | 'gps-unavailable' | 'metrics' | 'unreachable';
 export interface Exploration {
   view: View;
@@ -67,6 +67,7 @@ export function transition(places: readonly DomainPlace[], state: Exploration, a
     return previous ? { ...initial, view: previous, revision, history: state.history.slice(0, -1) } : { ...initial, revision };
   }
   if (action.type === 'replace' && v.step !== 'origin') return visit(initial.view);
+  const presetScope: Scope = { kind: 'radius', meters: defaultRadius };
   if (v.step === 'origin') {
     switch (action.type) {
       case 'map-pick': return visit({ step: 'origin', pickOnMap: !v.pickOnMap });
@@ -80,22 +81,20 @@ export function transition(places: readonly DomainPlace[], state: Exploration, a
         if (!point) return fail('coordinate');
         if (!covered(point)) return fail('coverage');
         const method = action.type === 'gps-fix' ? 'gps' : action.method;
-        return visit({ step: 'category', origin: { method, point } });
+        return visit(newResults(places, { method, point }, 'all', presetScope, false));
       }
       case 'place-origin': {
         const place = places.find(item => item.uid === action.uid);
         return place && covered(place.point)
-          ? visit({ step: 'category', origin: { method: 'place', uid: place.uid, point: place.point } })
+          ? visit(newResults(places, { method: 'place', uid: place.uid, point: place.point }, 'all', presetScope, false))
           : fail('coverage');
       }
       default: return state;
     }
   }
-  const presetScope: Scope = { kind: 'radius', meters: defaultRadius };
-  if (action.type === 'category' && (v.step === 'category' || !v.cross)) {
-    return visit(newResults(places, v.origin, action.category, presetScope, false));
+  if (action.type === 'category' && !v.cross) {
+    return action.category === v.category ? state : visit(newResults(places, v.origin, action.category, v.scope, false));
   }
-  if (v.step !== 'results') return state;
   function request(view: Results, purpose: MetricsRequest['purpose'], objective: Objective) {
     const targets = purpose === 'selected' ? (view.destination ? [view.destination] : []) : view.rows.map(row => row.place);
     if (!targets.length) return state;
@@ -114,7 +113,7 @@ export function transition(places: readonly DomainPlace[], state: Exploration, a
     case 'radius': {
       if (v.scope.kind !== 'radius') return state;
       const meters = radiusMeters(action.meters);
-      if (meters === null || (!v.cross && !presets.some(preset => preset === meters))) return { ...state, problem: 'radius' };
+      if (meters === null) return { ...state, problem: 'radius' };
       return visit(newResults(places, v.origin, v.category, { kind: 'radius', meters }, v.cross));
     }
     case 'select':
@@ -122,7 +121,8 @@ export function transition(places: readonly DomainPlace[], state: Exploration, a
       if (v.scope.kind !== 'radius') return state;
       const place = action.type === 'select' ? v.rows.find(row => row.place.uid === action.uid)?.place
         : rank(v.rows, { by: 'geographic' })[0]?.place;
-      return place ? visit({ ...v, destination: place, geographicWinner: action.type === 'nearest', route: null }) : state;
+      if (!place) return state;
+      return request({ ...v, destination: place, geographicWinner: action.type === 'nearest' }, 'selected', 'shortest-distance');
     }
     case 'close-details': return v.destination ? visit({ ...v, destination: null, geographicWinner: false, route: null }) : state;
     case 'cross': {

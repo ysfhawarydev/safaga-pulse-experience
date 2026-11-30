@@ -86,5 +86,71 @@
       "en": "The mapped Palm Royale Resort Soma Bay building and the operator identify the same physical venue. Both workbook aliases point several kilometres south of the resort.",
       "ar": "يحدد المشغل والخريطة منتجع بالم رويال سوما باي نفسه. تقع نقطتا الملف على بعد عدة كيلومترات جنوب المنتجع."
     }
+  },
+  {
+    "uid": "hotel-007",
+    "original": [
+      33.96,
+      26.8
+    ],
+    "point": [
+      33.96216,
+      26.89597
+    ],
+    "date": "2026-11-30",
+    "source": "https://www.openstreetmap.org/way/1446667926",
+    "corroboration": "https://www.sentido.com/en/Sentido-Naga-Bay.html",
+    "accuracy": {
+      "en": "Mapped resort reference. Entrance and survey accuracy are unverified.",
+      "ar": "موقع مرجعي للمنتجع. لم يُتحقق من المدخل أو دقة المسح."
+    },
+    "reason": {
+      "en": "The workbook shares one offshore pin across separate hotels. The mapped location and resort operator identify Sentido Naga Bay at its own site.",
+      "ar": "يستخدم ملف المصدر نقطة بحرية واحدة لفنادق مختلفة. تحدد الخريطة وبيانات المنتجع موقع سنتيدو ناجا باي بشكل مستقل."
+    }
+  },
+  {
+    "uid": "hotel-014",
+    "original": [
+      33.96,
+      26.8
+    ],
+    "point": [
+      33.96041,
+      26.89742
+    ],
+    "date": "2026-11-30",
+    "source": "https://www.openstreetmap.org/way/1446669589",
+    "corroboration": "https://www.aldiana.com/en/clubs/naga-bay",
+    "accuracy": {
+      "en": "Mapped resort reference. Entrance and survey accuracy are unverified.",
+      "ar": "موقع مرجعي للمنتجع. لم يُتحقق من المدخل أو دقة المسح."
+    },
+    "reason": {
+      "en": "The workbook shares one offshore pin across separate hotels. The mapped location and resort operator identify Aldiana Club Naga Bay at its own site.",
+      "ar": "يستخدم ملف المصدر نقطة بحرية واحدة لفنادق مختلفة. تحدد الخريطة وبيانات المنتجع موقع ألديانا كلوب ناجا باي بشكل مستقل."
+    }
+  },
+  {
+    "uid": "hotel-038",
+    "original": [
+      33.96,
+      26.8
+    ],
+    "point": [
+      33.7267,
+      27.3062611
+    ],
+    "date": "2026-11-30",
+    "source": "https://commons.wikimedia.org/wiki/Category:Festival_Riviera_Resort",
+    "corroboration": "https://s01.cdn-pegast.net/get/2f/a3/ef/312fe747e8f69c4cc63c33b58c5d6d3d3ec2bebbf2c1f794b27ac85a64/686b8c925988b.pdf",
+    "accuracy": {
+      "en": "Mapped resort reference. Entrance and survey accuracy are unverified.",
+      "ar": "موقع مرجعي للمنتجع. لم يُتحقق من المدخل أو دقة المسح."
+    },
+    "reason": {
+      "en": "The workbook shares one offshore pin across separate hotels. The mapped location and resort operator identify Riviera Aqua Park Resort, El Ahyaa at its own site.",
+      "ar": "يستخدم ملف المصدر نقطة بحرية واحدة لفنادق مختلفة. تحدد الخريطة وبيانات المنتجع موقع ريفيرا أكوا بارك، الأحياء بشكل مستقل."
+    }
   }
 ]

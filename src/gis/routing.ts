@@ -1,6 +1,6 @@
 import { distanceMeters, type Coordinates } from './geography.ts';
 
-import { maxSnapMeters } from './roads/profile.ts';
+import { maxSnapMeters, selectedMaxSnapMeters } from './roads/profile.ts';
 
 export type Objective = 'fastest-time' | 'shortest-distance';
 
@@ -69,8 +69,9 @@ export function acceptMetrics(request: MetricsRequest, payload: unknown): Valida
           Math.abs(p[0]) <= 180 && Math.abs(p[1]) <= 90)) return null;
     const endpoints = [[path.coordinates[0], request.origin, path.originOffset],
       [path.coordinates.at(-1)!, winner.point, path.destinationOffset]] as const;
+    const cap = request.purpose === 'selected' ? selectedMaxSnapMeters : maxSnapMeters;
     for (const [[lng,lat],point,offset] of endpoints) {
-      if (!Number.isFinite(offset) || offset < 0 || offset > maxSnapMeters ||
+      if (!Number.isFinite(offset) || offset < 0 || offset > cap ||
           Math.abs(distanceMeters(point,{ lat,lng }) - offset) > .1) return null;
     }
   } else if (path !== undefined) return null;

@@ -32,7 +32,8 @@ async function createPage(options) {
   return { context, page:await context.newPage() };
 }
 
-const chapterIds = ['surface','shore','reef','desert','activities','stays','intelligence','atlas','ending'];
+const chapterIds = ['surface','shore','reef','activities','stays','intelligence','atlas','ending'];
+const chapterPhases = [0, 1, 2, 4, 5, 6, 7, 8];
 const handoffs = [
   [.14,.48,.86], [1.47,1.75,2.03], [2.39,2.68,2.98], [3.42,3.73,4.03],
   [4.65,4.94,5.18], [5.61,5.91,6.22], [6.73,7.0,7.26], [7.36,7.66,7.94],
@@ -40,18 +41,20 @@ const handoffs = [
 const stageSelector = '[data-expedition-stage]';
 
 async function phaseScroll(page, phase) {
-  await page.waitForFunction(({stageSelector,chapterIds,phase}) => {
+  await page.waitForFunction(({stageSelector,chapterIds,chapterPhases,phase}) => {
     const stage = document.querySelector(stageSelector);
     if (stage.dataset.settled === 'true' && Math.abs(Number(stage.dataset.phase) - phase) < .0016) return true;
     const header = document.querySelector('.lc-masthead').offsetHeight;
     const max = document.documentElement.scrollHeight-innerHeight;
-    const anchors = chapterIds.map((id,i) => i === 0 ? 0 : i === 8 ? max : Math.min(max,
+    const anchors = chapterIds.map((id,i) => i === 0 ? 0 : i === chapterIds.length - 1 ? max : Math.min(max,
       document.getElementById(id).getBoundingClientRect().top + scrollY - header));
-    const i = Math.floor(phase);
-    const top = Math.round(anchors[i] + ((anchors[i + 1] ?? anchors[i]) - anchors[i]) * (phase-i));
+    const next = chapterPhases.findIndex(value => value > phase);
+    const i = next === -1 ? chapterPhases.length - 2 : next - 1;
+    const fraction = (phase - chapterPhases[i]) / (chapterPhases[i + 1] - chapterPhases[i]);
+    const top = Math.round(anchors[i] + (anchors[i + 1] - anchors[i]) * fraction);
     if (Math.abs(top - scrollY) >= 1) scrollTo({top,behavior:'instant'});
     return false;
-  }, {stageSelector,chapterIds,phase});
+  }, {stageSelector,chapterIds,chapterPhases,phase});
 }
 
 async function sample(page) {
@@ -161,7 +164,7 @@ try {
 
     await header.locator('summary').focus();
     await page.keyboard.press('Enter');
-    assert.equal(await header.locator('nav a').count(),8);
+    assert.equal(await header.locator('nav a').count(),chapterIds.length - 1);
     await header.locator('nav a[href="#shore"]').focus();
     await page.keyboard.press('Enter');
     await page.waitForURL(/#shore$/);
@@ -323,7 +326,7 @@ try {
   for (const [label,opts] of [['reduced-motion',{reducedMotion:'reduce'}],['no-js',{javaScriptEnabled:false}]]) {
     const {context,page} = await createPage({viewport:{width:390,height:844},...opts});
     await page.goto(origin);
-    assert.equal(await page.locator('main section').count(),8);
+    assert.equal(await page.locator('main section').count(),7);
     await page.locator(stageSelector).waitFor({state:'hidden'});
     assert.equal(await page.locator('[data-continuous]').count(),0);
     assert.ok(await page.locator('.lc-arrival img').evaluate(img=>img.complete && img.naturalWidth > 0));

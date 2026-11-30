@@ -1,7 +1,7 @@
 import shorelineUrl from '../atlas/coastal-preview.geojson?url';
 import { createTerrain, loadTerrain } from './terrain';
 import { createWater } from './water';
-import { chapterIds, clamp, frameAt, geographicPoint, mix, project, scrollPhase, shoreline, smooth, type Vec } from './timeline';
+import { chapterIds, chapterPhases, clamp, frameAt, geographicPoint, mix, project, scrollPhase, shoreline, smooth, type Vec } from './timeline';
 import { selectionEvent, type MapPoint, type Selection, type SelectionChange, type SelectionId } from './scene-selection';
 
 const chartBounds = { west: 33.70, north: 26.94, east: 33.70 + 600 / 1300,
@@ -484,11 +484,11 @@ export function mountExpedition(film: HTMLElement) {
     if (!active()) return;
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      if (entry.target.id === 'shore' || entry.target.id === 'reef' || entry.target.id === 'desert') {
+      if (entry.target.id === 'shore' || entry.target.id === 'reef') {
         prepareCoast();
         if (!gpuTerrain) {
           const key = chapterIds.indexOf(entry.target.id as typeof chapterIds[number]);
-          const pack = Math.floor(key * framesPerPhase) >> 2;
+          const pack = Math.floor(chapterPhases[key] * framesPerPhase) >> 2;
           for (const offset of [-2, -1, 0, 1]) loadPlate(pack + offset);
         }
       }
@@ -497,7 +497,7 @@ export function mountExpedition(film: HTMLElement) {
       if (entry.target.id === 'activities' || entry.target.id === 'atlas') prepareChart();
     }
   }, { rootMargin: '34% 0px' });
-  for (const node of [anchors[1], anchors[2], anchors[3], anchors[4], anchors[7]]) preload.observe(node);
+  for (const node of anchors) if (['shore', 'reef', 'activities', 'atlas'].includes(node.id)) preload.observe(node);
   new IntersectionObserver(([entry]) => { viewportVisible = entry.isIntersecting; schedule(); }).observe(film);
   const resize = new ResizeObserver(invalidateLayout);
   resize.observe(film);

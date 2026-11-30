@@ -16,18 +16,19 @@ for (const [file, lang, dir, alternate] of [
   assert.ok(main, `${lang} landing has static main content`);
   assert.ok(html.includes(`<html lang="${lang}" dir="${dir}">`));
   assert.ok(html.includes('<meta name="description"'));
+  assert.match(html, /<h1 id="surface-title"[^>]*><bdi[^>]*><span class="travelio-name">TRAVELIO<\/span><span class="travelio-place">safaga<\/span>/);
   titles.add(html.match(/<title>([^<]+)<\/title>/)[1]);
   descriptions.add(html.match(/<meta name="description" content="([^"]+)"/)[1]);
   assert.equal((main.match(/<h1\b/g) ?? []).length, 1);
   assert.deepEqual([...main.matchAll(/<section id="([^"]+)"/g)].map(match => match[1]),
-    ['surface', 'shore', 'reef', 'desert', 'activities', 'stays', 'intelligence', 'atlas']);
+    ['surface', 'shore', 'reef', 'activities', 'stays', 'intelligence', 'atlas']);
   assert.ok(main.includes('href="#/explorer"'));
   assert.ok(main.includes('href="#/planner"'));
   assert.equal((html.match(/data-expedition-stage=/g) ?? []).length, 1);
   assert.equal((html.match(/<canvas/g) ?? []).length, 1);
   assert.ok(html.includes('<footer id="ending"'));
   assert.ok(main.includes('href="#shore"'));
-  for (const name of ['arrival', 'arrival-mobile', 'chart', 'chart-mobile', 'relief', 'relief-mobile', 'desert', 'desert-mobile', 'dive', 'dive-mobile'])
+  for (const name of ['arrival', 'arrival-mobile', 'chart', 'chart-mobile', 'relief', 'relief-mobile', 'dive', 'dive-mobile'])
     assert.ok(main.includes(`/expedition/${name}.webp`));
   assert.ok(html.includes(`rel="alternate" hrefLang="${lang === 'ar' ? 'en' : 'ar'}" href="${sitemap ? origin : ''}${alternate}"`));
   assert.ok(html.includes('hrefLang="x-default"'));
@@ -55,7 +56,7 @@ for (const [file, lang, dir, alternate] of [
     'Only landing JS and CSS are loaded initially');
 }
 
-assert.equal(titles.size, 2);
+assert.deepEqual([...titles], ['TRAVELIO safaga']);
 assert.equal(descriptions.size, 2);
 const licenses = readFileSync(outDir + '/data-licenses.html', 'utf8');
 const files = [...licenses.matchAll(/href="(\/[^"]+)" download="[^"]*"/g)].map(match => match[1]);

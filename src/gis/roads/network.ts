@@ -1,5 +1,5 @@
 import type { Coordinates } from '../geography.ts';
-import { maxSnapMeters } from './profile.ts';
+import { maxSnapMeters, selectedMaxSnapMeters } from './profile.ts';
 import type { MetricsRequest, MetricsResponse, RoadMetrics, RoadPath } from '../routing.ts';
 
 type XY = [number, number];
@@ -46,6 +46,7 @@ export class RoadNetwork {
   private segments: Segment[];
   private arcs: Arc[] = [];
   private outgoing: number[][];
+  private components: Int32Array;
   private grid = new Map<string, number[]>();
   private turns = new Map<number, Set<number>>();
   private cache = new Map<string, MetricsResponse>();
@@ -60,9 +61,11 @@ export class RoadNetwork {
     });
     this.outgoing = this.points.map(() => []);
     this.segments = data.segments;
+    this.components = Int32Array.from(this.points, (_, index) => index);
     data.segments.forEach(([a,b,mm,f,r], segment) => {
       const p = this.points[a], q = this.points[b];
       if (!p || !q || !(mm>0) || ![mm,f,r].every(Number.isFinite) || Math.min(f,r)<0 || !(f || r)) throw Error('Invalid road segment');
+      this.components[this.component(a)] = this.component(b);
       const meters = mm/1000;
       for (const [from,to,speed] of [[a,b,f],[b,a,r]]) {
         const base = this.arcs.length;
@@ -84,7 +87,15 @@ export class RoadNetwork {
     }
   }
 
-  private snap(point: Coordinates): Snap | null {
+  private component(node: number) {
+    while (node !== this.components[node]) {
+      this.components[node] = this.components[this.components[node]];
+      node = this.components[node];
+    }
+    return node;
+  }
+
+  private snaps(point: Coordinates, cap: number): Snap[] {
     const x = Math.floor(point.lng/cellSize), y = Math.floor(point.lat/cellSize);
     const near = new Set<number>();
     for (let i=x-1;i<=x+1;i++) for (let j=y-1;j<=y+1;j++)
@@ -92,7 +103,7 @@ export class RoadNetwork {
     const phi = point.lat*Math.PI/180;
     const w = 1 - 0.0066943799901413165*Math.sin(phi)**2;
     const east = 111319.490793*Math.cos(phi)/Math.sqrt(w), north = 110574.275822/w**1.5;
-    let best: Snap | null = null;
+    const matches: Snap[] = [];
     for (const segment of near) {
       const [a,b] = this.segments[segment], p = this.points[a], q = this.points[b];
       const ax = (point.lng-p[0])*east, ay = (point.lat-p[1])*north;
@@ -100,10 +111,9 @@ export class RoadNetwork {
       // Coalesce numerically identical projections onto the same directed segment.
       const fraction = Math.round(1e12*Math.max(0, Math.min(1, (ax*dx+ay*dy)/(dx*dx+dy*dy))))/1e12;
       const offset = Math.hypot(ax-fraction*dx, ay-fraction*dy);
-      if (offset > maxSnapMeters || (best && (offset>best.offset || (offset===best.offset && segment>=best.segment)))) continue;
-      best = { segment, fraction, xy: [p[0]+fraction*(q[0]-p[0]), p[1]+fraction*(q[1]-p[1])], offset };
+      if (offset <= cap) matches.push({ segment, fraction, xy: [p[0]+fraction*(q[0]-p[0]), p[1]+fraction*(q[1]-p[1])], offset });
     }
-    return best;
+    return matches.sort((a,b) => a.offset - b.offset || a.segment - b.segment);
   }
 
   // Split only segments containing query endpoints. Virtual nodes permit continuation
@@ -150,8 +160,48 @@ export class RoadNetwork {
     const key = JSON.stringify([origin,originUid,request.originRoadExcluded,objective,purpose,destinations]);
     const cached = this.cache.get(key);
     if (cached) return { ...cached, requestId: request.id };
-    const start = request.originRoadExcluded ? null : this.snap(origin);
-    const snaps = destinations.map(d => start && !d.roadExcluded ? this.snap(d.point) : null);
+    const start = request.originRoadExcluded ? null : this.snaps(origin, maxSnapMeters)[0] ?? null;
+    const snaps = destinations.map(d => start && !d.roadExcluded ? this.snaps(d.point, maxSnapMeters)[0] ?? null : null);
+    let response = this.calculate(request, start, snaps);
+    const target = destinations[0];
+    if (!response.path && purpose === 'selected' && destinations.length === 1 &&
+        !request.originRoadExcluded && !target.roadExcluded) {
+      response = this.tryNearbyRoads(request) ?? response;
+    }
+    if (this.cache.size>=8) this.cache.delete(this.cache.keys().next().value!);
+    this.cache.set(key,response);
+    return response;
+  }
+
+  private tryNearbyRoads(request: MetricsRequest): MetricsResponse | undefined {
+    const origins = this.snaps(request.origin, selectedMaxSnapMeters);
+    const destinations = this.snaps(request.destinations[0].point, selectedMaxSnapMeters);
+    const component = (snap: Snap) => this.component(this.segments[snap.segment][0]);
+    // Keep a small set of alternatives in each component for one-way approaches.
+    const byComponent = (snaps: Snap[]) => {
+      const groups = new Map<number, Snap[]>();
+      for (const snap of snaps) {
+        const id = component(snap);
+        const group = groups.get(id) ?? [];
+        if (group.length >= 3) continue;
+        group.push(snap);
+        groups.set(id, group);
+      }
+      return groups;
+    };
+    const targets = byComponent(destinations);
+    const pairs = [...byComponent(origins)].flatMap(([id, starts]) =>
+      starts.flatMap(start => (targets.get(id) ?? []).map(end => ({ start, end }))));
+    pairs.sort((a,b) => a.start.offset + a.end.offset - b.start.offset - b.end.offset);
+    // Prefer the closest reachable pair so a farther road cannot artificially shorten a route.
+    for (const { start, end } of pairs.slice(0, 12)) {
+      const result = this.calculate(request, start, [end]);
+      if (result.path) return result;
+    }
+  }
+
+  private calculate(request: MetricsRequest, start: Snap | null, snaps: (Snap | null)[]): MetricsResponse {
+    const { objective, purpose, destinations } = request;
     const outcomes: MetricsResponse['outcomes'] = destinations.map(d => ({uid:d.uid,metrics:null}));
     let path: RoadPath | undefined;
     if (start && snaps.some(Boolean)) {
@@ -208,9 +258,6 @@ export class RoadNetwork {
         path = { uid:destinations[winner].uid, coordinates, originOffset:start.offset, destinationOffset:target.offset };
       }
     }
-    const response = { requestId:request.id, objective, provider:this.provider, outcomes, path };
-    if (this.cache.size>=8) this.cache.delete(this.cache.keys().next().value!);
-    this.cache.set(key,response);
-    return response;
+    return { requestId:request.id, objective, provider:this.provider, outcomes, path };
   }
 }

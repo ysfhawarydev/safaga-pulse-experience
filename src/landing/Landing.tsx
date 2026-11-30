@@ -4,6 +4,7 @@ import type { Lang, Place } from '../types';
 import { Activities, AtlasChart, MarineHotspots, Reticle, Stays } from './Discover';
 import { activityIds, marineIds, selectPlaces, stayIds } from './places';
 import { copy } from './copy';
+import { BrandLockup } from '../brand';
 import { chapterIds, shoreline } from './timeline';
 
 const chapters = chapterIds.slice(0, -1);
@@ -48,7 +49,7 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
       </div>
       <a className="film-skip" href="#film-main">{t.skip}</a>
       <header className="lc-masthead">
-        <a href="#surface" className="lc-brand"><Compass size={23} strokeWidth={1.25} aria-hidden="true" />{t.brand}</a>
+        <a href="#surface" className="lc-brand"><Compass size={23} strokeWidth={1.25} aria-hidden="true" /><BrandLockup /></a>
         <div className="lc-masthead-actions">
           <details className="lc-chapter-menu">
             <summary><Menu size={18} aria-hidden="true" /><span>{t.journey}</span></summary>
@@ -66,7 +67,7 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
           <div className="lc-arrival-vignette" aria-hidden="true" />
           <div className="lc-arrival-content">
             <p className="lc-meta lc-arrival-region"><span />{t.region}<span /></p>
-            <h1 id="surface-title"><span>{t.opening}</span><em>{t.openingEnd}</em></h1>
+            <h1 id="surface-title" className="travelio-hero"><BrandLockup /></h1>
             <p className="lc-arrival-dek">{t.openingBody}</p>
           </div>
           <div className="lc-arrival-rail">
@@ -118,25 +119,9 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
           </div>
         </section>
 
-        <section id="desert" className="lc-desert" aria-labelledby="desert-title">
-          <div className="lc-desert-stage">
-            <div className="lc-desert-header">
-              <div><Chapter lang={lang} index={3} /><h2 id="desert-title">{t.ridge} <em>{t.ridgeEnd}</em></h2></div>
-              <p>{t.ridgeBody}</p>
-            </div>
-            <figure className="lc-desert-vista">
-              <div className="lc-desert-render" data-static-visual>
-                <Picture name="desert" alt={t.ridgeAlt} />
-                  <span className="lc-desert-axis" aria-hidden="true"><bdi>W</bdi><i /><bdi>E</bdi></span>
-              </div>
-              <figcaption className="lc-meta"><span>{t.ridgeNote}</span><a href="/data-licenses.html">{t.study}<MoveUpRight size={13} aria-hidden="true" /></a></figcaption>
-            </figure>
-          </div>
-        </section>
-
         <section id="activities" className="lc-activities lc-section" aria-labelledby="activities-title">
           <div className="lc-editorial-heading">
-            <div><Chapter lang={lang} index={4} /><h2 id="activities-title">{t.activityTitle}</h2></div>
+            <div><Chapter lang={lang} index={3} /><h2 id="activities-title">{t.activityTitle}</h2></div>
             <p>{t.activityBody}</p>
           </div>
           <div id="activities-island"><Activities entries={activities} lang={lang} /></div>
@@ -144,7 +129,7 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
 
         <section id="stays" className="lc-stays lc-section" aria-labelledby="stays-title">
           <div className="lc-editorial-heading">
-            <div><Chapter lang={lang} index={5} /><h2 id="stays-title">{t.stayTitle}</h2></div>
+            <div><Chapter lang={lang} index={4} /><h2 id="stays-title">{t.stayTitle}</h2></div>
             <p>{t.stayBody}</p>
           </div>
           <div id="stays-island"><Stays entries={stays} activities={activityCatalog} lang={lang} /></div>
@@ -152,7 +137,7 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
 
         <section id="intelligence" className="lc-intelligence lc-section" aria-labelledby="intelligence-title">
           <div className="lc-editorial-heading">
-            <div><Chapter lang={lang} index={6} /><h2 id="intelligence-title">{t.labTitle}</h2></div>
+            <div><Chapter lang={lang} index={5} /><h2 id="intelligence-title">{t.labTitle}</h2></div>
             <p>{t.labBody}</p>
           </div>
           <div id="intelligence-island"><p><a href="#/explorer">{t.labFallback}</a></p></div>
@@ -164,7 +149,7 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
             <div className="lc-atlas-frame-detail lc-meta" aria-hidden="true"><bdi>26°45′ N · 33°56′ E</bdi><Reticle /></div>
           </div>
           <div className="lc-atlas-copy">
-            <Chapter lang={lang} index={7} />
+            <Chapter lang={lang} index={6} />
             <h2 id="atlas-title">{t.atlasTitle}</h2>
             <p>{t.atlasBody}</p>
             <div className="lc-atlas-choices">
@@ -180,12 +165,12 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
       <footer id="ending" className="lc-footer">
         <div className="lc-footer-chart" aria-hidden="true"><AtlasChart entries={[]} lang={lang} /><div className="lc-footer-sweep" /></div>
         <div className="lc-footer-title">
-          <div><p className="lc-meta">{t.footerPlace}</p><p className="lc-signature">{t.footerTitle}</p></div>
+          <div><p className="lc-meta">{t.footerPlace}</p><p className="lc-signature"><BrandLockup /></p></div>
           <a className="lc-back lc-meta" href="#surface"><ArrowUp size={20} aria-hidden="true" />{t.backTop}</a>
         </div>
         <div className="lc-footer-links">
           <nav aria-label={t.footerNav}>
-            <a href="#reef">{t.chapters[2]}</a><a href="#activities">{t.chapters[4]}</a><a href="#stays">{t.chapters[5]}</a>
+            <a href="#reef">{t.chapters[2]}</a><a href="#activities">{t.chapters[3]}</a><a href="#stays">{t.chapters[4]}</a>
             <a href="#/explorer">{t.enter}</a>
           </nav>
           <details>
@@ -198,7 +183,7 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
             </ul>
           </details>
         </div>
-        <div className="lc-footer-end lc-meta"><span>{t.brand}</span><bdi>26°45′ N · 33°56′ E</bdi></div>
+        <div className="lc-footer-end lc-meta"><bdi className="travelio-footer-name" dir="ltr">{t.brand}</bdi><bdi>26°45′ N · 33°56′ E</bdi></div>
       </footer>
     </div>
     <div id="film-tool" className="film-tool" hidden>

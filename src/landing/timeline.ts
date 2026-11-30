@@ -1,4 +1,5 @@
-export const chapterIds = ['surface', 'shore', 'reef', 'desert', 'activities', 'stays', 'intelligence', 'atlas', 'ending'] as const;
+export const chapterIds = ['surface', 'shore', 'reef', 'activities', 'stays', 'intelligence', 'atlas', 'ending'] as const;
+export const chapterPhases = [0, 1, 2, 4, 5, 6, 7, 8] as const;
 export const shoreline = [33.96097, 26.76477] as const;
 export const bounds = { west: 33.61, north: 26.99, east: 34.22, south: 26.52 };
 export const extent = [60.62, 52.06] as const;
@@ -14,9 +15,10 @@ export function smooth(from: number, to: number, value: number) {
 
 export function scrollPhase(scrollY: number, anchors: readonly number[]) {
   const next = anchors.findIndex(anchor => anchor > scrollY);
-  if (next === -1) return anchors.length - 1;
+  if (next === -1) return chapterPhases[chapterPhases.length - 1];
   if (next === 0) return 0;
-  return next - 1 + clamp((scrollY - anchors[next - 1]) / (anchors[next] - anchors[next - 1]));
+  return mix(chapterPhases[next - 1], chapterPhases[next],
+    clamp((scrollY - anchors[next - 1]) / (anchors[next] - anchors[next - 1])));
 }
 
 const cross = (a: Vec, b: Vec): Vec => [

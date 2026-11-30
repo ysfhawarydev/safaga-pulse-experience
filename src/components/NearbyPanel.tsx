@@ -4,7 +4,7 @@ import type { Lang, PlaceProperties } from '../types';
 import { CoordinateEvidence } from './CoordinateEvidence';
 import { groupLabels, t } from '../lib/i18n';
 import { type Category, type CostBasis, type DomainPlace, nightlyUSD } from '../gis/catalog';
-import { coverage, maxRadius, presets } from '../gis/geography';
+import { coverage, distanceMeters, maxRadius, presets } from '../gis/geography';
 import { orderedResults, type Action, type Exploration, type Problem } from '../gis/exploration';
 import type { Objective } from '../gis/routing';
 import { sameCostBasis, type Ranking } from '../gis/search';
@@ -122,6 +122,42 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
   const driving = path && route?.metrics?.byUid.get(path.uid);
   const number = new Intl.NumberFormat(lang, { maximumFractionDigits:1 });
 
+  const routeFeedback = v.step === 'results' && <>
+    {loading && <p role="status">{route.request.purpose === 'selected' ? l('Calculating your route…', 'جارٍ حساب المسار إلى وجهتك…') : l('Evaluating road connections…', 'جارٍ حساب مسارات الطرق…')}</p>}
+    {route?.failed && <div role="status">{l('Road calculation failed.', 'تعذّر حساب المسار عبر الطرق.')}
+      <button onClick={() => send({type:'retry-road'})}>{l('Retry routing', 'أعد حساب المسار')}</button></div>}
+    {v.destination && <dl className="atlas-distance-comparison" role="status">
+      <div className="atlas-distance-direct">
+        <dt>{l('Straight-line distance', 'المسافة بخط مستقيم')}</dt>
+        <dd>{number.format(distanceMeters(v.origin.point, v.destination.point))} {l('m', 'م')}</dd>
+      </div>
+      <div className="atlas-distance-road">
+        <dt>{route?.request.objective === 'fastest-time' ? l('Fastest road route', 'مسافة أسرع طريق') : l('Shortest road distance', 'أقصر مسافة عبر الطرق')}</dt>
+        <dd>{driving ? <>{number.format(driving.meters)} {l('m', 'م')}</> :
+          loading ? l('Calculating…', 'جارٍ الحساب…') : l('No mapped road route', 'المسار عبر الطرق غير متاح')}</dd>
+      </div>
+    </dl>}
+    {path && (path.originOffset >= 1 || path.destinationOffset >= 1) && <p className="atlas-road-access">
+      {l('The road route uses mapped road points. Dashed gaps to the pins are outside the road distance.', 'المسار يبدأ وينتهي عند نقاط على الطريق. الفواصل المتقطعة لعلامات الأماكن خارج حساب المسافة.')}
+      {' '}{l('Start / end gap', 'الفاصل عند البداية / النهاية')} · <bdi>{number.format(path.originOffset)} / {number.format(path.destinationOffset)} {l('m', 'م')}</bdi>
+    </p>}
+    {route?.metrics && (path || route.request.purpose !== 'selected') && <div className="road-summary">
+      {!v.destination && <>
+        <strong>{objectiveLabel(route.request.objective)}</strong>
+        <p role="status">{l('Reachable', 'يمكن الوصول إليه')} · {[...route.metrics.byUid.values()].filter(Boolean).length} / {route.request.destinations.length}</p>
+      </>}
+      {path && driving && <p>{l('Road length', 'طول الطريق')} · {number.format(driving.meters)} {l('m', 'م')}<br/>
+        {l('Estimated driving time', 'زمن القيادة التقديري')} · {number.format(driving.seconds/60)} {l('min', 'دقيقة')}</p>}
+      <details><summary>{l('Route details and source', 'تفاصيل المسار والمصدر')}</summary>
+        <small>{l('Only mapped public driving roads count toward distance. Nearby road points may differ from actual entrances.', 'المسافة تشمل طرق السيارات العامة المرسومة. قد تختلف نقاط الطريق القريبة عن المداخل الفعلية.')}</small>
+        {path && <>
+          <p>{l('Blue origin · red destination · outlined road snaps · dotted off-road gaps', 'البداية بالأزرق · الوجهة بالأحمر · نقاط الارتباط بإطار · الفجوات خارج الطريق بخط منقّط')}</p>
+        </>}
+        <small>{l('Road snapshot', 'تاريخ بيانات الطرق')} · {route.metrics.provider} · <a href="https://www.openstreetmap.org/copyright">ODbL</a> · <a href={graphDownload} download="safaga-road-network.json.gz">{l('Download graph', 'تنزيل شبكة الطرق')}</a></small>
+      </details>
+    </div>}
+  </>;
+
   return <aside className="atlas-sidebar nearby-panel" aria-label={l('Nearby search', 'البحث عن الأماكن القريبة')}>
     <div className="atlas-sidebar-scroll">
       <h2>{v.step === 'results' ? l('Nearby places', 'أماكن قريبة') : l('Nearby search', 'البحث عن الأماكن القريبة')}</h2>
@@ -130,7 +166,7 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
         <button onClick={() => { setLat(''); setLng(''); setCustom(''); send({ type: 'reset' }); }}>{l('Reset search', 'بدء بحث جديد')}</button>
       </div>
       {priorPlace && <p className="atlas-previous-origin">{l('Previous origin', 'نقطة البداية السابقة')} · <bdi>{priorPlace.name.translations[lang] ?? priorPlace.name.original}</bdi></p>}
-      {state.problem && <p role="alert">{issues[state.problem][ar ? 1 : 0]}</p>}
+      {state.problem && !(state.problem === 'unreachable' && destinationUid) && <p role="alert">{issues[state.problem][ar ? 1 : 0]}</p>}
       {v.step === 'origin' ? <section>
         <h3>{l('Choose an origin', 'اختر نقطة البداية')}</h3>
         <p>{l('Study area', 'نطاق الدراسة')} <bdi>{coverage.south}–{coverage.north}° N · {coverage.west}–{coverage.east}° E</bdi></p>
@@ -153,9 +189,8 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
         <p>{l('Origin', 'البداية')} · <strong>{placeOrigin?.name.translations[lang] ?? placeOrigin?.name.original ?? methods[v.origin.method]}</strong><br/>
           <bdi>{v.origin.point.lat.toFixed(5)}, {v.origin.point.lng.toFixed(5)}</bdi></p>
         <button onClick={() => send({ type: 'replace' })}>{l('Replace origin', 'تغيير نقطة البداية')}</button>
-        {(v.step === 'category' || !v.cross) && <label>{t(lang).category}
-          <select value={v.step === 'category' ? '' : v.category} onChange={e => send({ type: 'category', category: e.target.value as Category })}>
-            <option value="" disabled>{l('Choose a category', 'اختر فئة')}</option>
+        {!v.cross && <label>{t(lang).category}
+          <select value={v.category} onChange={e => send({ type: 'category', category: e.target.value as Category })}>
             {categories.map(c => <option key={c} value={c}>{categoryLabel(c)}</option>)}
           </select></label>}
       </section>}
@@ -165,10 +200,10 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
           <label>{l('Geographic radius', 'نصف القطر الجغرافي')}<select value={v.scope.meters} onChange={e => send({ type: 'radius', meters: e.target.value })}>
             {Array.from(new Set<number>([...presets, v.scope.meters])).sort((a,b) => a-b).map(n => <option key={n} value={n}>{n} {l('m', 'م')}</option>)}
           </select></label>
-          {v.cross && <form noValidate onSubmit={e => { e.preventDefault(); send({ type: 'radius', meters: custom }); }}>
+          <form noValidate onSubmit={e => { e.preventDefault(); send({ type: 'radius', meters: custom }); }}>
             <label>{l('Custom radius (m)', 'نصف قطر مخصص (م)')} · 1–{maxRadius}<input inputMode="decimal" aria-invalid={state.problem === 'radius' || undefined} value={custom} onChange={e => setCustom(e.target.value)} /></label>
             <button>{l('Apply radius', 'تطبيق النطاق')}</button>
-          </form>}
+          </form>
           <label>{l('Rank by', 'ترتيب حسب')}<select value={v.ranking.by} onChange={e => {
             const by = e.target.value as Ranking['by'];
             send({ type: 'rank', ranking: by === 'cost' ? { by, basis: nightlyUSD } : { by } });
@@ -182,28 +217,15 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
           </>}
           <button disabled={!v.rows.length} onClick={() => send({ type: 'nearest' })}>{l('Select geographically nearest', 'اختر الأقرب جغرافيًا')}</button>
         </> : <p>{l('Nearest by road across this category', 'الأقرب عبر الطرق في هذه الفئة')}</p>}
-        <p role="status">{l('Candidates', 'الأماكن المرشحة')} · {v.rows.length}{visibleUids.size !== v.rows.length && <> · {visibleUids.size} {l('visible', 'ظاهرة')}</>}</p>
+        <p role="status">{l('Choose a destination from the map or the list', 'اختر وجهة من الخريطة أو القائمة')} · {v.rows.length}{visibleUids.size !== v.rows.length && <> · {visibleUids.size} {l('visible', 'ظاهرة')}</>}</p>
         {!v.rows.length && <p>{l('No matching places.', 'لا توجد أماكن مطابقة.')}</p>}
         {!!v.rows.length && <fieldset><legend>{l('Find nearest by road', 'اكتشف الأقرب عبر الطرق')}</legend>
           {(['fastest-time','shortest-distance'] as const).map(objective => <button key={objective} onClick={() => send({ type: 'road', purpose: 'direct', objective })}>{objectiveLabel(objective)}</button>)}
         </fieldset>}
-        {loading && <p role="status">{l('Evaluating road connections…', 'جارٍ حساب مسارات الطرق…')}</p>}
-        {route?.failed && <div role="status">{l('Evaluation incomplete. No winner confirmed.', 'لم يكتمل التقييم. لم يُحدد المكان الأقرب.')}
-          <button onClick={() => send({type:'retry-road'})}>{l('Retry routing', 'أعد حساب المسار')}</button></div>}
-        {route?.metrics && <div className="road-summary" role="status">
-          <strong>{objectiveLabel(route.request.objective)}</strong>
-          <p>{l('Reachable', 'يمكن الوصول إليه')} · {[...route.metrics.byUid.values()].filter(Boolean).length} / {route.request.destinations.length}</p>
-          <small>{l('Public roads within 40 m of each endpoint. Off-road gaps are excluded.', 'طرق عامة ضمن ٤٠ مترًا من كل نقطة. المسافة خارج الطريق غير محسوبة.')}</small>
-          {path && driving && <>
-            <p>{l('Road length', 'طول الطريق')} · {number.format(driving.meters)} {l('m', 'م')}<br/>
-              {l('Estimated driving time', 'زمن القيادة التقديري')} · {number.format(driving.seconds/60)} {l('min', 'دقيقة')}</p>
-            <p>{l('Blue origin · red destination · outlined road snaps · dotted off-road gaps', 'البداية بالأزرق · الوجهة بالأحمر · نقاط الارتباط بإطار · الفجوات خارج الطريق بخط منقّط')}</p>
-            <p>{l('Distance to mapped road at start / end', 'البعد عن الطريق عند البداية / النهاية')} · {number.format(path.originOffset)} / {number.format(path.destinationOffset)} {l('m', 'م')}</p>
-          </>}
-          <small>{l('Road snapshot', 'تاريخ بيانات الطرق')} · {route.metrics.provider} · <a href="https://www.openstreetmap.org/copyright">ODbL</a> · <a href={graphDownload} download="safaga-road-network.json.gz">{l('Download graph', 'تنزيل شبكة الطرق')}</a></small>
-        </div>}
+        {!v.destination && routeFeedback}
         {v.destination && <section className="nearby-destination">
           <h3 tabIndex={-1} ref={destinationHeading}>{l('Destination', 'الوجهة')} · {v.destination.name.translations[lang] ?? v.destination.name.original}</h3>
+          {routeFeedback}
           <MedicalNotice place={v.destination.source} lang={lang} />
           <p className="atlas-discovery-label">{v.geographicWinner ? l('Geographic nearest', 'الأقرب جغرافيًا') : route?.request.purpose === 'direct' && path ? l('Nearest by the selected road objective', 'الأقرب وفق معيار الطريق المحدد') : null}</p>
           <button onClick={() => send({ type: 'close-details' })}>{l('Clear destination', 'إلغاء تحديد الوجهة')}</button>
@@ -230,7 +252,7 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
             else if (v.ranking.by === 'cost') value = `${row.value} ${v.ranking.basis.currency}`;
             else value = `${row.value.toFixed(1)} ${unit}`;
           }
-          return <li key={row.place.uid}><button onClick={() => send({ type: 'select', uid: row.place.uid })}>
+          return <li key={row.place.uid}><button aria-current={destinationUid === row.place.uid || undefined} onClick={() => send({ type: 'select', uid: row.place.uid })}>
             <strong dir="auto">{row.place.name.translations[lang] ?? row.place.name.original}</strong><small>{ranks[v.ranking.by]} · {value}</small>
           </button></li>;
         })}</ul>}

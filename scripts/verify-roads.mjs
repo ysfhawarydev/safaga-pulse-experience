@@ -6,6 +6,7 @@ import { RoadNetwork } from '../src/gis/roads/network.ts';
 import { distanceMeters } from '../src/gis/geography.ts';
 import { acceptMetrics } from '../src/gis/routing.ts';
 import { initial, orderedResults, transition } from '../src/gis/exploration.ts';
+import { applyCoordinateCorrection } from '../src/data/corrections.ts';
 import { normalizePlaces } from '../src/gis/catalog.ts';
 
 const xy = [[33.94,26.77],[33.941,26.77],[33.942,26.77],[33.94,26.772],[33.942,26.772],[33.95,26.78],[33.951,26.78]];
@@ -140,6 +141,36 @@ for (const [initialUid,kind] of [['hotel-003','activity'],['activity-004','hotel
     }
   }
 }
+test('selected routes can use a connected nearby road and preserve the original pin gap', () => {
+  for (const uid of ['hotel-005', 'hotel-010']) {
+    let view = act(begin('hotel-003', 'all'), { type: 'radius', meters: 5000 });
+    view = act(view, { type: 'select', uid });
+    const query = view.view.route.request;
+    assert.equal(real.measure({ ...query, purpose: 'direct' }).path, undefined);
+    const result = real.measure(query);
+    assert.ok(acceptMetrics(query, result));
+    assert.equal(result.path.uid, uid);
+    assert.ok(result.outcomes[0].metrics.meters > 0);
+    assert.ok(result.path.destinationOffset > (uid === 'hotel-005' ? 40 : 30));
+  }
+});
+
+test('corrected resort locations route to separate onshore destinations', () => {
+  const origin = catalog.find(place => place.uid === 'hotel-003').point;
+  const hotels = ['hotel-007', 'hotel-014', 'hotel-038'].map(uid => {
+    const place = catalog.find(candidate => candidate.uid === uid).source;
+    return { uid, point: point(applyCoordinateCorrection(place).geometry.coordinates) };
+  });
+  const endpoints = hotels.map(hotel => {
+    const query = request(objectives[0], origin, [hotel], 'selected');
+    const result = real.measure(query);
+    assert.ok(acceptMetrics(query, result));
+    assert.equal(result.path.uid, hotel.uid);
+    return result.path.coordinates.at(-1).join(',');
+  });
+  assert.equal(new Set(endpoints).size, hotels.length);
+});
+
 test('real island origin/destinations remain disconnected without mainland road substitutions',()=>{
   const s=begin('hotel-003','all');
   const cross=act(s,{type:'radius',meters:5000});

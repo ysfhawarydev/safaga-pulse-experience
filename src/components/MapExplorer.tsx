@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { Crosshair, Layers3, Maximize, Mountain, Ruler, Satellite } from 'lucide-react';
+import { Crosshair, Layers3, ListFilter, Map as MapIcon, Maximize, Mountain, Ruler, Satellite } from 'lucide-react';
 import { Map, NavigationControl, GeolocateControl, ScaleControl, type GeoJSONSource } from '../lib/maplibre';
 import type { LngLatBoundsLike, MapOptions, PaddingOptions, StyleSpecification } from 'maplibre-gl';
 import type { Place, Lang, MapStyle } from '../types';
@@ -32,6 +32,7 @@ interface Props {
   origin: Coordinates | null;
   radius: number | null;
   roadPath?: RoadPath;
+  showDirectLine: boolean;
   directory: boolean;
   fitRequest: number;
 }
@@ -42,7 +43,7 @@ function bounds(points: number[][]): LngLatBoundsLike {
 }
 
 export function MapExplorer({ lang, active, sheet, sheetOpen, visible, filtered, all, hidden, onToggle, selected,
-  onSelect, onMapOrigin, origin, radius, directory, roadPath, fitRequest }: Props) {
+  onSelect, onMapOrigin, origin, radius, directory, roadPath, showDirectLine, fitRequest }: Props) {
   const ui = t(lang);
   const ar = lang === 'ar';
   const l = (en: string, arabic: string) => ar ? arabic : en;
@@ -86,18 +87,26 @@ export function MapExplorer({ lang, active, sheet, sheetOpen, visible, filtered,
     return { type: 'FeatureCollection', features: radius === null ? [point] : [point, { type: 'Feature', properties: {}, geometry: bufferPolygon(origin, radius) }] };
   }, [origin, radius]);
   const routeData = useMemo<GeoJSON.FeatureCollection>(() => {
-    if (!roadPath || !selected || !origin) return empty;
-    const line = roadPath.coordinates;
-    const ends = [line[0], line[line.length - 1]];
+    if (!selected || !origin) return empty;
     const actual = [[origin.lng, origin.lat], selected.geometry.coordinates];
+    if (!roadPath && !showDirectLine) return empty;
     const features: GeoJSON.Feature[] = [
-      { type: 'Feature', properties: { role: 'route' }, geometry: { type: 'LineString', coordinates: line } },
-      ...ends.map((coordinates): GeoJSON.Feature => ({ type: 'Feature', properties: { role: 'snap' }, geometry: { type: 'Point', coordinates } })),
-      ...actual.map((coordinates, i): GeoJSON.Feature => ({ type: 'Feature', properties: { role: 'gap' }, geometry: { type: 'LineString', coordinates: [coordinates, ends[i]] } })),
       { type: 'Feature', properties: { role: 'destination' }, geometry: selected.geometry },
     ];
+    if (showDirectLine) features.push(
+      { type: 'Feature', properties: { role: 'direct' }, geometry: { type: 'LineString', coordinates: actual } },
+    );
+    if (roadPath) {
+      const line = roadPath.coordinates;
+      const ends = [line[0], line[line.length - 1]];
+      features.push(
+        { type: 'Feature', properties: { role: 'route' }, geometry: { type: 'LineString', coordinates: line } },
+        ...ends.map((coordinates): GeoJSON.Feature => ({ type: 'Feature', properties: { role: 'snap' }, geometry: { type: 'Point', coordinates } })),
+        ...actual.map((coordinates, i): GeoJSON.Feature => ({ type: 'Feature', properties: { role: 'gap' }, geometry: { type: 'LineString', coordinates: [coordinates, ends[i]] } })),
+      );
+    }
     return { type: 'FeatureCollection', features };
-  }, [roadPath, selected, origin]);
+  }, [roadPath, showDirectLine, selected, origin]);
   const items = useMemo(() => asCollection(visible), [visible]);
   const applied = useRef<MapStyle>(style);
   const latest = useRef({ style, relief, density, roads, areas, items, overlay, routeData, onMapOrigin, measuring, motion });
@@ -208,6 +217,8 @@ export function MapExplorer({ lang, active, sheet, sheetOpen, visible, filtered,
         paint: { 'line-color': '#792f99', 'line-width': 5 }, layout: { 'line-join': 'round', 'line-cap': 'round' } });
       instance.addLayer({ id: 'road-gaps', type: 'line', source: 'road-route', filter: ['==', 'role', 'gap'],
         paint: { 'line-color': '#443346', 'line-width': 2, 'line-dasharray': [1, 2] } });
+      instance.addLayer({ id: 'straight-line', type: 'line', source: 'road-route', filter: ['==', 'role', 'direct'],
+        paint: { 'line-color': '#d16a16', 'line-width': 3, 'line-dasharray': [2.5, 2.5] } });
       instance.addLayer({ id: 'road-destination', type: 'circle', source: 'road-route', filter: ['==', 'role', 'destination'],
         paint: { 'circle-color': '#a63c50', 'circle-radius': 9, 'circle-stroke-color': '#fff3df', 'circle-stroke-width': 3 } });
       instance.addLayer({ id: 'search-origin', type: 'circle', source: 'search-area', filter: ['==', '$type', 'Point'],
@@ -318,19 +329,19 @@ export function MapExplorer({ lang, active, sheet, sheetOpen, visible, filtered,
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !selected || roadPath) return;
+    if (!map || !selected || roadPath || showDirectLine) return;
     map.easeTo({ center: selected.geometry.coordinates as [number, number], zoom: Math.max(map.getZoom(), 15.65),
       padding: padding(map, true), duration: motion ? 560 : 0 });
-  }, [selected, roadPath, sheetOpen]);
+  }, [selected, roadPath, showDirectLine, sheetOpen]);
 
   useEffect(() => {
     const map = mapRef.current;
     sourceData('road-route', routeData);
-    if (!map || !roadPath || !origin || !selected) return;
-    map.fitBounds(bounds([[origin.lng, origin.lat], ...roadPath.coordinates, selected.geometry.coordinates]), {
+    if (!map || (!roadPath && !showDirectLine) || !origin || !selected) return;
+    map.fitBounds(bounds([[origin.lng, origin.lat], ...(roadPath?.coordinates ?? []), selected.geometry.coordinates]), {
       padding: padding(map), absolutePadding: true, maxZoom: 17, duration: 0,
     });
-    if (motion && map.getLayer('driving-route')) {
+    if (motion && roadPath && map.getLayer('driving-route')) {
       const start = performance.now();
       let frame: number;
       const reveal = (now: number) => {
@@ -346,7 +357,7 @@ export function MapExplorer({ lang, active, sheet, sheetOpen, visible, filtered,
           for (const id of ['driving-route-case', 'driving-route']) map.setPaintProperty(id, 'line-opacity', 1);
       };
     }
-  }, [roadPath, routeData, selected, origin, sheetOpen]);
+  }, [roadPath, showDirectLine, routeData, selected, origin, sheetOpen]);
 
   function fitMap() {
     const map = mapRef.current;
@@ -412,16 +423,16 @@ export function MapExplorer({ lang, active, sheet, sheetOpen, visible, filtered,
       setLayers(false);
     }}>
       <div className="atlas-view-switch" role="group" aria-label={l('Map view', 'عرض الخريطة')}>
-        <button aria-pressed={style === 'streets' && !relief} onClick={() => choose('streets')}>{l('Street', 'الشوارع')}</button>
+        <button aria-pressed={style === 'streets' && !relief} onClick={() => choose('streets')}><MapIcon size={17} />{l('Street', 'الشوارع')}</button>
         <button aria-pressed={relief} onClick={() => choose('relief')}><Mountain size={16} />{l('Relief', 'التضاريس')}</button>
         <button aria-pressed={style === 'satellite'} disabled={!satelliteKey} title={!satelliteKey ? ui.satelliteKey : undefined}
           onClick={() => choose('satellite')}><Satellite size={16} />{ui.satellite}</button>
       </div>
       <div className="atlas-map-actions">
-        <button ref={legendButton} aria-expanded={legend} aria-controls={legend ? 'atlas-legend' : undefined} onClick={() => { setLegend(!legend); setLayers(false); }}>{l('Legend', 'المفتاح')}</button>
+        <button ref={legendButton} aria-expanded={legend} aria-controls={legend ? 'atlas-legend' : undefined} onClick={() => { setLegend(!legend); setLayers(false); }}><ListFilter size={17} />{l('Legend', 'المفتاح')}</button>
         <button ref={layersButton} aria-expanded={layers} aria-controls={layers ? 'atlas-layer-menu' : undefined} onClick={() => { setLayers(!layers); setLegend(false); }}>
           <Layers3 size={17} /><span>{l('Layers', 'الطبقات')}</span></button>
-        <button aria-label={l('Fit visible places', 'إظهار الأماكن على الخريطة')} title={l('Fit visible places', 'إظهار الأماكن على الخريطة')} onClick={fitMap}><Crosshair size={18} /></button>
+        <button aria-label={l('Fit visible places', 'إظهار الأماكن على الخريطة')} title={l('Fit visible places', 'إظهار الأماكن على الخريطة')} onClick={fitMap}><Crosshair size={18} /><span>{l('Places', 'الأماكن')}</span></button>
         {document.fullscreenEnabled && <button aria-pressed={fullscreen} aria-label={l('Native fullscreen', 'ملء الشاشة')} title={l('Native fullscreen', 'ملء الشاشة')}
           onClick={() => void toggleFullscreen()}><Maximize size={17} /></button>}
       </div>
@@ -465,7 +476,8 @@ export function MapExplorer({ lang, active, sheet, sheetOpen, visible, filtered,
     </div>
     {origin && <div className="atlas-map-key">
       <span>{l('Origin', 'البداية')}</span>{radius !== null && <span>{l('Geographic radius', 'النطاق الجغرافي')} · <bdi>{radius >= 1000 ? `${radius / 1000} km` : `${radius} m`}</bdi></span>}
-      {roadPath && <span>{l('Road route', 'مسار القيادة')}</span>}
+      {roadPath && <span className="atlas-road-key">{l('Road route', 'مسار القيادة')}</span>}
+      {showDirectLine && <span className="atlas-direct-key">{l('Straight line', 'خط مستقيم')}</span>}
     </div>}
   </section>;
 }

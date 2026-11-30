@@ -1,3 +1,4 @@
+import { BrandLockup } from './brand';
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { ArrowUpLeft, ChevronDown, Compass, ExternalLink, Hotel, MapPin, Navigation, Star, Waves, X } from 'lucide-react';
 import type { GroupFilter, Lang, Place } from './types';
@@ -193,6 +194,7 @@ export function Explorer({ lang, active, landingPlace }: { lang: Lang; active: b
   useRoadRouting(active && nearby, exploration, send);
   const view = exploration.view;
   const rows = view.step === 'results' ? view.rows : null;
+  const route = nearby && view.step === 'results' ? view.route : null;
   const nearbyMarkers = useMemo(() => rows ? rows.map(row => sourceByUid.get(row.place.uid)!) : atlasPlaces, [rows]);
   const [fit, setFit] = useState(0);
   const [tab, setTab] = useState<'overview' | 'snapshot' | 'reviews'>('overview');
@@ -243,9 +245,10 @@ export function Explorer({ lang, active, landingPlace }: { lang: Lang; active: b
   useEffect(() => { if (pickMode) setSheetOpen(false); }, [pickMode]);
 
   return <main className="atlas-workspace" data-sheet={sheetOpen && !pickMode ? 'open' : 'closed'}>
-    <h1 className="atlas-heading" tabIndex={-1}><Compass size={22} /><span>{l('Safaga Atlas', 'أطلس سفاجا')}</span></h1>
+    <h1 className="atlas-heading" tabIndex={-1}><Compass size={22} /><BrandLockup /><span className="lc-sr">{l('Atlas', 'الأطلس')}</span></h1>
     <MapExplorer lang={lang} active={active} sheet={sheet} sheetOpen={sheetOpen && !pickMode} directory={!nearby}
-      roadPath={nearby && view.step === 'results' ? view.route?.metrics?.path : undefined}
+      showDirectLine={nearby && !!mapSelection}
+      roadPath={route?.metrics?.path}
       visible={visible} filtered={filtered} all={atlasPlaces} hidden={hidden}
       onToggle={category => setHidden(current => {
         const next = new Set(current);
@@ -261,7 +264,7 @@ export function Explorer({ lang, active, landingPlace }: { lang: Lang; active: b
       <div className="atlas-sheet-header">
         <div className="nearby-actions explorer-modes" role="group" aria-label={l('Explorer mode', 'وضع الاستكشاف')}>
           <button ref={modeButton} aria-pressed={!nearby} onClick={() => { setNearby(false); setSheetOpen(true); }}>{l('Place directory', 'دليل الأماكن')}</button>
-          <button aria-pressed={nearby} onClick={() => { setNearby(true); setSheetOpen(true); }}>{l('Search around an origin', 'البحث حول نقطة بداية')}</button>
+          <button aria-pressed={nearby} onClick={() => { if (!nearby) setHidden(new Set()); setNearby(true); setSheetOpen(true); }}>{l('Search around an origin', 'البحث حول نقطة بداية')}</button>
         </div>
         <button type="button" className="atlas-sheet-toggle" aria-expanded={sheetOpen && !pickMode} aria-controls="atlas-sheet-content"
           aria-label={sheetOpen && !pickMode ? l('Collapse panel', 'طي اللوحة') : l('Expand panel', 'توسيع اللوحة')}
