@@ -1,3 +1,4 @@
+import { languages, localizeFields, type BaseLang } from '../locales';
 import type { Group, Lang } from '../types';
 
 const content = {
@@ -77,19 +78,22 @@ const content = {
   },
 } as const;
 
-export const groupLabels: Record<Lang, Record<Group, string>> = {
+const originalGroups: Record<BaseLang, Record<Group, string>> = {
   en: {
     hotel: 'Hotels', water: 'Diving & snorkeling', wind: 'Wind sports',
     boat: 'Boat departures', leisure: 'Leisure', nature: 'Nature reserves', port: 'Port',
     hospital: 'Hospitals', clinic: 'Clinics', pharmacy: 'Pharmacies', restaurant: 'Restaurants & cafes',
-    transport: 'Transportation', fuel: 'Fuel stations', service: 'Public services',
+    transport: 'Transportation', fuel: 'Fuel stations', service: 'Public services', rest: 'Rest stops',
   },
   ar: {
     hotel: 'فنادق', water: 'غوص وسنوركلينج', wind: 'رياضات الرياح',
-    boat: 'رحلات بحرية', leisure: 'ترفيه', nature: 'محميات طبيعية', port: 'ميناء',
+    boat: 'رحلات بحرية', leisure: 'ترفيه', nature: 'المحميات الطبيعية', port: 'ميناء',
     hospital: 'مستشفيات', clinic: 'عيادات', pharmacy: 'صيدليات', restaurant: 'مطاعم ومقاهٍ',
-    transport: 'مواصلات', fuel: 'محطات وقود', service: 'خدمات عامة',
+    transport: 'مواصلات', fuel: 'محطات وقود', service: 'خدمات عامة', rest: 'الاستراحات',
   },
 };
 
-export function t(lang: Lang) { return content[lang]; }
+export const groupLabels = Object.fromEntries(languages.map(lang =>
+  [lang, lang === 'ar' ? originalGroups.ar : localizeFields(lang, originalGroups.en)])) as Record<Lang, Record<Group, string>>;
+
+export function t(lang: Lang) { return lang === 'ar' ? content.ar : localizeFields(lang, content.en); }

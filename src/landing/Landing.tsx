@@ -1,3 +1,5 @@
+import { translate } from '../locales';
+import { LanguageMenu } from './LanguageMenu';
 import React from 'react';
 import { ArrowDown, ArrowUp, ArrowUpRight, Compass, Menu, MoveUpRight } from 'lucide-react';
 import type { Lang, Place } from '../types';
@@ -27,8 +29,6 @@ function AtlasLink({ lang, className = '' }: { lang: Lang; className?: string })
 
 export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
   const t = copy[lang];
-  const other = lang === 'ar' ? 'en' : 'ar';
-  const languageHref = other === 'en' ? '/en/' : '/';
   const activities = selectPlaces(places, activityIds);
   const marine = selectPlaces(places, marineIds);
   const stays = selectPlaces(places, stayIds);
@@ -45,17 +45,17 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
         ])}>
         <canvas />
         <div className="lc-world-frame" />
-        <div className="lc-world-datum"><span>{t.safagaBay}</span><bdi>{shoreline[1]}° N · {shoreline[0]}° E</bdi></div>
+        <div className="lc-world-datum"><span>{t.safagaBay}</span><bdi>{shoreline[1]}{translate(lang, "° N ·")} {shoreline[0]}{translate(lang, "° E")}</bdi></div>
       </div>
       <a className="film-skip" href="#film-main">{t.skip}</a>
       <header className="lc-masthead">
-        <a href="#surface" className="lc-brand"><Compass size={23} strokeWidth={1.25} aria-hidden="true" /><BrandLockup /></a>
+        <a href="#surface" className="lc-brand"><Compass size={23} strokeWidth={1.25} aria-hidden="true" /><BrandLockup lang={lang} /></a>
         <div className="lc-masthead-actions">
           <details className="lc-chapter-menu">
             <summary><Menu size={18} aria-hidden="true" /><span>{t.journey}</span></summary>
             <nav aria-label={t.chapterIndex}><ol>{nav}</ol></nav>
           </details>
-          <a href={languageHref} className="film-language" hrefLang={other} lang={other}>{t.language}</a>
+          <LanguageMenu lang={lang} />
           <AtlasLink lang={lang} />
         </div>
       </header>
@@ -67,7 +67,7 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
           <div className="lc-arrival-vignette" aria-hidden="true" />
           <div className="lc-arrival-content">
             <p className="lc-meta lc-arrival-region"><span />{t.region}<span /></p>
-            <h1 id="surface-title" className="travelio-hero"><BrandLockup /></h1>
+            <h1 id="surface-title" className="travelio-hero"><BrandLockup lang={lang} /></h1>
             <p className="lc-arrival-dek">{t.openingBody}</p>
           </div>
           <div className="lc-arrival-rail">
@@ -95,7 +95,7 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
                 <div className="lc-geo-ticks" aria-hidden="true" />
                 <span className="lc-geo-reticle" aria-hidden="true"><Reticle /></span>
               </div>
-              <figcaption><bdi className="lc-meta">26°45′ N · 33°56′ E</bdi><a className="lc-meta" href="/data-licenses.html">{t.data}</a></figcaption>
+              <figcaption><bdi className="lc-meta">{translate(lang, "26°45′ N · 33°56′ E")}</bdi><a className="lc-meta" href="/data-licenses.html">{t.data}</a></figcaption>
             </figure>
           </div>
         </section>
@@ -146,7 +146,7 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
         <section id="atlas" className="lc-atlas lc-section" aria-labelledby="atlas-title">
           <div className="lc-atlas-frame" data-atlas-frame>
             <AtlasChart entries={[...activities, ...stays]} lang={lang} />
-            <div className="lc-atlas-frame-detail lc-meta" aria-hidden="true"><bdi>26°45′ N · 33°56′ E</bdi><Reticle /></div>
+            <div className="lc-atlas-frame-detail lc-meta" aria-hidden="true"><bdi>{translate(lang, "26°45′ N · 33°56′ E")}</bdi><Reticle /></div>
           </div>
           <div className="lc-atlas-copy">
             <Chapter lang={lang} index={6} />
@@ -154,7 +154,7 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
             <p>{t.atlasBody}</p>
             <div className="lc-atlas-choices">
               <AtlasLink lang={lang} className="film-map-link lc-atlas-primary" />
-              <a className="lc-atlas-planner" href="#/planner">{lang === 'ar' ? 'خطّط لرحلتك' : 'Plan your trip'} <ArrowUpRight size={15} aria-hidden="true" /></a>
+              <a className="lc-atlas-planner" href="#/planner">{translate(lang, 'Plan your trip', 'خطّط لرحلتك')} <ArrowUpRight size={15} aria-hidden="true" /></a>
             </div>
             <noscript><p>{t.noScript}</p></noscript>
           </div>
@@ -165,7 +165,7 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
       <footer id="ending" className="lc-footer">
         <div className="lc-footer-chart" aria-hidden="true"><AtlasChart entries={[]} lang={lang} /><div className="lc-footer-sweep" /></div>
         <div className="lc-footer-title">
-          <div><p className="lc-meta">{t.footerPlace}</p><p className="lc-signature"><BrandLockup /></p></div>
+          <div><p className="lc-meta">{t.footerPlace}</p><p className="lc-signature"><BrandLockup lang={lang} /></p></div>
           <a className="lc-back lc-meta" href="#surface"><ArrowUp size={20} aria-hidden="true" />{t.backTop}</a>
         </div>
         <div className="lc-footer-links">
@@ -183,13 +183,13 @@ export function Landing({ lang, places }: { lang: Lang; places: Place[] }) {
             </ul>
           </details>
         </div>
-        <div className="lc-footer-end lc-meta"><bdi className="travelio-footer-name" dir="ltr">{t.brand}</bdi><bdi>26°45′ N · 33°56′ E</bdi></div>
+        <div className="lc-footer-end lc-meta"><bdi className="travelio-footer-name" dir="ltr">{t.brand}</bdi><bdi>{translate(lang, "26°45′ N · 33°56′ E")}</bdi></div>
       </footer>
     </div>
     <div id="film-tool" className="film-tool" hidden>
       <header className="film-tool-header">
         <a className="film-tool-back" href="#atlas" aria-label={t.close}><span>{t.close}</span></a>
-        <a className="film-language" href={languageHref} lang={other} hrefLang={other}>{t.language}</a>
+        <LanguageMenu lang={lang} />
       </header>
       <p id="film-tool-status" role="status" tabIndex={-1}>{t.loading}</p>
       <p id="film-tool-error" hidden>{t.error} <a href="" data-retry>{t.retry}</a></p>

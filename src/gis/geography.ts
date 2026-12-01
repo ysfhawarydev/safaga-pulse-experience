@@ -5,8 +5,8 @@ export interface Coordinates { readonly lat: number; readonly lng: number }
 export const presets = [100, 500, 1000, 2000, 3000, 4000, 5000] as const;
 export const defaultRadius = 1000;
 export const maxRadius = 150000;
-// Rounded envelope of the original study points, including the northern outlier.
-export const coverage = { west: 33.65, east: 34.08, south: 26.50, north: 27.45 } as const;
+// Study area including the road corridor to Rast 4.
+export const coverage = { west: 33.59, east: 34.08, south: 26.50, north: 27.45 } as const;
 
 export function decimal(value: unknown): number {
   if (typeof value === 'number') return value;

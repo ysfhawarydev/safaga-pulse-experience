@@ -67,7 +67,7 @@ export function adaptStyle(style: StyleSpecification, lang: Lang, mode: MapStyle
             'text-font': ['Noto Sans Regular'],
             'text-field': lang === 'ar'
               ? ['coalesce', ['get', 'name:ar'], ['get', 'name'], ['get', 'name_en'], '']
-              : ['coalesce', ['get', 'name:en'], ['get', 'name_en'], ['get', 'name:latin'], ['get', 'name'], ''],
+              : ['coalesce', ['get', 'name:' + lang], ['get', 'name:en'], ['get', 'name_en'], ['get', 'name:latin'], ['get', 'name'], ''],
           },
         };
       }

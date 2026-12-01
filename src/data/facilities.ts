@@ -29,7 +29,7 @@ export function facilityPlace(record: Facility): Place {
       corroboration: record.corroboration,
       contact: record.contact ?? null, hours: record.hours ?? null,
       coordinateQuality: record.accuracy, sourceUrl: record.source,
-      sourceFile: record.uid.startsWith('osm-') ? 'OpenStreetMap · ODbL 1.0' : 'Wikivoyage · CC BY-SA 4.0', sourceRow: null,
+      sourceFile: record.uid.startsWith('osm-') ? 'OpenStreetMap · ODbL 1.0' : record.group === 'rest' ? 'Google Maps' : 'Wikivoyage · CC BY-SA 4.0', sourceRow: null,
       activityType: null, price: null, description: null, photoRef: null, verified: null,
       verificationStatus: null, jsonFileRef: null, sharedCoordinateCount: 1,
     },

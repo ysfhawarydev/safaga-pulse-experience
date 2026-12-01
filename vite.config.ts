@@ -1,3 +1,4 @@
+import { languages, localeFrom, localePath, openGraphLocales, translate } from './src/locales';
 import { readFileSync } from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup, renderToString } from 'react-dom/server';
@@ -5,7 +6,7 @@ import { defineConfig, loadEnv, type Plugin, type Rollup } from 'vite';
 import react from '@vitejs/plugin-react';
 import { Landing } from './src/landing/Landing';
 import { copy } from './src/landing/copy';
-import type { Lang, PlacesCollection } from './src/types';
+import type { PlacesCollection } from './src/types';
 import corrections from './src/data/coordinate-corrections.json';
 import photos from './src/data/venue-images.json';
 
@@ -30,7 +31,7 @@ function productionOrigin(input: string | undefined) {
 
 function landingPages(origin: string): Plugin {
   const places = (JSON.parse(read('./src/data/locations.geojson')) as PlacesCollection).features;
-  const paths = { ar: '/', en: '/en/' };
+
   const e = React.createElement;
   return {
     name: 'safaga-landing-pages',
@@ -47,9 +48,9 @@ function landingPages(origin: string): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(html) {
-        const lang: Lang = html.includes('<html lang="en"') ? 'en' : 'ar';
+        const lang = localeFrom(html.match(/<html lang="([a-z]+)"/)?.[1]);
         const { title, description, brand, hero } = copy[lang];
-        const canonical = origin && origin + paths[lang];
+        const canonical = origin && origin + localePath(lang);
         const shareImage = origin && origin + '/expedition/arrival.webp';
         const metadata = renderToStaticMarkup(e(React.Fragment, null,
           e('title', null, title),
@@ -58,8 +59,8 @@ function landingPages(origin: string): Plugin {
           e('meta', { property: 'og:site_name', content: brand }),
           e('meta', { property: 'og:title', content: title }),
           e('meta', { property: 'og:description', content: description }),
-          e('meta', { property: 'og:locale', content: lang === 'en' ? 'en_US' : 'ar_EG' }),
-          e('meta', { property: 'og:locale:alternate', content: lang === 'en' ? 'ar_EG' : 'en_US' }),
+          e('meta', { property: 'og:locale', content: openGraphLocales[lang] }),
+          ...languages.filter(code => code !== lang).map(code => e('meta', { key: code, property: 'og:locale:alternate', content: openGraphLocales[code] })),
           e('meta', { name: 'twitter:card', content: origin ? 'summary_large_image' : 'summary' }),
           canonical ? e(React.Fragment, null,
             e('link', { rel: 'canonical', href: canonical }),
@@ -67,9 +68,8 @@ function landingPages(origin: string): Plugin {
             e('meta', { property: 'og:image', content: shareImage }),
             e('meta', { property: 'og:image:alt', content: hero }),
           ) : e('meta', { name: 'robots', content: 'noindex' }),
-          e('link', { rel: 'alternate', hrefLang: 'ar', href: origin + paths.ar }),
-          e('link', { rel: 'alternate', hrefLang: 'en', href: origin + paths.en }),
-          e('link', { rel: 'alternate', hrefLang: 'x-default', href: origin + paths.ar }),
+          ...languages.map(code => e('link', { key: code, rel: 'alternate', hrefLang: code, href: origin + localePath(code) })),
+          e('link', { rel: 'alternate', hrefLang: 'x-default', href: origin + localePath('ar') }),
         ));
         const destination = JSON.stringify({
           '@context': 'https://schema.org',
@@ -81,7 +81,7 @@ function landingPages(origin: string): Plugin {
           about: {
             '@type': 'TouristDestination',
             name: hero,
-            containedInPlace: { '@type': 'Country', name: lang === 'en' ? 'Egypt' : 'مصر' },
+            containedInPlace: { '@type': 'Country', name: translate(lang, 'Egypt', 'مصر') },
           },
         }).replaceAll('<', '\\u003c');
         const content = renderToString(React.createElement(Landing, { lang, places }));
@@ -98,7 +98,7 @@ function landingPages(origin: string): Plugin {
           ? `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`
           : 'User-agent: *\nAllow: /\n');
         if (origin) {
-          emit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${Object.values(paths)
+          emit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${languages.map(localePath)
             .map(path => `<url><loc>${origin}${path}</loc></url>`).join('')}</urlset>\n`);
         }
         const findAsset = (original: string) => {
@@ -111,10 +111,13 @@ function landingPages(origin: string): Plugin {
           .filter(record => new URL(record.source).hostname === 'www.openstreetmap.org')
           .map(({ uid, point, source, date, accuracy }) => ({ uid, point, source, date, accuracy })), null, 2));
         emit('data/local-facilities.json', read('./src/data/local-facilities.json'));
+        const restStops = JSON.parse(read('./src/data/rest-stops.json')) as { uid: string }[];
+        emit('data/osm-rest-stops.json', JSON.stringify(restStops.filter(stop => stop.uid.startsWith('osm-')), null, 2));
         const downloads = [
           [findAsset('safaga.json.gz'), 'Regional routing database (JSON gzip)', 'شبكة الطرق الإقليمية'],
           [findAsset('coastal-preview.geojson'), 'Shoreline preview (GeoJSON)', 'معاينة الساحل'],
           [findAsset('safaga-facilities.json'), 'Mapped facilities (JSON)', 'المرافق المرسومة'],
+          ['/data/osm-rest-stops.json', 'OSM rest areas (JSON)', 'الاستراحات المرسومة'],
           ['/data/osm-coordinate-corrections.json', 'OSM coordinate corrections (JSON)', 'تصحيحات الإحداثيات من OpenStreetMap'],
         ];
         const link = (href: string, label: string) => e('a', { href }, label);
@@ -162,6 +165,6 @@ function landingPages(origin: string): Plugin {
 export default defineConfig(({ mode }) => ({
   plugins: [react(), landingPages(productionOrigin(loadEnv(mode, process.cwd(), 'SAFAGA_').SAFAGA_SITE_ORIGIN))],
   base: '/',
-  build: { rollupOptions: { input: ['index.html', 'en/index.html'], output } },
+  build: { rollupOptions: { input: languages.map(lang => localePath(lang).slice(1) + 'index.html'), output } },
   worker: { rollupOptions: { output } },
 }));

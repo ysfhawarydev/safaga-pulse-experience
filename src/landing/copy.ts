@@ -1,6 +1,7 @@
-import { brandTitle } from '../brand';
+import { languages, localizeFields, type Lang } from '../locales';
+import { brandFor, brandTitle } from '../brand';
 
-export const copy = {
+const original = {
   en: {
     title: brandTitle,
     description: 'Follow Safaga from a living Red Sea horizon to reefs and an interactive atlas of places and real road routes.',
@@ -27,7 +28,7 @@ export const copy = {
     nearest: 'Closest mapped activity by straight-line distance', noPhoto: 'Category symbol', seePlace: 'Locate in atlas',
     labTitle: 'Distance changes everything', labBody: 'Move the search radius, choose an origin and compare two road routes through the same landscape.',
     labFallback: 'Explore nearby places and routes in the atlas.',
-    atlasTitle: 'The coast is yours to explore', atlasBody: 'Open the full atlas to browse 111 places, set your own origin and navigate the regional road network.',
+    atlasTitle: 'The coast is yours to explore', atlasBody: 'Open the full atlas to browse 114 places, set your own origin and navigate the regional road network.',
     atlasCredit: 'Coastline and roads © OpenStreetMap contributors',
     footerPlace: 'Egypt’s Red Sea coast', footerNav: 'Return to the expedition', sources: 'Sources and imagery',
     creditsNote: 'The water, light and atmosphere are artistic interpretations. Elevation is exaggerated in terrain views.',
@@ -59,10 +60,14 @@ export const copy = {
     nearest: 'أقرب نشاط مسجّل بالمسافة المباشرة', noPhoto: 'رمز الفئة', seePlace: 'حدّد الموقع في الأطلس',
     labTitle: 'المسافة تغيّر كل شيء', labBody: 'غيّر نطاق البحث وحدّد نقطة انطلاق وقارن بين مسارين على شبكة الطرق.',
     labFallback: 'استكشف المواقع القريبة والمسارات في الأطلس.',
-    atlasTitle: 'الساحل أمامك لتستكشفه', atlasBody: 'افتح الأطلس الكامل لتصفح ١١١ موقعًا، وتحديد نقطة انطلاقك وتتبع شبكة الطرق الإقليمية.',
+    atlasTitle: 'الساحل أمامك لتستكشفه', atlasBody: 'افتح الأطلس الكامل لتصفح ١١٤ موقعًا، وتحديد نقطة انطلاقك وتتبع شبكة الطرق الإقليمية.',
     atlasCredit: 'الساحل والطرق © مساهمو OpenStreetMap',
     footerPlace: 'ساحل البحر الأحمر في مصر', footerNav: 'عُد إلى الرحلة', sources: 'المصادر والصور',
     creditsNote: 'المياه والإضاءة والأجواء معالجات فنية. ضُخّمت الارتفاعات في مشاهد التضاريس.',
     venueCredits: 'مصادر صور المواقع',
   },
 } as const;
+
+export const copy = Object.fromEntries(languages.map(lang => [lang, lang === 'ar' ? original.ar :
+  { ...localizeFields(lang, original.en), title: brandFor(lang), brand: brandFor(lang) },
+])) as Record<Lang, typeof original.en | typeof original.ar>;

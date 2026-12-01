@@ -1,4 +1,6 @@
 import rawGeoJSON from '../data/locations.geojson?raw';
+import { researchForPlace } from '../data/place-details';
+import { publishedPrices } from '../gis/catalog';
 import type { Group, GroupFilter, Place, PlacesCollection } from '../types';
 
 const parsed: unknown = JSON.parse(rawGeoJSON);
@@ -23,7 +25,8 @@ export function filterPlaces(source: Place[], filters: Filters): Place[] {
     if (filters.group !== 'all' && p.group !== filters.group) return false;
     // Hotel spreadsheet does not provide verification status.
     if (filters.verifiedOnly && !(p.kind === 'activity' && p.verified === true)) return false;
-    if (filters.pricedOnly && !(p.price && p.price.trim().length)) return false;
+    if (filters.pricedOnly && !p.price?.trim() && !publishedPrices[p.uid]?.length
+      && !/(?:€|\bEUR\b|\bUSD\b|\bEGP\b)/.test(researchForPlace(p.uid)?.price?.en ?? '')) return false;
     if (!q) return true;
     return [p.name, p.nameAr, p.nameEn, p.address, p.sourceId, p.category, p.activityType, p.description]
       .some((value) => value?.toLocaleLowerCase().includes(q));

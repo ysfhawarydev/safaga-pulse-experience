@@ -1,3 +1,4 @@
+import { translate } from '../locales';
 import React, { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Anchor, ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, LocateFixed, MapPin } from 'lucide-react';
 import { CategorySymbol, categoryLabel, markerCategory } from '../atlas/categories';
@@ -144,7 +145,7 @@ export function Stays({ entries, activities, lang }: { entries: Place[]; activit
   const [toX, toY] = chartPoint(nearest.place.geometry.coordinates);
   return <div className="lc-stays-interface">
     <div className="lc-stays-directory">
-      <div className="lc-stay-poles lc-meta"><span>{lang === 'ar' ? 'شمالًا' : 'North'}</span><ArrowDown size={14} aria-hidden="true" /><span>{lang === 'ar' ? 'جنوبًا' : 'South'}</span></div>
+      <div className="lc-stay-poles lc-meta"><span>{translate(lang, 'North', 'شمالًا')}</span><ArrowDown size={14} aria-hidden="true" /><span>{translate(lang, 'South', 'جنوبًا')}</span></div>
       {entries.map((place, index) => <button type="button" key={place.properties.uid}
         onClick={() => setSelected(index)} aria-pressed={selected === index}>
         <span className="lc-stay-dot" aria-hidden="true" />

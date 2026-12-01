@@ -42,3 +42,17 @@ The extractor uses the same PyOsmium dependency as the road build. The photo sea
 ## Remaining research
 
 Prioritize a confirmed exact entrance and licensed imagery for the medical facilities, a public pharmacy in Safaga town, independent coordinate checks for the workbook’s shared location groups, and current provider information for dated or missing fields. The geographic import is a curated selection. Public Overpass failure and the snapshot’s omission of some local features leave gaps. The optional satellite provider still needs an origin-restricted browser key for live imagery and credit verification. [Owner setup](../README.md#satellite-map)
+
+## Place profiles and atlas cards
+
+The 30 November 2026 pass reviewed all 111 catalog records. The [bilingual place details](../src/data/place-details.json) attach external evidence to 110 records. Bayt Alwahih retains its workbook listing because a separate location or operator could not be verified. Each profile and atlas card shows the category, activity or service, price, duration and coordinates. Prices are scoped to the published offer, and some are dated. Check-in, opening hours and activity duration are separate fields. Room rates can depend on dates and party size. A price without a confirmed public tariff or billing unit is identified as such.
+
+Seven corrections in this pass use operator, OpenStreetMap or GeoNames references. The dossier describes each reference and its accuracy. Pins that remain on workbook data carry a separate accuracy label. The directory, place profiles and planner use the corrected positions. Record IDs, workbook contents, the road network and cost-ranking bases are preserved.
+
+Use `npm run verify:enrichment` to check the sourced fields, catalog linkage and coordinate evidence. Use `npm run build` and `npm run verify:landing` to check both language builds.
+
+## Roadside rest stops
+
+The directory includes three additional roadside stops, taking the total to 114. One stop is tagged as a rest area in OpenStreetMap. Two are named roadside cafeterias in Google Maps. The rest-stop data includes provider links and the hours published for Qased Karim. The 86 km stop near Al-Hassani falls outside the local road graph. The current list covers mapped stops that can be reached through that graph. Empty place fields are omitted in the directory, profiles and nearby selection.
+
+`npm run verify:enrichment` checks that all three stops appear in the rest-stop category and that each has a route from Safaga. The OpenStreetMap record is available from the atlas data and licenses page.

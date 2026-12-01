@@ -1,3 +1,4 @@
+import { translate } from '../locales';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowUpRight, LocateFixed, Route } from 'lucide-react';
@@ -27,7 +28,7 @@ function chartCoordinates(place: DomainPlace) {
 }
 
 function FieldLab({ lang }: { lang: Lang }) {
-  const l = (en: string, ar: string) => lang === 'ar' ? ar : en;
+  const l = (en: string, ar: string) => translate(lang, en, ar);
   const [origin, setOrigin] = useState(originPlaces[0]);
   const [radius, setRadius] = useState(5000);
   const [category, setCategory] = useState<Category>('activity');
@@ -155,7 +156,7 @@ function FieldLab({ lang }: { lang: Lang }) {
         {target && <circle className="lc-lab-target" cx={chartCoordinates(target)[0]} cy={chartCoordinates(target)[1]} r={Math.max(2,extent*.046)} />}
       </svg>
       <span className="lc-lab-reticle" aria-hidden="true"><LocateFixed size={24} /></span>
-      <figcaption className="lc-meta"><span>{l('Regional road snapshot · modeled time', 'لقطة لشبكة الطرق · زمن تقديري')}</span><a href="/data-licenses.html">© OpenStreetMap</a></figcaption>
+      <figcaption className="lc-meta"><span>{l('Regional road snapshot · modeled time', 'لقطة لشبكة الطرق · زمن تقديري')}</span><a href="/data-licenses.html">{translate(lang, "© OpenStreetMap")}</a></figcaption>
     </figure>
   </div>;
 }

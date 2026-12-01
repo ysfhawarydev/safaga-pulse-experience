@@ -1,8 +1,8 @@
 import type { Feature, FeatureCollection, Point } from 'geojson';
 
-export type Lang = 'en' | 'ar';
+export type { Lang } from './locales';
 export type MapStyle = 'streets' | 'light' | 'dark' | 'satellite';
-export type FacilityGroup = 'hospital' | 'clinic' | 'pharmacy' | 'restaurant' | 'transport' | 'fuel' | 'service';
+export type FacilityGroup = 'hospital' | 'clinic' | 'pharmacy' | 'restaurant' | 'transport' | 'fuel' | 'service' | 'rest';
 export type Group = FacilityGroup | 'hotel' | 'water' | 'wind' | 'boat' | 'leisure' | 'nature' | 'port';
 export type GroupFilter = 'all' | Group;
 

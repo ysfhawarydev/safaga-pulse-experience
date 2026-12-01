@@ -1,0 +1,13 @@
+.place-facts { color: #203a3b; margin-block: .75rem; }
+.place-facts .place-fact-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; }
+.place-fact-grid > div {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px;
+  min-width: 0; padding: 8px 10px; border-radius: 7px; background: #eef3ee;
+}
+.place-fact-grid dt { color: #38615e; font-weight: 650; }
+.place-fact-grid dd { margin: 0; min-width: 0; white-space: normal; word-break: normal; overflow-wrap: break-word; }
+.place-facts a { color: #176965; text-decoration: underline; text-underline-offset: .15em; }
+.place-facts small, .place-facts .place-fact-note { color: #526767; font-size: .8rem; }
+.place-facts .place-fact-note { margin: 7px 0 0; }
+.place-fact-offers { padding-inline-start: 1.2rem; margin: 8px 0 0; }
+.place-fact-offers li + li { margin-block-start: 5px; }

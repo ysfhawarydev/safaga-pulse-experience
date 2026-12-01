@@ -1,3 +1,4 @@
+import { translate } from './locales';
 import { useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Lang } from './types';
@@ -26,7 +27,7 @@ export async function prepareTool(path: string, lang: Lang) {
       ? <Explorer lang={lang} active={active} landingPlace={place} />
       : <PlaceRoute lang={lang} uid={path.slice('/place/'.length)} />;
   } else {
-    content = () => <main className="container inner-page"><h1>{lang === 'ar' ? 'الصفحة غير موجودة' : 'Page not found'}</h1></main>;
+    content = () => <main className="container inner-page"><h1>{translate(lang, 'Page not found', 'الصفحة غير موجودة')}</h1></main>;
   }
 
   return (host: HTMLElement, place?: string) => {

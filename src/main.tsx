@@ -1,14 +1,12 @@
-import type { Lang } from './types';
+import { localeFrom } from './locales';
 
-const lang: Lang = document.documentElement.lang === 'en' ? 'en' : 'ar';
+const lang = localeFrom(document.documentElement.lang);
 const film = document.querySelector<HTMLElement>('#film')!;
 const tool = document.querySelector<HTMLElement>('#film-tool')!;
 const status = document.querySelector<HTMLElement>('#film-tool-status')!;
 const error = document.querySelector<HTMLElement>('#film-tool-error')!;
 const root = document.querySelector<HTMLElement>('#root')!;
 const toolClose = tool.querySelector<HTMLAnchorElement>('.film-tool-back')!;
-const toolLanguage = tool.querySelector<HTMLAnchorElement>('.film-language')!;
-const alternate = toolLanguage.getAttribute('href')!;
 
 let request = 0;
 let disposeTool: (() => void) | undefined;
@@ -86,7 +84,6 @@ async function showLocation() {
     toolClose.href = landingHash || '#atlas';
   }
   tool.hidden = false;
-  toolLanguage.href = alternate + hash;
   status.hidden = false;
   error.hidden = true;
   if (!immersive) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -114,6 +111,10 @@ async function showLocation() {
 error.querySelector('[data-retry]')?.addEventListener('click', event => {
   event.preventDefault();
   location.reload();
+});
+document.addEventListener('click', event => {
+  const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[data-locale-path]');
+  if (link?.dataset.localePath) link.href = link.dataset.localePath + location.search + location.hash;
 });
 window.addEventListener('hashchange', showLocation);
 if (window.location.hash.startsWith('#/')) void showLocation();

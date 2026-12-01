@@ -1,3 +1,4 @@
+import { translate } from '../locales';
 import graphDownload from '../gis/roads/safaga.json.gz?url';
 import { useEffect, useRef, useState, type Dispatch } from 'react';
 import type { Lang, PlaceProperties } from '../types';
@@ -9,7 +10,8 @@ import { orderedResults, type Action, type Exploration, type Problem } from '../
 import type { Objective } from '../gis/routing';
 import { sameCostBasis, type Ranking } from '../gis/search';
 import { MedicalNotice } from './MedicalNotice';
-import { urlSafe } from '../lib/presentation';
+import { PlaceFacts } from './PlaceFacts';
+import { hasPlaceValue, urlSafe } from '../lib/presentation';
 
 type Props = { lang: Lang; catalog: DomainPlace[]; state: Exploration; send: Dispatch<Action>; visibleUids: ReadonlySet<string> };
 
@@ -24,47 +26,36 @@ const issues: Record<Problem, [string, string]> = {
   unreachable: ['No driveable connection was found.', 'لم يُعثر على اتصال عبر شبكة الطرق.'],
 };
 
-export function PriceOffers({ uidPrices, lang }: { uidPrices: DomainPlace['publishedPrices']; lang: Lang }) {
-  if (!uidPrices?.length) return null;
-  return <ul>{uidPrices.map(offer => <li key={offer.service + offer.source}>
-    <a href={offer.source} target="_blank" rel="noreferrer">{offer.min === offer.max ? offer.min : `${offer.min}–${offer.max}`} {offer.currency} · {offer.date}</a>
-    {' · '}{offer.terms[lang]}
-  </li>)}</ul>;
-}
-
 function RecordDetails({ place, lang }: { place: DomainPlace; lang: Lang }) {
   const ui = t(lang);
   const ar = lang === 'ar';
   const labels: Record<keyof PlaceProperties, string> = {
-    uid: ar ? 'المعرّف' : 'UID', name: ar ? 'الاسم' : 'Name', sourceId: ui.sourceRef, kind: ar ? 'النوع' : 'Kind',
-    nameAr: ar ? 'الاسم العربي' : 'Arabic name', nameEn: ar ? 'الاسم الإنجليزي' : 'English name',
-    address: ar ? 'العنوان' : 'Address', website: ar ? 'الموقع الإلكتروني' : 'Website',
-    checkedOn: ar ? 'تاريخ المراجعة' : 'Checked on', corroboration: ar ? 'مصدر مستقل' : 'Independent source',
-    group: ar ? 'المجموعة' : 'Group', category: ui.category, activityType: ui.activityTypeLabel,
+    uid: translate(lang, 'UID', 'المعرّف'), name: translate(lang, 'Name', 'الاسم'), sourceId: ui.sourceRef, kind: translate(lang, 'Kind', 'النوع'),
+    nameAr: translate(lang, 'Arabic name', 'الاسم العربي'), nameEn: translate(lang, 'English name', 'الاسم الإنجليزي'),
+    address: translate(lang, 'Address', 'العنوان'), website: translate(lang, 'Website', 'الموقع الإلكتروني'),
+    checkedOn: translate(lang, 'Checked on', 'تاريخ المراجعة'), corroboration: translate(lang, 'Independent source', 'مصدر مستقل'),
+    group: translate(lang, 'Group', 'المجموعة'), category: ui.category, activityType: ui.activityTypeLabel,
     price: ui.price, hours: ui.hours, description: ui.description, contact: ui.contact, photoRef: ui.photoRefLabel,
     sourceUrl: ui.source, verified: ui.showVerified, verificationStatus: ui.verificationStatusLabel,
-    jsonFileRef: ui.jsonRefLabel, sourceFile: ar ? 'المصدر' : 'Source dataset', sourceRow: ar ? 'الصف' : 'Row',
-    coordinateQuality: ui.qualityLabel, sharedCoordinateCount: ar ? 'عدد السجلات في الموقع' : 'Records at coordinate',
+    jsonFileRef: ui.jsonRefLabel, sourceFile: translate(lang, 'Source dataset', 'المصدر'), sourceRow: translate(lang, 'Row', 'الصف'),
+    coordinateQuality: ui.qualityLabel, sharedCoordinateCount: translate(lang, 'Records at coordinate', 'عدد السجلات في الموقع'),
   };
-  const missing = ar ? 'غير متاح' : 'Unavailable';
-  return <details><summary>{ar ? 'بيانات السجل ومصادره' : 'Full record and sources'}</summary><dl>
+  return <details><summary>{translate(lang, 'Full record and sources', 'بيانات السجل ومصادره')}</summary><dl>
     <dt>{ui.coordinates}</dt><dd dir="ltr">{place.point.lat}, {place.point.lng}</dd>
-    {Object.entries(place.source.properties).map(([key, value]) => {
+    {Object.entries(place.source.properties).filter(([, value]) => hasPlaceValue(value)).map(([key, value]) => {
       const link = typeof value === 'string' ? urlSafe(value) : null;
       return <div key={key}><dt>{labels[key as keyof PlaceProperties]}</dt><dd dir="auto">
-        {link ? <a href={link} target="_blank" rel="noreferrer">{value}</a> : value == null ? missing : String(value)}
+        {link ? <a href={link} target="_blank" rel="noreferrer">{value}</a> : String(value)}
       </dd></div>;
     })}
-    <dt>{ar ? 'تقييم المسافرين' : 'Traveller rating snapshot'}</dt>
-    <dd>{place.rating ? <a href={place.rating.url} target="_blank" rel="noreferrer">{place.rating.value}/{place.rating.scale} · {place.rating.provider} · {place.rating.reviews} · {place.rating.date}</a> : missing}</dd>
-    <dt>{ar ? 'الأسعار المنشورة' : 'Published prices'}</dt>
-    <dd>{place.publishedPrices?.length ? <PriceOffers uidPrices={place.publishedPrices} lang={lang} /> : missing}</dd>
+    {place.rating && <><dt>{translate(lang, 'Traveller rating snapshot', 'تقييم المسافرين')}</dt>
+      <dd><a href={place.rating.url} target="_blank" rel="noreferrer">{place.rating.value}/{place.rating.scale} · {place.rating.provider} · {place.rating.reviews} · {place.rating.date}</a></dd></>}
   </dl><CoordinateEvidence uid={place.uid} lang={lang} /></details>;
 }
 
 export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) {
   const ar = lang === 'ar';
-  const l = (en: string, arabic: string) => ar ? arabic : en;
+  const l = (en: string, arabic: string) => translate(lang, en, arabic);
   const [lat, setLat] = useState(''), [lng, setLng] = useState('');
   const [custom, setCustom] = useState('');
   const v = state.view;
@@ -115,7 +106,6 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
   const placeOrigin = origin?.method === 'place' ? catalog.find(p => p.uid === origin.uid) : null;
   const methods = { gps: 'GPS', map: l('Map point', 'نقطة على الخريطة'), manual: l('Coordinates', 'الإحداثيات'), place: '' };
   const objectiveLabel = (o: Objective) => o === 'fastest-time' ? l('Fastest time', 'أسرع وقت') : l('Shortest distance', 'أقصر مسافة');
-  const unavailable = l('Unavailable', 'غير متاح');
   const route = v.step === 'results' ? v.route : null;
   const loading = route && !route.metrics && !route.failed;
   const path = route?.metrics?.path;
@@ -165,11 +155,11 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
         <button disabled={!state.history.length && state.gpsId === null} onClick={() => send({ type: 'back' })}>{l('Back one step', 'الخطوة السابقة')}</button>
         <button onClick={() => { setLat(''); setLng(''); setCustom(''); send({ type: 'reset' }); }}>{l('Reset search', 'بدء بحث جديد')}</button>
       </div>
-      {priorPlace && <p className="atlas-previous-origin">{l('Previous origin', 'نقطة البداية السابقة')} · <bdi>{priorPlace.name.translations[lang] ?? priorPlace.name.original}</bdi></p>}
-      {state.problem && !(state.problem === 'unreachable' && destinationUid) && <p role="alert">{issues[state.problem][ar ? 1 : 0]}</p>}
+      {priorPlace && <p className="atlas-previous-origin">{l('Previous origin', 'نقطة البداية السابقة')} · <bdi>{priorPlace.name.translations[lang] ?? priorPlace.name.translations.en ?? priorPlace.name.original}</bdi></p>}
+      {state.problem && !(state.problem === 'unreachable' && destinationUid) && <p role="alert">{translate(lang, ...issues[state.problem])}</p>}
       {v.step === 'origin' ? <section>
         <h3>{l('Choose an origin', 'اختر نقطة البداية')}</h3>
-        <p>{l('Study area', 'نطاق الدراسة')} <bdi>{coverage.south}–{coverage.north}° N · {coverage.west}–{coverage.east}° E</bdi></p>
+        <p>{l('Study area', 'نطاق الدراسة')} <bdi>{coverage.south}–{coverage.north}{translate(lang, "° N ·")} {coverage.west}–{coverage.east}{translate(lang, "° E")}</bdi></p>
         <div className="nearby-actions">
           <button onClick={gps}>{l('Use my location', 'استخدم موقعي')}</button>
           <button aria-pressed={v.pickOnMap} onClick={() => send({ type: 'map-pick' })}>{l('Pick on map', 'اختر من الخريطة')}</button>
@@ -183,10 +173,10 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
         </form>
         <label>{l('Start at a place', 'ابدأ من مكان مسجل')}<select value="" onChange={e => send({ type: 'place-origin', uid: e.target.value })}>
           <option value="" disabled>{l('Choose a place', 'اختر مكانًا')}</option>
-          {catalog.map(p => <option key={p.uid} value={p.uid}>{p.name.translations[lang] ?? p.name.original} · {p.uid}</option>)}
+          {catalog.map(p => <option key={p.uid} value={p.uid}>{p.name.translations[lang] ?? p.name.translations.en ?? p.name.original} · {p.uid}</option>)}
         </select></label>
       </section> : <section>
-        <p>{l('Origin', 'البداية')} · <strong>{placeOrigin?.name.translations[lang] ?? placeOrigin?.name.original ?? methods[v.origin.method]}</strong><br/>
+        <p>{l('Origin', 'البداية')} · <strong>{placeOrigin?.name.translations[lang] ?? placeOrigin?.name.translations.en ?? placeOrigin?.name.original ?? methods[v.origin.method]}</strong><br/>
           <bdi>{v.origin.point.lat.toFixed(5)}, {v.origin.point.lng.toFixed(5)}</bdi></p>
         <button onClick={() => send({ type: 'replace' })}>{l('Replace origin', 'تغيير نقطة البداية')}</button>
         {!v.cross && <label>{t(lang).category}
@@ -224,11 +214,12 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
         </fieldset>}
         {!v.destination && routeFeedback}
         {v.destination && <section className="nearby-destination">
-          <h3 tabIndex={-1} ref={destinationHeading}>{l('Destination', 'الوجهة')} · {v.destination.name.translations[lang] ?? v.destination.name.original}</h3>
+          <h3 tabIndex={-1} ref={destinationHeading}>{l('Destination', 'الوجهة')} · {v.destination.name.translations[lang] ?? v.destination.name.translations.en ?? v.destination.name.original}</h3>
           {routeFeedback}
           <MedicalNotice place={v.destination.source} lang={lang} />
           <p className="atlas-discovery-label">{v.geographicWinner ? l('Geographic nearest', 'الأقرب جغرافيًا') : route?.request.purpose === 'direct' && path ? l('Nearest by the selected road objective', 'الأقرب وفق معيار الطريق المحدد') : null}</p>
           <button onClick={() => send({ type: 'close-details' })}>{l('Clear destination', 'إلغاء تحديد الوجهة')}</button>
+          <PlaceFacts lang={lang} place={v.destination.source} />
           <RecordDetails lang={lang} place={v.destination} />
           <fieldset><legend>{l('Route to this place', 'المسار إلى هذا المكان')}</legend>
             {(['fastest-time','shortest-distance'] as const).map(objective => <button key={objective} onClick={() => send({ type: 'road', purpose: 'selected', objective })}>{objectiveLabel(objective)}</button>)}
@@ -240,7 +231,7 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
         </section>}
         {v.scope.kind === 'radius' && <ul>{orderedResults(v).filter(row => visibleUids.has(row.place.uid)).map(row => {
           const unit = v.ranking.by === 'driving-duration' ? l('s', 'ث') : l('m', 'م');
-          let value = unavailable;
+          let value = '';
           if (v.ranking.by === 'driving-duration' || v.ranking.by === 'driving-distance') {
             if (v.rankingMetrics?.byUid.get(row.place.uid) === null) value = l('Unreachable on this network', 'لا يمكن الوصول عبر هذه الشبكة');
             else if (route?.request.purpose === 'ranking' && loading) value = l('Calculating…', 'جارٍ الحساب…');
@@ -253,7 +244,7 @@ export function NearbyPanel({ lang, catalog, state, send, visibleUids }: Props) 
             else value = `${row.value.toFixed(1)} ${unit}`;
           }
           return <li key={row.place.uid}><button aria-current={destinationUid === row.place.uid || undefined} onClick={() => send({ type: 'select', uid: row.place.uid })}>
-            <strong dir="auto">{row.place.name.translations[lang] ?? row.place.name.original}</strong><small>{ranks[v.ranking.by]} · {value}</small>
+            <strong dir="auto">{row.place.name.translations[lang] ?? row.place.name.translations.en ?? row.place.name.original}</strong>{value && <small>{ranks[v.ranking.by]} · {value}</small>}
           </button></li>;
         })}</ul>}
       </section>}

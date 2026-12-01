@@ -1,0 +1,1217 @@
+{
+  "activity-004": {
+    "activity": {
+      "ar": "غوص بالقارب من مركز DUNE سفاجا",
+      "en": "Boat scuba diving from DUNE Safaga",
+      "source": "https://redsea.dune-world.com/en/product/egypt-1-day-2-dive%20package"
+    },
+    "duration": {
+      "ar": "يوم كامل، غوصتين.",
+      "en": "One full day, two dives.",
+      "source": "https://redsea.dune-world.com/en/product/egypt-1-day-2-dive%20package"
+    },
+    "price": {
+      "ar": "٩٠ يورو للشخص لباقة غوصتين، والمشغّل بيذكر رسوم خدمة إضافية.",
+      "en": "90 EUR per person for two dives; operator lists additional service fees.",
+      "source": "https://redsea.dune-world.com/en/product/egypt-1-day-2-dive%20package"
+    }
+  },
+  "activity-005": {
+    "activity": {
+      "ar": "غوص وسنوركلينج بالقارب مع Blue Submarine في سفاجا",
+      "en": "Boat diving and snorkelling with Blue Submarine in Safaga",
+      "source": "https://www.bluesubmarine.it/images/pricelist-safaga.pdf"
+    },
+    "duration": {
+      "ar": "يوم كامل لرحلة السنوركلينج المذكورة.",
+      "en": "Full day for the listed snorkelling trip.",
+      "source": "https://www.bluesubmarine.it/images/pricelist-safaga.pdf"
+    },
+    "price": {
+      "ar": "قائمة المشغّل بتذكر ٣٣ يورو لرحلة سنوركلينج يوم كامل بدون معدات. اتأكد من السعر لتاريخ الزيارة.",
+      "en": "Operator PDF lists 33 EUR for a full-day snorkelling trip without equipment. Confirm the tariff for your dates.",
+      "source": "https://www.bluesubmarine.it/images/pricelist-safaga.pdf"
+    }
+  },
+  "activity-006": {
+    "activity": {
+      "ar": "رحلات بحرية ورحلات سنوركلينج من Chill Tours.",
+      "en": "Boat trips and snorkelling tours sold by Chill Tours.",
+      "source": "https://chill.tours/product/dolphin-tour/"
+    },
+    "booking": "https://chill.tours/product/dolphin-tour/",
+    "duration": {
+      "ar": "٧ ساعات لرحلة Dolphin Tour المعروضة.",
+      "en": "Seven hours for the listed Dolphin Tour.",
+      "source": "https://chill.tours/product/dolphin-tour/"
+    },
+    "price": {
+      "ar": "رحلة Dolphin Tour معروضة بـ١٥٠ يورو للبالغ و٧٥ يورو للطفل. أكّد السعر لتاريخك.",
+      "en": "Dolphin Tour lists €150 per adult and €75 per child. Confirm the rate for your date.",
+      "source": "https://chill.tours/product/dolphin-tour/"
+    }
+  },
+  "activity-007": {
+    "activity": {
+      "ar": "غوص بالمركب وتأجير معدات مع MenaDive.",
+      "en": "Boat diving and equipment rental with MenaDive.",
+      "source": "https://www.menadive.com/unsere-preise/"
+    },
+    "duration": {
+      "ar": "يوم واحد لعرض الغوصتين بالقارب.",
+      "en": "One day for the two-boat-dive offer.",
+      "source": "https://www.menadive.com/unsere-preise/"
+    }
+  },
+  "activity-008": {
+    "activity": {
+      "ar": "زيارة الجزيرة وأنشطة بحرية",
+      "en": "Island visits and marine activities",
+      "source": "https://www.utopiaisland.net/"
+    }
+  },
+  "activity-009": {
+    "activity": {
+      "ar": "غوص بالمركب وتأجير معدات مع Ducks Safaga.",
+      "en": "Boat diving and equipment rental with Ducks Safaga.",
+      "source": "https://www.ducks-safaga.com/price-list/"
+    },
+    "duration": {
+      "ar": "يوم كامل لعرض الغوصتين بالقارب.",
+      "en": "Full day for the two-dive boat offer.",
+      "source": "https://www.ducks-safaga.com/price-list/"
+    }
+  },
+  "activity-010": {
+    "activity": {
+      "ar": "غوص وسنوركلينج بالقارب مع Nemo",
+      "en": "Boat diving and snorkelling with Nemo",
+      "source": "https://www.nemodive.com/rates/rates-boat-dive-packages/?lang=en"
+    },
+    "duration": {
+      "ar": "يوم أو يومين، غوصتين بالقارب كل يوم.",
+      "en": "One or two days, two boat dives per day.",
+      "source": "https://www.nemodive.com/rates/rates-boat-dive-packages/?lang=en"
+    },
+    "price": {
+      "ar": "باقة القارب ليوم أو يومين بـ٦٩ يورو للشخص في اليوم مع الإقامة بفندق Nemo، والرسوم الإضافية حسب الشروط.",
+      "en": "The 1–2 day boat package lists 69 EUR per person per day with a Nemo hotel stay, plus applicable fees.",
+      "source": "https://www.nemodive.com/rates/rates-boat-dive-packages/?lang=en"
+    }
+  },
+  "activity-011": {
+    "activity": {
+      "ar": "الأكوا بارك داخل منتجع Amarina Abu Soma",
+      "en": "Waterpark at Amarina Abu Soma Resort",
+      "source": "https://www.amarinagroup.com/amarina-hotels-resorts/amarina-abu-soma-resort"
+    },
+    "price": {
+      "ar": "راجع المنتجع لتأكيد دخول الأكوا بارك مع الحجز أو الزيارة اليومية.",
+      "en": "Confirm waterpark access with the resort for your room or day visit.",
+      "source": "https://www.amarinagroup.com/amarina-hotels-resorts/amarina-abu-soma-resort"
+    }
+  },
+  "activity-012": {
+    "activity": {
+      "ar": "أنشطة مائية داخل منتجع Seven Seas Jolie Bay",
+      "en": "Water recreation at Seven Seas Jolie Bay Resort",
+      "source": "https://sevenseasresorts.com/seven-seas-jolie-bay"
+    }
+  },
+  "activity-013": {
+    "activity": {
+      "ar": "عرض الدلافين وحيوان الفظ",
+      "en": "Dolphin and walrus show",
+      "source": "https://www.dolphinworldegypt.com/faqs"
+    },
+    "duration": {
+      "ar": "مدة العرض العادي ٦٠ دقيقة.",
+      "en": "The standard show lasts 60 minutes.",
+      "source": "https://www.dolphinworldegypt.com/faqs"
+    },
+    "hours": {
+      "ar": "المشغّل كاتب إن العرض يوميًا الساعة ١٠:٣٠ صباحًا.",
+      "en": "The operator lists the daily show at 10:30.",
+      "source": "https://www.dolphinworldegypt.com/faqs"
+    },
+    "price": {
+      "ar": "باقة Family Day Out بـ٣٥ دولارًا للشخص ومدتها ٤ ساعات. العرض لوحده له تعرفة منفصلة.",
+      "en": "Family Day Out package: 35 USD per person, four hours. Standalone show has a separate tariff.",
+      "source": "https://www.dolphinworldegypt.com/tours/"
+    }
+  },
+  "activity-014": {
+    "activity": {
+      "ar": "أكوا بارك Splash Mania داخل موڤنبيك سوما باي",
+      "en": "Splash Mania waterpark inside Mövenpick Soma Bay",
+      "source": "https://all.accor.com/hotel/B4M8/index.en.shtml"
+    },
+    "booking": "https://all.accor.com/hotel/B4M8/index.en.shtml",
+    "duration": {
+      "ar": "مدة الزيارة مرنة خلال ساعات فتح الأكوا بارك.",
+      "en": "Flexible visit during waterpark opening hours.",
+      "source": "https://all.accor.com/hotel/B4M8/index.en.shtml"
+    },
+    "hours": {
+      "ar": "يوميًا من ١٠ صباحًا لحد الغروب.",
+      "en": "Daily from 10:00 until sunset.",
+      "source": "https://all.accor.com/hotel/B4M8/index.en.shtml"
+    }
+  },
+  "activity-015": {
+    "activity": {
+      "ar": "ألعاب مائية وأكوا بارك للعائلات في Playpark",
+      "en": "Water slides and family waterpark at Playpark",
+      "source": "https://somabay.com/explore-somabay/playpark/"
+    },
+    "duration": {
+      "ar": "مدة الزيارة مرنة خلال ساعات الفتح.",
+      "en": "Flexible visit during opening hours.",
+      "source": "https://somabay.com/explore-somabay/playpark/"
+    },
+    "hours": {
+      "ar": "من ٩ صباحًا لـ٥ مساءً.",
+      "en": "09:00–17:00.",
+      "source": "https://somabay.com/explore-somabay/playpark/"
+    }
+  },
+  "activity-016": {
+    "activity": {
+      "ar": "مسابح وزحاليق مائية داخل المنتجع",
+      "en": "Resort swimming and waterslides",
+      "source": "https://sentidocaribbeansomabay.com/wp-content/uploads/2025/03/SENTIDO-Factsheet.pdf"
+    }
+  },
+  "activity-017": {
+    "activity": {
+      "ar": "دروس كايت سيرف وWingfoil وتأجير معدات ورحلات قارب",
+      "en": "Kitesurfing and wingfoiling lessons, rental and boat outings",
+      "source": "https://tornadosurf.com/en/"
+    },
+    "booking": "https://tornadosurf.com/en/",
+    "duration": {
+      "ar": "يوم كامل لرحلة القارب المذكورة.",
+      "en": "One day for the listed boat outing.",
+      "source": "https://tornadosurf.com/images/pricelists/pricelist_actual.pdf"
+    },
+    "price": {
+      "ar": "قائمة ٢٠٢٦: ٣٥ يورو لرحلة قارب يوم كامل بدون أنشطة. ممكن تزيد تكلفة الانتقالات.",
+      "en": "2026 price list: 35 EUR for a full-day boat outing without activities. Transfers may cost extra.",
+      "source": "https://tornadosurf.com/images/pricelists/pricelist_actual.pdf"
+    }
+  },
+  "activity-018": {
+    "activity": {
+      "ar": "كورسات كايت سيرف للمبتدئين ودروس خاصة",
+      "en": "Kitesurf beginner courses and private lessons",
+      "source": "https://hawasafaga.com/en/kitesurfing-in-soma-bay/courses-lessons-info-and-prices/"
+    },
+    "duration": {
+      "ar": "كورس Beginner 1 يوم واحد حسب القائمة. الحصة الخاصة ٦٠ دقيقة.",
+      "en": "Beginner 1 is listed as one day. Private lessons last 60 minutes.",
+      "source": "https://hawasafaga.com/en/kitesurfing-in-soma-bay/courses-lessons-info-and-prices/"
+    },
+    "price": {
+      "ar": "كورس Beginner 1 بـ١٦٥ يورو لثلاث حصص.",
+      "en": "Beginner 1 course: 165 EUR for three lessons.",
+      "source": "https://hawasafaga.com/en/kitesurfing-in-soma-bay/courses-lessons-info-and-prices/"
+    }
+  },
+  "activity-019": {
+    "activity": {
+      "ar": "تدريب كايت سيرف مع Abu Soma Riders",
+      "en": "Kitesurfing instruction with Abu Soma Riders",
+      "source": "https://kitesurfing-egypt.com/book-now/"
+    },
+    "booking": "https://kitesurfing-egypt.com/book-now/"
+  },
+  "activity-020": {
+    "activity": {
+      "ar": "دروس وتأجير معدات Wingfoil وويند سيرف وكايت سيرف",
+      "en": "Wingfoil, windsurf and kitesurf lessons and rental",
+      "source": "https://www.ion-club.net/safaga/"
+    },
+    "booking": "https://www.ion-club.net/safaga/",
+    "hours": {
+      "ar": "يوميًا من ٨:٣٠ صباحًا لـ٥ مساءً.",
+      "en": "Daily, 08:30–17:00.",
+      "source": "https://www.ion-club.net/safaga/"
+    }
+  },
+  "activity-021": {
+    "activity": {
+      "ar": "كايت سيرف وويند سيرف وتجديف وقوف في بالم رويال.",
+      "en": "Kitesurfing, windsurfing and stand-up paddling at Palm Royale.",
+      "source": "https://www.palmroyaleresort.com/activities-wellbeing/activities"
+    }
+  },
+  "activity-022": {
+    "activity": {
+      "ar": "دروس كايت سيرف وتأجير معدات في سوما باي",
+      "en": "Kitesurfing lessons and equipment rental in Soma Bay",
+      "source": "https://somabay.element-watersports.com/sportarten/kitesurfen"
+    },
+    "booking": "https://somabay.element-watersports.com/buchen-infos/preisliste"
+  },
+  "activity-023": {
+    "activity": {
+      "ar": "دروس كايت سيرف وتأجير معدات",
+      "en": "Kitesurf lessons and equipment rental",
+      "source": "https://www.lost-lagoon.com/kitesurfing"
+    },
+    "duration": {
+      "ar": "المدرسة بتنصح بخمسة أيام لكورس المبتدئين الجماعي.",
+      "en": "The school recommends five days for a beginner group course.",
+      "source": "https://www.lost-lagoon.com/kitesurfing"
+    },
+    "price": {
+      "ar": "القائمة المنشورة بتذكر ١٤٠ يورو لحصة كايت جماعية واحدة. اتأكد من السعر لتاريخ الزيارة.",
+      "en": "Published PDF lists 140 EUR for one group kite lesson session. Confirm the tariff for your dates.",
+      "source": "https://www.lost-lagoon.com/de/_files/ugd/7ee8b8_4e4c741711364678b8f71ea8db92689f.pdf"
+    }
+  },
+  "activity-024": {
+    "activity": {
+      "ar": "غوص بالقارب من مركز DUNE سفاجا",
+      "en": "Boat scuba diving from DUNE Safaga",
+      "source": "https://redsea.dune-world.com/en/product/egypt-1-day-2-dive%20package"
+    },
+    "duration": {
+      "ar": "يوم كامل، غوصتين.",
+      "en": "One full day, two dives.",
+      "source": "https://redsea.dune-world.com/en/product/egypt-1-day-2-dive%20package"
+    },
+    "price": {
+      "ar": "٩٠ يورو للشخص لباقة غوصتين، والمشغّل بيذكر رسوم خدمة إضافية.",
+      "en": "90 EUR per person for two dives; operator lists additional service fees.",
+      "source": "https://redsea.dune-world.com/en/product/egypt-1-day-2-dive%20package"
+    }
+  },
+  "activity-025": {
+    "activity": {
+      "ar": "غوص بالقارب مع ORCA سفاجا",
+      "en": "Boat diving with ORCA Safaga",
+      "source": "https://www.orca-diveclubs.com/egypt/safaga"
+    }
+  },
+  "activity-026": {
+    "activity": {
+      "ar": "غوص من The Breakers في سوما باي",
+      "en": "Diving services at The Breakers in Soma Bay",
+      "source": "https://www.orca-diveclubs.com/egypt/soma-bay/booking?bookeditem=&category=0"
+    },
+    "booking": "https://www.orca-diveclubs.com/egypt/soma-bay/booking?bookeditem=&category=0",
+    "price": {
+      "ar": "المشغّل بيعرض السعر بعد اختيار التواريخ والخدمات.",
+      "en": "The operator displays prices after you select your dates and services.",
+      "source": "https://www.orca-diveclubs.com/egypt/soma-bay/booking?bookeditem=&category=0"
+    }
+  },
+  "activity-027": {
+    "activity": {
+      "ar": "رحلات غوص يومية من مركز بالم رويال على الشاطئ.",
+      "en": "Daily scuba excursions from the Palm Royale beach base.",
+      "source": "https://www.palmroyaleresort.com/activities-wellbeing/activities"
+    }
+  },
+  "activity-028": {
+    "activity": {
+      "ar": "غوص في مركز ORCA Coral Garden",
+      "en": "Diving at ORCA Coral Garden",
+      "source": "https://www.orca-diveclubs.com/"
+    }
+  },
+  "activity-029": {
+    "activity": {
+      "ar": "نقطة مرجعية للميناء وخدمات السفن. رحلات الركاب ليها مشغّلون منفصلون.",
+      "en": "Port reference and vessel services; passenger trips have separate operators.",
+      "source": "https://www.wilhelmsen.com/contacts-locations/locations/africa/egypt/ports/safaga"
+    }
+  },
+  "activity-030": {
+    "activity": {
+      "ar": "غوص بالقارب أو على الشعاب مع Shams Safaga",
+      "en": "Boat and reef diving with Shams Safaga",
+      "source": "https://shamsdivingcenters.com/shams-safaga-dc/shams-safaga-dc-price-list/"
+    },
+    "duration": {
+      "ar": "يوم واحد لباقة الغوصتين بالقارب.",
+      "en": "One day for the two-boat-dive option.",
+      "source": "https://shamsdivingcenters.com/shams-safaga-dc/shams-safaga-dc-price-list/"
+    },
+    "price": {
+      "ar": "السعر الأساسي المنشور لغوصتين بالقارب ٥٨ يورو قبل رسوم التصريح المذكورة.",
+      "en": "Operator’s published two-boat-dive base tariff is 58 EUR before the listed permit fee.",
+      "source": "https://shamsdivingcenters.com/shams-safaga-dc/shams-safaga-dc-price-list/"
+    }
+  },
+  "activity-031": {
+    "activity": {
+      "ar": "غوص وسنوركلينج بالقارب مع Blue Submarine في سفاجا",
+      "en": "Boat diving and snorkelling with Blue Submarine in Safaga",
+      "source": "https://www.bluesubmarine.it/images/pricelist-safaga.pdf"
+    },
+    "duration": {
+      "ar": "يوم كامل لرحلة السنوركلينج المذكورة.",
+      "en": "Full day for the listed snorkelling trip.",
+      "source": "https://www.bluesubmarine.it/images/pricelist-safaga.pdf"
+    },
+    "price": {
+      "ar": "قائمة المشغّل بتذكر ٣٣ يورو لرحلة سنوركلينج يوم كامل بدون معدات. اتأكد من السعر لتاريخ الزيارة.",
+      "en": "Operator PDF lists 33 EUR for a full-day snorkelling trip without equipment. Confirm the tariff for your dates.",
+      "source": "https://www.bluesubmarine.it/images/pricelist-safaga.pdf"
+    }
+  },
+  "activity-032": {
+    "activity": {
+      "ar": "غوص بالقارب من مركز DUNE سفاجا",
+      "en": "Boat scuba diving from DUNE Safaga",
+      "source": "https://redsea.dune-world.com/en/product/egypt-1-day-2-dive%20package"
+    },
+    "duration": {
+      "ar": "يوم كامل، غوصتين.",
+      "en": "One full day, two dives.",
+      "source": "https://redsea.dune-world.com/en/product/egypt-1-day-2-dive%20package"
+    },
+    "price": {
+      "ar": "٩٠ يورو للشخص لباقة غوصتين، والمشغّل بيذكر رسوم خدمة إضافية.",
+      "en": "90 EUR per person for two dives; operator lists additional service fees.",
+      "source": "https://redsea.dune-world.com/en/product/egypt-1-day-2-dive%20package"
+    }
+  },
+  "activity-033": {
+    "activity": {
+      "ar": "غوص بالمركب وكورسات غوص مع شمس سفاجا.",
+      "en": "Boat diving and dive courses with Shams Safaga.",
+      "source": "https://shamsdivingcenters.com/shams-safaga-dc/shams-safaga-dc-price-list/"
+    },
+    "duration": {
+      "ar": "يوم واحد لعرض الغوصتين بالقارب.",
+      "en": "One day for the two-boat-dive offer.",
+      "source": "https://shamsdivingcenters.com/shams-safaga-dc/shams-safaga-dc-price-list/"
+    }
+  },
+  "activity-034": {
+    "activity": {
+      "ar": "غوص بالمركب وعلى الشعاب القريبة، وكورسات وتأجير معدات.",
+      "en": "Boat and house-reef diving, courses and gear rental.",
+      "source": "https://www.safaga-paradise.de/"
+    },
+    "duration": {
+      "ar": "يوم كامل لغوصتين بالمركب. الرحلة لغوصة واحدة مدتها نص يوم حسب المشغّل.",
+      "en": "One day for two boat dives. The one-dive boat trip is listed as half a day.",
+      "source": "https://www.safaga-paradise.de/services-4-1"
+    },
+    "price": {
+      "ar": "٦٢٫٧٠ يورو شامل الضريبة المنشورة لغوصتين بالمركب، زائد ٥ يورو تصريح يومي و٤ يورو وقود للمركب.",
+      "en": "€62.70 including the listed tax for two boat dives, plus €5 daily permit and €4 boat fuel surcharge.",
+      "source": "https://www.safaga-paradise.de/services-4-1"
+    }
+  },
+  "activity-035": {
+    "activity": {
+      "ar": "غوص بالمركب وعلى الشعاب القريبة وتأجير معدات.",
+      "en": "Boat dives, house-reef dives and equipment rental.",
+      "source": "https://blueaqua-gdc.com/en/prices/"
+    },
+    "duration": {
+      "ar": "رحلة يوم واحد لباقة الغوصتين بالمركب.",
+      "en": "Day trip for the two-boat-dive package.",
+      "source": "https://blueaqua-gdc.com/en/prices/"
+    },
+    "price": {
+      "ar": "٦٠ يورو لغوصتين بالمركب، قبل ٥ يورو للتصريح و٤ يورو للمحمية لكل غواص في اليوم. المعدات والإضافات بحساب منفصل.",
+      "en": "€60 for two boat dives, before €5 permit and €4 marine park fees per diver per day. Equipment and optional extras are separate.",
+      "source": "https://blueaqua-gdc.com/en/prices/"
+    }
+  },
+  "activity-036": {
+    "activity": {
+      "ar": "غوص وسنوركلينج بالقارب مع Blue Submarine في سفاجا",
+      "en": "Boat diving and snorkelling with Blue Submarine in Safaga",
+      "source": "https://www.bluesubmarine.it/images/pricelist-safaga.pdf"
+    },
+    "booking": "https://www.bluesubmarine.it/en/bluesubmarine-marsa-alam-4/diving-center-safaga.html",
+    "duration": {
+      "ar": "يوم كامل لرحلة السنوركلينج المذكورة.",
+      "en": "Full day for the listed snorkelling trip.",
+      "source": "https://www.bluesubmarine.it/images/pricelist-safaga.pdf"
+    },
+    "price": {
+      "ar": "قائمة المشغّل بتذكر ٣٣ يورو لرحلة سنوركلينج يوم كامل بدون معدات. اتأكد من السعر لتاريخ الزيارة.",
+      "en": "Operator PDF lists 33 EUR for a full-day snorkelling trip without equipment. Confirm the tariff for your dates.",
+      "source": "https://www.bluesubmarine.it/images/pricelist-safaga.pdf"
+    }
+  },
+  "activity-037": {
+    "activity": {
+      "ar": "مركز غوص في كلاوي",
+      "en": "Diving centre at Kalawy",
+      "source": "https://www.cdws.travel/members/maintenance-stations/safaga/magicdivers/2994"
+    }
+  },
+  "activity-038": {
+    "activity": {
+      "ar": "غوص وسنوركلينج من مركز الغوص في فندق Viva Blue",
+      "en": "Diving and snorkelling at the Viva Blue Hotel dive centre",
+      "source": "https://extradivers-worldwide.com/wp-content/uploads/2025/10/Extra-Divers-Info_-Aegypten_Sharm-El-Naga.pdf"
+    },
+    "duration": {
+      "ar": "المشغّل بيعرض رحلة زودياك نص يوم ورحلة قارب يوم كامل.",
+      "en": "Operator lists a half-day Zodiac trip and a full-day boat trip.",
+      "source": "https://extradivers-worldwide.com/inc/pdf.asp?PDFId=962"
+    },
+    "hours": {
+      "ar": "من ٨ صباحًا لـ٥ مساءً في يناير وفبراير. ومن ٨ صباحًا لـ٦ مساءً من مارس لديسمبر.",
+      "en": "08:00–17:00 in Jan–Feb. 08:00–18:00 in Mar–Dec.",
+      "source": "https://extradivers-worldwide.com/wp-content/uploads/2025/10/Extra-Divers-Info_-Aegypten_Sharm-El-Naga.pdf"
+    },
+    "price": {
+      "ar": "قائمة المشغّل المؤرخة يناير ٢٠٢٤ بتذكر ٢٩ يورو لغوصة في الشعاب القريبة قبل الإضافات. اتأكد من السعر الحالي.",
+      "en": "Operator’s tariff marked January 2024 lists 29 EUR for a house-reef dive before applicable extras. Confirm the latest rate.",
+      "source": "https://extradivers-worldwide.com/inc/pdf.asp?PDFId=962"
+    }
+  },
+  "activity-039": {
+    "activity": {
+      "ar": "غوص بالقارب مع مرشد",
+      "en": "Guided scuba diving by boat",
+      "source": "https://united-divers-egypt.com/en/nos-formules/"
+    },
+    "duration": {
+      "ar": "باقة ١٠ غوصات تمتد لخمسة أيام غوص.",
+      "en": "The 10-dive package takes five dive days.",
+      "source": "https://united-divers-egypt.com/en/nos-formules/"
+    }
+  },
+  "activity-040": {
+    "activity": {
+      "ar": "غوص في مركز ORCA Coral Garden",
+      "en": "Diving at ORCA Coral Garden",
+      "source": "https://www.orca-diveclubs.com/"
+    }
+  },
+  "activity-041": {
+    "activity": {
+      "ar": "غوص وباقات غوص وإقامة مع ORCA سفاجا.",
+      "en": "Diving and dive-and-stay packages at ORCA Safaga.",
+      "source": "https://www.orca-diveclubs.com/egypt/safaga"
+    },
+    "duration": {
+      "ar": "باقة الإقامة والغوص المذكورة بتشمل سبع ليالي.",
+      "en": "The listed dive-and-stay package includes seven nights.",
+      "source": "https://www.orca-diveclubs.com/egypt/safaga"
+    }
+  },
+  "activity-042": {
+    "activity": {
+      "ar": "مركز غوص مدرج على شارع الكورنيش في سفاجا.",
+      "en": "Scuba diving center listed on Corniche Street in Safaga.",
+      "source": "https://www.divenavigator.com/dive-centers/egypt/dive-top-diving-center"
+    },
+    "booking": "https://dive-top.com/"
+  },
+  "activity-043": {
+    "activity": {
+      "ar": "غوص بالمركب ورحلات سنوركلينج وكورسات غوص.",
+      "en": "Boat diving, snorkelling trips and diving courses.",
+      "source": "https://www.freedom-divers.de/en/prices/"
+    },
+    "booking": "https://www.freedom-divers.de/",
+    "duration": {
+      "ar": "يوم لغوصتين بالمركب أو نص يوم لباقة الغوصة الواحدة.",
+      "en": "A day for two boat dives or a half-day for the one-dive package.",
+      "source": "https://www.freedom-divers.de/en/prices/"
+    },
+    "price": {
+      "ar": "٦٥ يورو لغوصتين بالمركب، زائد ٧ يورو ضريبة بحرية حسب المصدر. الغدا والمشروبات بحساب منفصل.",
+      "en": "€65 for two boat dives, plus the listed €7 marine tax. Lunch and drinks cost extra.",
+      "source": "https://www.freedom-divers.de/en/prices/"
+    }
+  },
+  "activity-044": {
+    "activity": {
+      "ar": "غوص بالمركب وتأجير معدات مع Ducks Safaga.",
+      "en": "Boat diving and equipment rental with Ducks Safaga.",
+      "source": "https://www.ducks-safaga.com/price-list/"
+    },
+    "duration": {
+      "ar": "يوم كامل لعرض الغوصتين بالقارب.",
+      "en": "Full day for the two-dive boat offer.",
+      "source": "https://www.ducks-safaga.com/price-list/"
+    }
+  },
+  "activity-045": {
+    "activity": {
+      "ar": "غوص وسنوركلينج بالقارب مع Nemo",
+      "en": "Boat diving and snorkelling with Nemo",
+      "source": "https://www.nemodive.com/rates/rates-boat-dive-packages/?lang=en"
+    },
+    "duration": {
+      "ar": "يوم أو يومين، غوصتين بالقارب كل يوم.",
+      "en": "One or two days, two boat dives per day.",
+      "source": "https://www.nemodive.com/rates/rates-boat-dive-packages/?lang=en"
+    },
+    "price": {
+      "ar": "باقة القارب ليوم أو يومين بـ٦٩ يورو للشخص في اليوم مع الإقامة بفندق Nemo، والرسوم الإضافية حسب الشروط.",
+      "en": "The 1–2 day boat package lists 69 EUR per person per day with a Nemo hotel stay, plus applicable fees.",
+      "source": "https://www.nemodive.com/rates/rates-boat-dive-packages/?lang=en"
+    }
+  },
+  "activity-046": {
+    "activity": {
+      "ar": "جزيرة طبيعية قبالة سفاجا. مفيش خدمة زيارة مؤكّدة عند النقطة دي.",
+      "en": "Natural island off Safaga. No dedicated visitor service is confirmed for this point.",
+      "source": "https://msi.nga.mil/api/publications/download?key=16694491%2FSFH00000%2FPub172bk.pdf"
+    },
+    "category": {
+      "ar": "جزيرة بحرية",
+      "en": "Offshore island",
+      "source": "https://msi.nga.mil/api/publications/download?key=16694491%2FSFH00000%2FPub172bk.pdf"
+    }
+  },
+  "activity-047": {
+    "activity": {
+      "ar": "موقع غوص عند جزيرة طوبيا",
+      "en": "Dive site at Tobia Island",
+      "source": "https://www.cdws.travel/divesites"
+    }
+  },
+  "activity-048": {
+    "activity": {
+      "ar": "موئل لأشجار المانجروف جنوب سفاجا",
+      "en": "Mangrove habitat south of Safaga",
+      "source": "https://archive.iwlearn.org/persga.org/Files_/Publications/Technical/TS/TS11_Status_of_Mangroves_in_RSGA.pdf"
+    }
+  },
+  "hotel-002": {
+    "activity": {
+      "ar": "إقامة في منتجع شاطئي، مسابح وسبا",
+      "en": "Beach resort accommodation, pools and spa",
+      "source": "https://hrewards.com/en/steigenberger-resort-ras-soma-safaga"
+    },
+    "booking": "https://hrewards.com/en/steigenberger-resort-ras-soma-safaga"
+  },
+  "hotel-003": {
+    "activity": {
+      "ar": "إقامة في المنتجع وأكوا بارك",
+      "en": "Resort accommodation and waterpark",
+      "source": "https://www.amarinagroup.com/amarina-hotels-resorts/amarina-abu-soma-resort"
+    },
+    "booking": "https://www.amarinagroup.com/amarina-hotels-resorts/amarina-abu-soma-resort",
+    "price": {
+      "ar": "المشغّل يعلن عن عروض إقامة شاملة محددة تبدأ من ٢٥٠ دولارًا لليلة. راجع السعر لتواريخ حجزك.",
+      "en": "Operator advertises selected all-inclusive offers from 250 USD per night. Confirm for your dates.",
+      "source": "https://www.amarinagroup.com/special-offers/amarina-abu-soma-resort"
+    }
+  },
+  "hotel-004": {
+    "activity": {
+      "ar": "إقامة، جولف وسبا ثالاسو",
+      "en": "Resort stay, golf and thalassotherapy spa",
+      "source": "https://thecascadeshotel.com/"
+    },
+    "booking": "https://thecascadeshotel.com/"
+  },
+  "hotel-005": {
+    "activity": {
+      "ar": "إقامة شاطئية وأنشطة مائية",
+      "en": "Beach resort stay and water recreation",
+      "source": "https://sevenseasresorts.com/seven-seas-jolie-bay"
+    },
+    "booking": "https://sevenseasresorts.com/seven-seas-jolie-bay"
+  },
+  "hotel-006": {
+    "activity": {
+      "ar": "إقامة بمنتجع مع أنشطة ورياضات مائية",
+      "en": "Resort stay with activities and water sports",
+      "source": "https://www.magiclife.com/en/en/resort-holiday/egypt/hurghada/resort-details/"
+    },
+    "booking": "https://www.magiclife.com/en/en/resort-holiday/egypt/hurghada/resort-details/"
+  },
+  "hotel-007": {
+    "activity": {
+      "ar": "إقامة على الشاطئ وسنوركلينج وأكوا بارك",
+      "en": "Beach resort, snorkelling and waterpark",
+      "source": "https://www.sentido.com/en/Sentido-Naga-Bay.html"
+    },
+    "booking": "https://www.sentido.com/en/Sentido-Naga-Bay.html"
+  },
+  "hotel-008": {
+    "activity": {
+      "ar": "منتجع شاطئي فيه تمارين مائية وكرة مائية وعروض بالليل.",
+      "en": "Beach resort with water aerobics, water polo and evening entertainment.",
+      "source": "https://wa-uploads.profitroom.com/amarinahotels/17397957462442_Coral%20Sun%20Beach_Fact%20Sheet%20%20All%20Inclusive%20info%20with%20room%20size.pdf"
+    },
+    "booking": "https://www.booking.com/hotel/eg/coral-sun-beach-safaga1.html",
+    "locationNote": {
+      "ar": "المنتجع في خليج جاسوس على بعد حوالي ٢٢ كم من وسط سفاجا حسب ملف المنتجع. راجع اللوكيشن من رابط المكان قبل التحرك.",
+      "en": "The factsheet places the resort in Gassous Bay, about 22 km from central Safaga. Check the venue listing before travelling.",
+      "source": "https://wa-uploads.profitroom.com/amarinahotels/17397957462442_Coral%20Sun%20Beach_Fact%20Sheet%20%20All%20Inclusive%20info%20with%20room%20size.pdf"
+    }
+  },
+  "hotel-009": {
+    "activity": {
+      "ar": "إقامة في منتجع شمس سفاجا",
+      "en": "Resort stay at Shams Safaga",
+      "source": "https://shamshotels.com/"
+    },
+    "booking": "https://shamshotels.com/shams-safaga/rooms/"
+  },
+  "hotel-010": {
+    "activity": {
+      "ar": "إقامة في منتجع شاطئي",
+      "en": "Beach resort accommodation",
+      "source": "https://menaville-safaga.com/accommodations/"
+    },
+    "booking": "https://menaville-safaga.com/accommodations/"
+  },
+  "hotel-011": {
+    "activity": {
+      "ar": "بنجالوهات على الشاطئ مع غوص وسنوركلينج على الشعاب القريبة.",
+      "en": "Beach bungalows with access to the house reef, diving and snorkelling.",
+      "source": "https://www.orca-diveclubs.com/egypt/coral-garden?v=2"
+    },
+    "booking": "https://www.orca-diveclubs.com/egypt/coral-garden?v=2"
+  },
+  "hotel-012": {
+    "activity": {
+      "ar": "إقامة في منتجع شمس بريستيج",
+      "en": "Resort stay at Shams Prestige",
+      "source": "https://shamshotels.com/"
+    },
+    "booking": "https://shamshotels.com/"
+  },
+  "hotel-013": {
+    "activity": {
+      "ar": "إقامة وغوص في شرم النجا",
+      "en": "Resort stay and diving in Sharm El Naga",
+      "source": "https://www.vivablue-redsea.com/"
+    },
+    "booking": "https://www.vivablue-redsea.com/"
+  },
+  "hotel-014": {
+    "activity": {
+      "ar": "إقامة في المنتجع وغوص وأكوا بارك",
+      "en": "Resort accommodation, diving and waterpark",
+      "source": "https://www.aldiana.com/en/clubs/naga-bay"
+    },
+    "booking": "https://www.aldiana.com/en/clubs/naga-bay"
+  },
+  "hotel-015": {
+    "activity": {
+      "ar": "إقامة في منتجع شاطئي",
+      "en": "Beach resort stay",
+      "source": "https://shamshotels.com/imperial-shams/"
+    },
+    "booking": "https://shamshotels.com/imperial-shams/"
+  },
+  "hotel-016": {
+    "activity": {
+      "ar": "إقامة في منتجع شاطئي في أبو سوما.",
+      "en": "Beach resort accommodation at Abu Soma.",
+      "source": "https://beachsafari.com/hubfs/Factsheets%20Ed.%2017.10.2025/Paradise%20Beach%20Resort_Fact%20Sheet_Ed.%2017/10/2025.pdf?hsLang=en"
+    }
+  },
+  "hotel-017": {
+    "activity": {
+      "ar": "إقامة ورياضات مائية",
+      "en": "Resort accommodation and water sports",
+      "source": "https://shamshotels.com/"
+    },
+    "booking": "https://shamshotels.com/"
+  },
+  "hotel-018": {
+    "activity": {
+      "ar": "إقامة في منتجع شاطئي",
+      "en": "Beach resort accommodation",
+      "source": "https://www.palmroyaleresort.com/"
+    },
+    "booking": "https://www.palmroyaleresort.com/"
+  },
+  "hotel-019": {
+    "activity": {
+      "ar": "منتجع شاطئي فيه أكوا بارك وغرف ومطاعم.",
+      "en": "Beach resort with an aqua park, rooms and restaurants.",
+      "source": "https://amwajbeachclub.com/"
+    },
+    "booking": "https://amwajbeachclub.com/",
+    "hours": {
+      "ar": "تسجيل الوصول ٣ عصرًا والمغادرة ١٢ ظهرًا.",
+      "en": "Check-in 15:00 and check-out 12:00.",
+      "source": "https://amwajbeachclub.com/"
+    }
+  },
+  "hotel-020": {
+    "activity": {
+      "ar": "إقامة فندقية في سفاجا",
+      "en": "Hotel accommodation in Safaga",
+      "source": "https://hotel-alibaba.com/en_GB"
+    },
+    "booking": "https://hotel-alibaba.com/en_GB"
+  },
+  "hotel-021": {
+    "activity": {
+      "ar": "إقامة على الشاطئ وغوص ورياضات مائية",
+      "en": "Beach resort, diving and water sports",
+      "source": "https://lotusbay.com/en"
+    },
+    "booking": "https://lotusbay.com/en"
+  },
+  "hotel-022": {
+    "activity": {
+      "ar": "إقامة في منتجع شاطئي",
+      "en": "Beach resort accommodation",
+      "source": "https://www.palmroyaleresort.com/"
+    },
+    "booking": "https://www.palmroyaleresort.com/"
+  },
+  "hotel-023": {
+    "activity": {
+      "ar": "إقامة فندقية مدرجة عند مشغّل الغوص المحلي.",
+      "en": "Hotel accommodation listed by the local diving operator.",
+      "source": "https://www.freedom-divers.de/en/hotels/toubia-safaga"
+    }
+  },
+  "hotel-024": {
+    "activity": {
+      "ar": "إقامة ومطعم مرتبطان بمركز Ducks Safaga",
+      "en": "Accommodation and dining associated with Ducks Safaga",
+      "source": "https://www.ducks-safaga.com/en/home"
+    }
+  },
+  "hotel-025": {
+    "activity": {
+      "ar": "إقامة فندقية ومركز غوص",
+      "en": "Hotel accommodation and diving centre",
+      "source": "https://www.nemodive.com/?lang=en"
+    },
+    "booking": "https://www.nemodive.com/?lang=en",
+    "hours": {
+      "ar": "الغرف متاحة من ٢ ظهرًا يوم الوصول.",
+      "en": "Rooms available from 14:00 on the arrival day.",
+      "source": "https://www.nemodive.com/wp-content/uploads/2025/01/a-booking-conditions-fb-en.pdf"
+    }
+  },
+  "hotel-026": {
+    "activity": {
+      "ar": "إقامة فندقية في سفاجا.",
+      "en": "Hotel accommodation in Safaga.",
+      "source": "https://www.booking.com/hotel/eg/el-jawhara-inn-safaga1.html"
+    },
+    "booking": "https://www.booking.com/hotel/eg/el-jawhara-inn-safaga1.html"
+  },
+  "hotel-027": {
+    "activity": {
+      "ar": "غرف ضيافة ومطعم وغوص ورحلات.",
+      "en": "Guest rooms, a restaurant, diving and outings.",
+      "source": "https://panorama-safaga.com/"
+    },
+    "booking": "https://panorama-safaga.com/guesthouse-rooms/",
+    "category": {
+      "ar": "بيت ضيافة فيه مطعم",
+      "en": "Guesthouse with restaurant",
+      "source": "https://panorama-safaga.com/"
+    },
+    "price": {
+      "ar": "صفحة الغرف بتعرض ٢٦ يورو لليلة في غرفة فردية مع الفطار، أو ٢٣ يورو للشخص في الليلة في غرفة مزدوجة. أكّد السعر قبل الحجز.",
+      "en": "Published room page: €26 per night for a single with breakfast, or €23 per person per night in a double. Confirm before booking.",
+      "source": "https://panorama-safaga.com/guesthouse-rooms/"
+    }
+  },
+  "hotel-028": {
+    "activity": {
+      "ar": "إقامة للضيوف اللي بيمارسوا الكايت سيرف في سفاجا.",
+      "en": "Kitesurfing guest accommodation in Safaga.",
+      "source": "https://www.ghostbaykite.com/ghostbaykite/kitevilla"
+    },
+    "booking": "https://www.ghostbaykite.com/ghostbaykite/kitevilla",
+    "category": {
+      "ar": "فيلا ضيافة",
+      "en": "Guest villa",
+      "source": "https://www.ghostbaykite.com/ghostbaykite/kitevilla"
+    }
+  },
+  "hotel-029": {
+    "activity": {
+      "ar": "إقامة في لودج شاطئي وسبا",
+      "en": "Beach lodge accommodation and spa",
+      "source": "https://www.lagoonie.tours/lagoonie-lodge.html"
+    },
+    "booking": "https://www.lagoonie.tours/lagoonie-lodge.html"
+  },
+  "hotel-030": {
+    "activity": {
+      "ar": "مدرسة وموقع للكايت سيرف في سفاجا. اسأل المكان لو حجز الإقامة متاح حاليًا.",
+      "en": "Kitesurfing school and spot in Safaga. Ask the venue whether it currently takes room bookings.",
+      "source": "https://www.kitesurfing.it/scuolekite/power-zone/"
+    },
+    "category": {
+      "ar": "موقع كايت سيرف مسجّل كإقامة في الملف",
+      "en": "Kitesurfing spot listed as accommodation in the workbook",
+      "source": "https://www.kitesurfing.it/scuolekite/power-zone/"
+    },
+    "duration": {
+      "ar": "مدة الدرس حسب الباقة. لو فيه إقامة، أكّد مدتها مع المكان.",
+      "en": "Lesson length depends on the package. Confirm stay length if accommodation is available.",
+      "source": "https://www.kitesurfing.it/scuolekite/power-zone/"
+    }
+  },
+  "hotel-031": {
+    "activity": {
+      "ar": "إقامة فندقية في سفاجا",
+      "en": "Hotel accommodation in Safaga",
+      "source": "https://hotel-alibaba.com/en_GB"
+    },
+    "booking": "https://hotel-alibaba.com/en_GB"
+  },
+  "hotel-032": {
+    "activity": {
+      "ar": "إقامة في بيت شباب في سفاجا.",
+      "en": "Hostel accommodation in Safaga.",
+      "source": "https://www.trivago.com/en-US/oar/hostel-spring-house-safaga?search=100-42809602"
+    },
+    "booking": "https://www.trivago.com/en-US/oar/hostel-spring-house-safaga?search=100-42809602",
+    "category": {
+      "ar": "بيت شباب مدرج",
+      "en": "Hostel listing",
+      "source": "https://www.trivago.com/en-US/oar/hostel-spring-house-safaga?search=100-42809602"
+    }
+  },
+  "hotel-033": {
+    "activity": {
+      "ar": "شقق للإقامة مدرجة في سفاجا. أكّد التوافر الحالي مع المكان.",
+      "en": "Apartment accommodation listed in Safaga. Confirm current availability with the property.",
+      "source": "https://www.tripadvisor.in/Hotel_Review-g297553-d34391447-Reviews-Cozy_resort_by_the_sea-Safaga_Red_Sea_and_Sinai.html"
+    },
+    "category": {
+      "ar": "شقق مدرجة للإقامة",
+      "en": "Apartment accommodation listing",
+      "source": "https://www.tripadvisor.in/Hotel_Review-g297553-d34391447-Reviews-Cozy_resort_by_the_sea-Safaga_Red_Sea_and_Sinai.html"
+    }
+  },
+  "hotel-034": {
+    "activity": {
+      "ar": "إقامة في فندق صن بيتش سفاجا.",
+      "en": "Hotel accommodation listed as Sun Beach Hotel Safaga.",
+      "source": "https://www.booking.com/hotel/eg/sun-beach-safaga.ar.html"
+    },
+    "booking": "https://www.booking.com/hotel/eg/sun-beach-safaga.ar.html"
+  },
+  "hotel-035": {
+    "activity": {
+      "ar": "شقق فندقية وأجنحة.",
+      "en": "Hotel apartments and suites.",
+      "source": "https://mirage-eg.com/en/project/safaga-hotel/"
+    },
+    "booking": "https://mirage-eg.com/en/project/safaga-hotel/",
+    "category": {
+      "ar": "شقق فندقية وأجنحة",
+      "en": "Hotel apartments and suites",
+      "source": "https://mirage-eg.com/en/project/safaga-hotel/"
+    }
+  },
+  "hotel-036": {
+    "activity": {
+      "ar": "إقامة وشاطئ. United Divers بتحدد فندق Dolphin كمقر لها.",
+      "en": "Accommodation and beach access; United Divers identifies Dolphin Hotel as its base.",
+      "source": "https://united-divers-egypt.com/en/informations-utiles/"
+    }
+  },
+  "hotel-037": {
+    "activity": {
+      "ar": "إقامة في شقق مستقلة.",
+      "en": "Self-contained apartment accommodation.",
+      "source": "https://www.booking.com/hotel/eg/the-palace-house.he.html"
+    },
+    "booking": "https://www.booking.com/hotel/eg/the-palace-house.he.html",
+    "category": {
+      "ar": "شقق للإقامة",
+      "en": "Holiday apartments",
+      "source": "https://www.booking.com/hotel/eg/the-palace-house.he.html"
+    }
+  },
+  "hotel-038": {
+    "activity": {
+      "ar": "إقامة وأكوا بارك في الأحياء بالغردقة",
+      "en": "Resort stay and aquapark in El Ahyaa, Hurghada",
+      "source": "https://www.hawaiiresorts-eg.com/indexRiviera.html"
+    },
+    "booking": "https://www.hawaiiresorts-eg.com/indexRiviera.html"
+  },
+  "hotel-039": {
+    "activity": {
+      "ar": "إقامة للإيجار مدرجة عند الكيلو ٨ في سفاجا.",
+      "en": "Rental accommodation listed at Kilo 8 in Safaga.",
+      "source": "https://www.bedroomvillas.com/property/safaga-house-1-kilo-8-next-to-the-tourist-police/AB-37717845"
+    },
+    "category": {
+      "ar": "وحدة إقامة للإيجار",
+      "en": "Rental accommodation listing",
+      "source": "https://www.bedroomvillas.com/property/safaga-house-1-kilo-8-next-to-the-tourist-police/AB-37717845"
+    }
+  },
+  "hotel-040": {
+    "activity": {
+      "ar": "إقامة فندقية. الفندق والشقق ليهم صفحات حجز منفصلة.",
+      "en": "Hotel accommodation. The listings for the hotel and the apartments have separate pages.",
+      "source": "https://www.booking.com/hotel/eg/l-39-oasis-de-safaga.html"
+    },
+    "booking": "https://www.booking.com/hotel/eg/l-39-oasis-de-safaga.html"
+  },
+  "hotel-041": {
+    "activity": {
+      "ar": "مشغّل إيجارات عطلات عنده أكتر من وحدة",
+      "en": "Vacation-rental operator with multiple properties",
+      "source": "https://seascapestays.com/"
+    },
+    "booking": "https://seascapestays.com/",
+    "category": {
+      "ar": "مشغّل إيجارات عطلات",
+      "en": "Holiday rental operator",
+      "source": "https://seascapestays.com/"
+    },
+    "locationNote": {
+      "ar": "اختار وحدة بعينها عشان تعرف موقعها. علامة الأطلس نقطة مرجعية لسجل المشغّل.",
+      "en": "Select an individual rental for its location. The atlas pin is a source reference for the operator record.",
+      "source": "https://seascapestays.com/"
+    }
+  },
+  "hotel-042": {
+    "activity": {
+      "ar": "فيلا للإيجار بغرفتي نوم في وادي جبال، سوما باي.",
+      "en": "Two-bedroom holiday villa in Wadi Jebal, Soma Bay.",
+      "source": "https://www.vrbo.com/2592393"
+    },
+    "booking": "https://www.vrbo.com/2592393",
+    "category": {
+      "ar": "فيلا للإيجار",
+      "en": "Holiday villa",
+      "source": "https://www.vrbo.com/2592393"
+    }
+  },
+  "hotel-043": {
+    "activity": {
+      "ar": "فندق مدرج على طريق الغردقة–سفاجا وفيه حمام سباحة ومطعم.",
+      "en": "Hotel listing on Hurghada–Safaga Road with a pool and restaurant.",
+      "source": "https://hassany.sleepzon.com/"
+    },
+    "booking": "https://hassany.sleepzon.com/"
+  },
+  "hotel-044": {
+    "activity": {
+      "ar": "إقامة فندقية مدرجة في الغردقة.",
+      "en": "Hotel accommodation listed in Hurghada.",
+      "source": "https://www.booking.com/hotel/eg/hrg-best.ar.html"
+    },
+    "booking": "https://www.booking.com/hotel/eg/hrg-best.ar.html",
+    "locationNote": {
+      "ar": "صفحة الحجز بتدرج المكان في الغردقة. أكّد اللوكيشن مع الفندق قبل التحرك.",
+      "en": "The booking page lists the property in Hurghada. Confirm the point with the property before travelling.",
+      "source": "https://www.booking.com/hotel/eg/hrg-best.ar.html"
+    }
+  },
+  "hotel-045": {
+    "activity": {
+      "ar": "إقامة ومطعم مرتبطان بمركز Ducks Safaga",
+      "en": "Accommodation and dining associated with Ducks Safaga",
+      "source": "https://www.ducks-safaga.com/en/home"
+    }
+  },
+  "hotel-046": {
+    "activity": {
+      "ar": "مكان إقامة مدرج في سفاجا. أكّد إنه شغال قبل ما تروح.",
+      "en": "Lodge listed in Safaga. Confirm current operations before travelling.",
+      "source": "https://www.tripadvisor.com/Hotel_Review-g297553-d3842287-Reviews-Al_Remal_Port_Hotel-Safaga_Red_Sea_and_Sinai.html"
+    }
+  },
+  "hotel-047": {
+    "activity": {
+      "ar": "إقامة ومرافق شاطئية في شمال الغردقة",
+      "en": "Resort accommodation and beach facilities in North Hurghada",
+      "source": "https://selenabay.com/home/"
+    },
+    "booking": "https://selenabay.com/home/"
+  },
+  "hotel-048": {
+    "activity": {
+      "ar": "بيت ضيافة مدرج على طريق سفاجا–القصير.",
+      "en": "Guesthouse listing on the Safaga–Al Quseir road.",
+      "source": "https://www.getaroom.co.uk/safaga/mo-asha.htm"
+    },
+    "category": {
+      "ar": "بيت ضيافة مدرج",
+      "en": "Guesthouse listing",
+      "source": "https://www.getaroom.co.uk/safaga/mo-asha.htm"
+    }
+  },
+  "hotel-049": {
+    "activity": {
+      "ar": "فيلا للإيجار بغرفتي نوم في وادي جبال، سوما باي.",
+      "en": "Two-bedroom holiday villa in Wadi Jebal, Soma Bay.",
+      "source": "https://www.google.com/travel/hotels/entity/CiQI2Jf-j-mipPjpARDv_LHI54-a2QoaDS9nLzExeXdmN3p6Y2QQAg"
+    },
+    "booking": "https://www.google.com/travel/hotels/entity/CiQI2Jf-j-mipPjpARDv_LHI54-a2QoaDS9nLzExeXdmN3p6Y2QQAg",
+    "category": {
+      "ar": "فيلا للإيجار",
+      "en": "Holiday villa",
+      "source": "https://www.google.com/travel/hotels/entity/CiQI2Jf-j-mipPjpARDv_LHI54-a2QoaDS9nLzExeXdmN3p6Y2QQAg"
+    }
+  },
+  "hotel-051": {
+    "activity": {
+      "ar": "إقامة في شقق فيها حمام سباحة خارجي.",
+      "en": "Apartment accommodation with an outdoor pool.",
+      "source": "https://www.expedia.com/Hurghada-Hotels-LOasis-De-Safaga-Apartments.h49304122.Hotel-Information"
+    },
+    "booking": "https://www.expedia.com/Hurghada-Hotels-LOasis-De-Safaga-Apartments.h49304122.Hotel-Information",
+    "category": {
+      "ar": "شقق فندقية",
+      "en": "Serviced apartments",
+      "source": "https://www.expedia.com/Hurghada-Hotels-LOasis-De-Safaga-Apartments.h49304122.Hotel-Information"
+    }
+  },
+  "osm-node-10262393523": {
+    "activity": {
+      "ar": "أكل في مطعم الكرنك",
+      "en": "Restaurant dining",
+      "source": "https://www.openstreetmap.org/node/10262393523"
+    }
+  },
+  "osm-node-13083912855": {
+    "activity": {
+      "ar": "خدمات مستشفى في الغردقة",
+      "en": "Hospital services in Hurghada",
+      "source": "https://alhayahospital.com/"
+    }
+  },
+  "osm-node-13337991485": {
+    "activity": {
+      "ar": "خدمات المرور حسب تعريف السجل على الخريطة",
+      "en": "Traffic administration services as listed in the map data",
+      "source": "https://www.openstreetmap.org/node/13337991485"
+    }
+  },
+  "osm-node-2551336812": {
+    "activity": {
+      "en": "Mapped roadside stop for a travel break.",
+      "ar": "مكان للتوقّف والاستراحة على الطريق.",
+      "source": "https://www.openstreetmap.org/node/2551336812"
+    }
+  },
+  "osm-node-311399153": {
+    "activity": {
+      "ar": "مرسى يخوت في سوما باي",
+      "en": "Yacht marina at Soma Bay",
+      "source": "https://www.mts.gov.eg/en/port/%D9%85%D8%A7%D8%B1%D9%8A%D9%86%D8%A7-%D8%B3%D9%88%D9%85%D9%87_%D8%A8%D8%A7%D9%8A"
+    }
+  },
+  "osm-node-4487345085": {
+    "activity": {
+      "ar": "خدمة مقهى حسب الخريطة",
+      "en": "Café service as mapped",
+      "source": "https://www.openstreetmap.org/node/4487345085"
+    }
+  },
+  "osm-node-4494501140": {
+    "activity": {
+      "ar": "مطعم فول وفلافل",
+      "en": "Foul and falafel restaurant",
+      "source": "https://www.openstreetmap.org/node/4494501140"
+    }
+  },
+  "osm-node-5585396122": {
+    "activity": {
+      "ar": "مقهى ومشروبات",
+      "en": "Coffee shop",
+      "source": "https://www.openstreetmap.org/node/5585396122"
+    }
+  },
+  "osm-node-6135167785": {
+    "activity": {
+      "ar": "انطلاق ميكروباصات النقل المحلي",
+      "en": "Local minibus departures",
+      "source": "https://www.openstreetmap.org/node/6135167785"
+    }
+  },
+  "osm-node-7231097549": {
+    "activity": {
+      "ar": "محطة عبّارات للانتقال بحرًا",
+      "en": "Ferry terminal for sea crossings",
+      "source": "https://www.openstreetmap.org/node/7231097549"
+    }
+  },
+  "osm-node-975338185": {
+    "activity": {
+      "ar": "تموين الوقود في محطة Mobil",
+      "en": "Fuel refilling at Mobil",
+      "source": "https://www.openstreetmap.org/node/975338185"
+    },
+    "hours": {
+      "ar": "OpenStreetMap مسجّل من ٨ صباحًا لـ٧ مساءً يوميًا. اتأكد قبل الزيارة.",
+      "en": "OSM lists 08:00–19:00 daily. Confirm before visiting.",
+      "source": "https://www.openstreetmap.org/node/975338185"
+    }
+  },
+  "osm-node-975350769": {
+    "activity": {
+      "ar": "تموين الوقود في محطة Total",
+      "en": "Fuel refilling at Total",
+      "source": "https://www.openstreetmap.org/node/975350769"
+    }
+  },
+  "osm-way-131285288": {
+    "activity": {
+      "ar": "صيدلية مسجّلة على الخريطة في كلاوي",
+      "en": "Pharmacy mapped at Kalawy",
+      "source": "https://www.openstreetmap.org/way/131285288"
+    }
+  },
+  "osm-way-171487925": {
+    "activity": {
+      "ar": "مستشفى عام في الغردقة",
+      "en": "General hospital in Hurghada",
+      "source": "https://www.openstreetmap.org/way/171487925"
+    }
+  },
+  "osm-way-200782028": {
+    "activity": {
+      "ar": "مقهى حسب الخريطة. تشغيله حاليًا مش مؤكّد.",
+      "en": "Café as mapped; current operation has not been confirmed.",
+      "source": "https://www.openstreetmap.org/way/200782028"
+    }
+  },
+  "rest-qased-karim": {
+    "activity": {
+      "en": "Roadside cafeteria for meals and drinks.",
+      "ar": "كافتيريا على الطريق للوجبات والمشروبات.",
+      "source": "https://www.google.com/maps/place?q=place_id:ChIJk7r6wUFzTRQRqCLy9umsnZ0"
+    },
+    "hours": {
+      "en": "Google Maps lists it as open 24 hours.",
+      "ar": "مدرجة على Google Maps كمفتوحة ٢٤ ساعة.",
+      "source": "https://www.google.com/maps/place?q=place_id:ChIJk7r6wUFzTRQRqCLy9umsnZ0"
+    }
+  },
+  "rest-rast4": {
+    "activity": {
+      "en": "Roadside restaurant and travel stop.",
+      "ar": "مطعم واستراحة للمسافرين على الطريق.",
+      "source": "https://www.google.com/maps/place?q=place_id:ChIJC6I6ueW7TRQRqZ1JncojfeQ"
+    }
+  },
+  "safaga-central-hospital": {
+    "activity": {
+      "ar": "خدمات المستشفى العام في سفاجا",
+      "en": "Public hospital services in Safaga",
+      "source": "https://de.wikivoyage.org/wiki/Saf%C4%81g%C4%81#Gesundheit"
+    }
+  },
+  "safaga-deco-world": {
+    "activity": {
+      "ar": "منشأة لطب الغوص والعلاج بالضغط العالي",
+      "en": "Diving medicine and hyperbaric facility",
+      "source": "https://cdws.travel/medical-facilities/safaga/10"
+    }
+  }
+}

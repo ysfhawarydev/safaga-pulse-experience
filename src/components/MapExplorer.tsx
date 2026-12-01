@@ -1,3 +1,4 @@
+import { translate } from '../locales';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Crosshair, Layers3, ListFilter, Map as MapIcon, Maximize, Mountain, Ruler, Satellite } from 'lucide-react';
 import { Map, NavigationControl, GeolocateControl, ScaleControl, type GeoJSONSource } from '../lib/maplibre';
@@ -46,7 +47,7 @@ export function MapExplorer({ lang, active, sheet, sheetOpen, visible, filtered,
   onSelect, onMapOrigin, origin, radius, directory, roadPath, showDirectLine, fitRequest }: Props) {
   const ui = t(lang);
   const ar = lang === 'ar';
-  const l = (en: string, arabic: string) => ar ? arabic : en;
+  const l = (en: string, arabic: string) => translate(lang, en, arabic);
   const container = useRef<HTMLDivElement>(null);
   const status = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map | null>(null);

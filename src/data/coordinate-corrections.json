@@ -152,5 +152,159 @@
       "en": "The workbook shares one offshore pin across separate hotels. The mapped location and resort operator identify Riviera Aqua Park Resort, El Ahyaa at its own site.",
       "ar": "يستخدم ملف المصدر نقطة بحرية واحدة لفنادق مختلفة. تحدد الخريطة وبيانات المنتجع موقع ريفيرا أكوا بارك، الأحياء بشكل مستقل."
     }
+  },
+  {
+    "uid": "activity-013",
+    "original": [
+      33.8996,
+      26.9886
+    ],
+    "point": [
+      33.8521691,
+      26.9909985
+    ],
+    "date": "2026-11-30",
+    "source": "https://www.openstreetmap.org/node/7245471497",
+    "corroboration": "https://www.dolphinworldegypt.com/faqs",
+    "reason": {
+      "en": "The named OpenStreetMap attraction and operator directions place the venue by Mini Egypt in Makadi. The workbook coordinates were the map viewport center.",
+      "ar": "معلم OpenStreetMap واتجاهات المشغّل بيحددوا المكان جنب Mini Egypt في مكادي. نقطة الملف كانت مركز عرض الخريطة."
+    },
+    "accuracy": {
+      "en": "Mapped venue point. Entrance and survey accuracy are unverified.",
+      "ar": "موضع المكان على الخريطة. لم تُراجع دقة المسح أو إحداثيات المدخل."
+    }
+  },
+  {
+    "uid": "hotel-013",
+    "original": [
+      33.9384,
+      26.7633
+    ],
+    "point": [
+      33.9614555,
+      26.9029687
+    ],
+    "date": "2026-11-30",
+    "source": "https://www.openstreetmap.org/way/482006026",
+    "corroboration": "https://www.vivablue-redsea.com/files/kiteHouse-factSheet.pdf",
+    "reason": {
+      "en": "The mapped and operator-identified Viva Blue resort is in Sharm El Naga, away from the workbook pin.",
+      "ar": "المنتجع موجود في شرم النجا حسب الخريطة وبيانات المشغّل، بعيد عن نقطة الملف."
+    },
+    "accuracy": {
+      "en": "Mapped venue point. Entrance and survey accuracy are unverified.",
+      "ar": "موضع المكان على الخريطة. لم تُراجع دقة المسح أو إحداثيات المدخل."
+    }
+  },
+  {
+    "uid": "hotel-047",
+    "original": [
+      33.944,
+      26.765
+    ],
+    "point": [
+      33.7105756,
+      27.3173674
+    ],
+    "date": "2026-11-30",
+    "source": "https://www.openstreetmap.org/way/761701735",
+    "corroboration": "https://selenabay.com/contact/",
+    "reason": {
+      "en": "The mapped Selena Bay property and its operator place the resort in North Hurghada, away from the shared workbook point in Safaga.",
+      "ar": "الخريطة وصفحة المشغّل بيحددوا المنتجع في شمال الغردقة، بعيد عن نقطة الملف المشتركة في سفاجا."
+    },
+    "accuracy": {
+      "en": "Mapped resort reference, not a verified entrance or activity launch point.",
+      "ar": "نقطة مرجعية للمنتجع. المدخل أو نقطة بداية النشاط غير مؤكّدة."
+    }
+  },
+  {
+    "uid": "activity-022",
+    "original": [
+      33.6591,
+      27.435
+    ],
+    "point": [
+      33.9421765,
+      26.8320546
+    ],
+    "date": "2026-11-30",
+    "source": "https://www.openstreetmap.org/way/99861820",
+    "corroboration": "https://somabay.element-watersports.com/",
+    "reason": {
+      "en": "Element identifies its Soma Bay operation inside Sentido Caribbean World. The pin uses the mapped resort reference, rather than the distant workbook point.",
+      "ar": "Element بتحدد نشاطها داخل منتجع Sentido Caribbean World في سوما باي. استخدمنا نقطة المنتجع المرجعية بدل نقطة الملف البعيدة."
+    },
+    "accuracy": {
+      "en": "Mapped resort reference, not a verified entrance or activity launch point.",
+      "ar": "نقطة مرجعية للمنتجع. المدخل أو نقطة بداية النشاط غير مؤكّدة."
+    }
+  },
+  {
+    "uid": "activity-014",
+    "original": [
+      33.93666,
+      26.82748
+    ],
+    "point": [
+      33.9380285,
+      26.8273863
+    ],
+    "date": "2026-11-30",
+    "source": "https://all.accor.com/hotel/B4M8/index.en.shtml",
+    "corroboration": "https://all.accor.com/hotel/B4M8/index.en.shtml",
+    "reason": {
+      "en": "Accor publishes the resort GPS and identifies Splash Mania as an on-site waterpark.",
+      "ar": "أكور ناشرة إحداثيات المنتجع وبتحدد إن أكوا بارك Splash Mania جواه."
+    },
+    "accuracy": {
+      "en": "Mapped resort reference, not a verified entrance or activity launch point.",
+      "ar": "نقطة مرجعية للمنتجع. المدخل أو نقطة بداية النشاط غير مؤكّدة."
+    }
+  },
+  {
+    "uid": "hotel-011",
+    "original": [
+      34.03047,
+      26.57352
+    ],
+    "point": [
+      34.030325,
+      26.572837
+    ],
+    "date": "2026-11-30",
+    "source": "https://www.google.com/maps/search/?api=1&query=26.572837%2C34.030325&query_place_id=Coral+Garden",
+    "corroboration": "https://www.orca-diveclubs.com/egypt/coral-garden?v=2",
+    "reason": {
+      "en": "The resort operator links to this position for Coral Garden in Gassous Bay. The workbook used the same point for Coral Sun Beach and Coral Garden.",
+      "ar": "موقع المشغّل بيربط بالموقع ده لكورال جاردن في خليج جاسوس. الملف كان حاطط كورال جاردن وكورال صن بيتش عند نفس النقطة."
+    },
+    "accuracy": {
+      "en": "Resort pin published by its operator. Entrance is unconfirmed.",
+      "ar": "علامة المنتجع المنشورة من المشغّل. المدخل الدقيق غير مؤكّد."
+    }
+  },
+  {
+    "uid": "activity-046",
+    "original": [
+      33.97992,
+      26.74134
+    ],
+    "point": [
+      33.987124,
+      26.745348
+    ],
+    "date": "2026-11-30",
+    "source": "https://www.geonames.org/search.html?country=EG&q=&startRow=2450",
+    "corroboration": "https://msi.nga.mil/api/publications/download?key=16694491%2FSFH00000%2FPub172bk.pdf",
+    "reason": {
+      "en": "GeoNames publishes a named island reference, corroborated by the regional sailing directions.",
+      "ar": "GeoNames ناشرة نقطة مرجعية باسم الجزيرة وده متوافق مع دليل الملاحة للمنطقة."
+    },
+    "accuracy": {
+      "en": "Island reference point. A landing point or visitor access is unconfirmed.",
+      "ar": "نقطة مرجعية للجزيرة. مكان النزول أو دخول الزوار غير مؤكّد."
+    }
   }
 ]

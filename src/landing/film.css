@@ -815,3 +815,10 @@ html:has(.film-tool[data-atlas]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .lc-world { display: none; }
 }
+
+.film-language-menu { position: relative; flex-shrink: 0; }
+.film-language-menu summary { display: flex; align-items: center; gap: .4rem; padding: .4rem; cursor: pointer; list-style: none; }
+.film-language-menu summary::-webkit-details-marker { display: none; }
+.film-language-menu ul { position: absolute; inset-block-start: 100%; inset-inline-end: 0; min-inline-size: 9rem; padding: .35rem; margin: .25rem 0 0; list-style: none; background: #173137; color: #fff; border-radius: .5rem; z-index: 5; }
+.film-language-menu a { display: block; padding: .4rem .6rem; color: inherit; text-decoration: none; border-radius: .3rem; }
+.film-language-menu a:hover, .film-language-menu a[aria-current="page"] { background: #355d61; }

@@ -1,3 +1,4 @@
+import { translate } from './locales';
 import { BrandLockup } from './brand';
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { ArrowUpLeft, ChevronDown, Compass, ExternalLink, Hotel, MapPin, Navigation, Star, Waves, X } from 'lucide-react';
@@ -5,7 +6,7 @@ import type { GroupFilter, Lang, Place } from './types';
 import { filterPlaces, findCoordinateNeighbors, googleMapsDirectionsUrl, googleMapsPlaceUrl, places } from './lib/places';
 import { groupLabels } from './lib/i18n';
 import { straightLineKm } from './lib/insights';
-import { displayName, locationCoords, urlSafe } from './lib/presentation';
+import { displayName, hasPlaceValue, locationCoords, urlSafe } from './lib/presentation';
 import { MapExplorer } from './components/MapExplorer';
 import { PlaceGallery, PlaceImage } from './components/CommonsImage';
 import { markerPhoto, mediaForPlace } from './lib/media';
@@ -15,17 +16,19 @@ import './atlas/workspace.css';
 import { MapSidebar } from './components/MapSidebar';
 import { CoordinateEvidence } from './components/CoordinateEvidence';
 import { applyCoordinateCorrection } from './data/corrections';
-import { NearbyPanel, PriceOffers } from './components/NearbyPanel';
+import { NearbyPanel } from './components/NearbyPanel';
+import { PlaceFacts } from './components/PlaceFacts';
 import osmFacilities from './data/safaga-facilities.json';
 import localFacilities from './data/local-facilities.json';
+import restStops from './data/rest-stops.json';
 import { facilityPlace, type Facility } from './data/facilities';
-import { normalizePlaces, publishedPrices } from './gis/catalog';
+import { normalizePlaces } from './gis/catalog';
 import { useRoadRouting } from './gis/roads/useRoadRouting';
 import { initial, transition, type Action, type Exploration } from './gis/exploration';
 import { plannerHref, readHotelQuotes } from './lib/planning';
 import { MedicalNotice, isMedicalFacility } from './components/MedicalNotice';
 
-const atlasPlaces = [...places.map(applyCoordinateCorrection), ...([...osmFacilities, ...localFacilities] as Facility[]).map(facilityPlace)];
+const atlasPlaces = [...places.map(applyCoordinateCorrection), ...([...osmFacilities, ...localFacilities, ...restStops] as Facility[]).map(facilityPlace)];
 const sourceByUid = new Map(atlasPlaces.map(place => [place.properties.uid, place]));
 
 function open(place: Place) {
@@ -80,16 +83,16 @@ function ReviewPanel({ place, lang }: { place: Place; lang: Lang }) {
   const cards = [
     {
       title: 'Google Maps',
-      text: lang === 'ar' ? 'استعرض Reviews واتجاهات المكان مباشرة.' : 'Open public reviews and directions.',
+      text: translate(lang, 'Open public reviews and directions.', 'استعرض Reviews واتجاهات المكان مباشرة.'),
       href: googleReviewSearchUrl(place),
     },
     {
       title: 'Tripadvisor',
-      text: lang === 'ar' ? 'شاهد آراء المسافرين وما يهمهم قبل الزيارة.' : 'Browse traveler feedback and place context.',
+      text: translate(lang, 'Browse traveler feedback and place context.', 'شاهد آراء المسافرين وما يهمهم قبل الزيارة.'),
       href: tripAdvisorSearchUrl(place),
     },
     ...(place.properties.kind === 'hotel'
-      ? [{ title: 'Booking', text: lang === 'ar' ? 'استكشف الصور والأسعار وملاحظات الضيوف.' : 'Explore rates, photos, and guest notes.', href: bookingSearchUrl(place) }]
+      ? [{ title: 'Booking', text: translate(lang, 'Explore rates, photos, and guest notes.', 'استكشف الصور والأسعار وملاحظات الضيوف.'), href: bookingSearchUrl(place) }]
       : []),
   ];
   return (
@@ -98,7 +101,7 @@ function ReviewPanel({ place, lang }: { place: Place; lang: Lang }) {
         <a key={card.title} href={card.href} target="_blank" rel="noopener noreferrer" className="review-link-card">
           <div>
             <span>{card.title}</span>
-            <h4>{lang === 'ar' ? 'افتح المراجعات' : 'Open reviews'}</h4>
+            <h4>{translate(lang, 'Open reviews', 'افتح المراجعات')}</h4>
             <p>{card.text}</p>
           </div>
           <ExternalLink size={18} />
@@ -111,39 +114,37 @@ function ReviewPanel({ place, lang }: { place: Place; lang: Lang }) {
 function FacilityFields({ place, lang }: { place: Place; lang: Lang }) {
   const p = place.properties;
   if (!p.checkedOn) return null;
-  const l = (en: string, ar: string) => lang === 'ar' ? ar : en;
-  const missing = l('Unavailable', 'غير متاح');
+  const l = (en: string, ar: string) => translate(lang, en, ar);
   const website = urlSafe(p.website ?? null);
   const source = urlSafe(p.sourceUrl);
   const corroboration = urlSafe(p.corroboration ?? null);
   return <dl>
-    <dt>{l('Address', 'العنوان')}</dt><dd dir="auto">{p.address ?? missing}</dd>
-    <dt>{l('Contact', 'التواصل')}</dt><dd dir="auto">{p.contact ?? missing}</dd>
-    <dt>{l('Opening hours', 'ساعات العمل')}</dt><dd dir="auto">{p.hours ?? missing}</dd>
-    <dt>{l('Website', 'الموقع الإلكتروني')}</dt><dd>{website ? <a href={website} target="_blank" rel="noreferrer">{l('Visit website', 'زيارة الموقع')}</a> : missing}</dd>
+    {p.address && <><dt>{l('Address', 'العنوان')}</dt><dd dir="auto">{p.address}</dd></>}
+    {p.contact && <><dt>{l('Contact', 'التواصل')}</dt><dd dir="auto">{p.contact}</dd></>}
+    {website && <><dt>{l('Website', 'الموقع الإلكتروني')}</dt><dd><a href={website} target="_blank" rel="noreferrer">{l('Visit website', 'زيارة الموقع')}</a></dd></>}
     <dt>{l('Position and source', 'الموقع والمصدر')}</dt>
     <dd>{source ? <a href={source} target="_blank" rel="noreferrer">{p.coordinateQuality} · {p.sourceFile}</a> : p.coordinateQuality} · <bdi>{p.checkedOn}</bdi></dd>
     {corroboration && <><dt>{l('Independent source', 'مصدر مستقل')}</dt><dd><a href={corroboration} target="_blank" rel="noreferrer">{l('View source', 'عرض المصدر')}</a></dd></>}
   </dl>;
 }
 
-function SnapshotFields({ place }: { place: Place }) {
+function SnapshotFields({ place, lang }: { place: Place; lang: Lang }) {
   const p = place.properties;
-  const fields: Array<[string, string]> = [
+  const fields: Array<[string, string | null | undefined]> = [
     ['Place Name', p.name],
-    ['Category', safeText(p.category)],
-    ['Activity Type', safeText(p.activityType)],
-    ['Price Range', safeText(p.price)],
-    ['Duration', safeText(p.hours)],
-    ['Contact', safeText(p.contact)],
+    ['Category', p.category],
+    ['Activity Type', p.activityType],
+    ['Price in workbook (billing unit unconfirmed)', p.price],
+    ['Schedule or duration in workbook', p.hours],
+    ['Contact', p.contact],
     ['Coordinates', `${place.geometry.coordinates[1].toFixed(6)}, ${place.geometry.coordinates[0].toFixed(6)}`],
     ['Reference ID', safeText(p.sourceId || p.uid)],
   ];
   return (
     <div className="field-table compact-fields">
-      {fields.map(([key, value]) => (
+      {fields.filter(([, value]) => hasPlaceValue(value)).map(([key, value]) => (
         <div key={key}>
-          <span>{key}</span>
+          <span>{translate(lang, key)}</span>
           <strong dir="auto">{value}</strong>
         </div>
       ))}
@@ -165,11 +166,11 @@ function PlaceCard({ place, lang, open }: { place: Place; lang: Lang; open: (p: 
         <span className="record-group">{groupLabels[lang][p.group]}</span>
         <h3 dir="auto">{displayName(place, lang)}</h3>
         <p className="record-description" dir="auto">
-          {safeText(p.description || p.activityType || p.category, lang === 'ar' ? 'وجهة تستحق الاكتشاف.' : 'A destination worth exploring.')}
+          {safeText(p.description || p.activityType || p.category, translate(lang, 'A destination worth exploring.', 'وجهة تستحق الاكتشاف.'))}
         </p>
         <small dir="ltr">{locationCoords(place)}</small>
         <div className="record-card-bottom">
-          <span>{p.checkedOn ? groupLabels[lang][p.group] : p.kind === 'hotel' ? 'Stay' : 'Experience'}</span>
+          <span>{p.checkedOn ? groupLabels[lang][p.group] : translate(lang, p.kind === 'hotel' ? 'Stay' : 'Experience')}</span>
           <ArrowUpLeft size={17} />
         </div>
       </div>
@@ -180,7 +181,7 @@ function PlaceCard({ place, lang, open }: { place: Place; lang: Lang; open: (p: 
 
 export function Explorer({ lang, active, landingPlace }: { lang: Lang; active: boolean; landingPlace?: string }) {
   const ar = lang === 'ar';
-  const l = (en: string, arabic: string) => ar ? arabic : en;
+  const l = (en: string, arabic: string) => translate(lang, en, arabic);
   const [search, setSearch] = useState('');
   const [group, setGroup] = useState<GroupFilter>('all');
   const [verified, setVerified] = useState(false);
@@ -245,7 +246,7 @@ export function Explorer({ lang, active, landingPlace }: { lang: Lang; active: b
   useEffect(() => { if (pickMode) setSheetOpen(false); }, [pickMode]);
 
   return <main className="atlas-workspace" data-sheet={sheetOpen && !pickMode ? 'open' : 'closed'}>
-    <h1 className="atlas-heading" tabIndex={-1}><Compass size={22} /><BrandLockup /><span className="lc-sr">{l('Atlas', 'الأطلس')}</span></h1>
+    <h1 className="atlas-heading" tabIndex={-1}><Compass size={22} /><BrandLockup lang={lang} /><span className="lc-sr">{l('Atlas', 'الأطلس')}</span></h1>
     <MapExplorer lang={lang} active={active} sheet={sheet} sheetOpen={sheetOpen && !pickMode} directory={!nearby}
       showDirectLine={nearby && !!mapSelection}
       roadPath={route?.metrics?.path}
@@ -293,23 +294,14 @@ export function Explorer({ lang, active, landingPlace }: { lang: Lang; active: b
             <div className="atlas-detail-body">
               {tab === 'overview' ? <>
                 <p dir="auto">{safeText(selected.properties.description, l('A place in the Safaga study area.', 'مكان ضمن نطاق دراسة سفاجا.'))}</p>
-                <dl>
-                  <dt>{l('Category', 'التصنيف')}</dt><dd dir="auto">{safeText(selected.properties.category)}</dd>
-                  {!selected.properties.checkedOn && <>
-                    <dt>{l('Activity', 'النشاط')}</dt><dd dir="auto">{safeText(selected.properties.activityType)}</dd>
-                    <dt>{l('Price', 'السعر')}</dt><dd dir="auto">{safeText(selected.properties.price)}</dd>
-                    <dt>{l('Duration', 'المدة')}</dt><dd dir="auto">{safeText(selected.properties.hours)}</dd>
-                  </>}
-                  <dt>{l('Coordinates', 'الإحداثيات')}</dt><dd dir="ltr">{locationCoords(selected)}</dd>
-                </dl>
+                <PlaceFacts place={selected} lang={lang} />
                 <FacilityFields place={selected} lang={lang} />
                 <CoordinateEvidence uid={selected.properties.uid} lang={lang} />
-                <PriceOffers uidPrices={publishedPrices[selected.properties.uid]} lang={lang} />
                 {peers.length > 1 && <div className="shared-small">
                   <b>{l('Places at the same coordinates', 'أماكن عند الإحداثيات نفسها')} · {peers.length}</b>
                   {peers.map(place => <button key={place.properties.uid} onClick={() => select(place)} type="button">{displayName(place, lang)}</button>)}
                 </div>}
-              </> : tab === 'snapshot' ? <SnapshotFields place={selected} /> : <ReviewPanel place={selected} lang={lang} />}
+              </> : tab === 'snapshot' ? <SnapshotFields place={selected} lang={lang} /> : <ReviewPanel place={selected} lang={lang} />}
             </div>
             <div className="atlas-detail-actions">
               <button onClick={() => {
@@ -342,56 +334,44 @@ function PlaceProfile({ lang, place }: { lang: Lang; place: Place }) {
 
   return (
     <main className="container inner-page place-page">
-      <nav className="breadcrumbs"><a href="#/explorer">{lang === 'ar' ? 'الخريطة' : 'Map'}</a><ArrowUpLeft size={14} />{displayName(place, lang)}</nav>
+      <nav className="breadcrumbs"><a href="#/explorer">{translate(lang, 'Map', 'الخريطة')}</a><ArrowUpLeft size={14} />{displayName(place, lang)}</nav>
       <section className="place-heading polished-heading">
         <div>
-          <span className="eyebrow">{groupLabels[lang][p.group]} / SAFAGA</span>
+          <span className="eyebrow">{groupLabels[lang][p.group]} {translate(lang, "/ SAFAGA")}</span>
           <h1 dir="auto">{displayName(place, lang)}</h1>
-          <p dir="auto">{safeText(p.description, lang === 'ar' ? 'مكان ضمن نطاق دراسة سفاجا.' : 'A place in the Safaga study area.')}</p>
+          <p dir="auto">{safeText(p.description, translate(lang, 'A place in the Safaga study area.', 'مكان ضمن نطاق دراسة سفاجا.'))}</p>
         </div>
         <div className="place-ctas">
-          {!isMedicalFacility(place) && <a href={googleMapsDirectionsUrl(place)} target="_blank" rel="noopener noreferrer" className="button primary"><Navigation size={17} />{lang === 'ar' ? 'الاتجاهات' : 'Directions'}</a>}
+          {!isMedicalFacility(place) && <a href={googleMapsDirectionsUrl(place)} target="_blank" rel="noopener noreferrer" className="button primary"><Navigation size={17} />{translate(lang, 'Directions', 'الاتجاهات')}</a>}
           <a href={googleMapsPlaceUrl(place)} target="_blank" rel="noopener noreferrer" className="button outline"><MapPin size={17} />Google Maps</a>
-          {!p.checkedOn && <a href={googleReviewSearchUrl(place)} target="_blank" rel="noopener noreferrer" className="button outline"><Star size={17} />Reviews</a>}
-          {!p.checkedOn && <a href={plannerHref(place)} className="button outline"><Hotel size={17}/>{p.kind === 'hotel' ? 'Plan Activities' : 'Find Nearby Hotels'}</a>}
+          {!p.checkedOn && <a href={googleReviewSearchUrl(place)} target="_blank" rel="noopener noreferrer" className="button outline"><Star size={17} />{translate(lang, "Reviews")}</a>}
+          {!p.checkedOn && <a href={plannerHref(place)} className="button outline"><Hotel size={17}/>{translate(lang, p.kind === 'hotel' ? 'Plan Activities' : 'Find Nearby Hotels')}</a>}
         </div>
       </section>
 
       <div className="profile-layout">
         <div className="profile-main">
           <section className="profile-card">
-            <SectionHead kicker="PLACE SNAPSHOT" title={lang === 'ar' ? 'معلومات سريعة' : 'Quick facts'} />
+            <SectionHead kicker={translate(lang, "PLACE SNAPSHOT")} title={translate(lang, 'Quick facts', 'معلومات سريعة')} />
             <MedicalNotice place={place} lang={lang} />
-            <div className="quick-facts">
-              {[
-                ['Category', safeText(p.category)],
-                ['Activity Type', safeText(p.activityType)],
-                ['Price Range', safeText(p.price)],
-                ['Duration', safeText(p.hours)],
-                ['Contact', safeText(p.contact)],
-                ['Coordinates', locationCoords(place)],
-              ].filter(([key]) => !p.checkedOn || key === 'Category' || key === 'Coordinates').map(([key, value]) => (
-                <div key={key}><small>{key}</small><strong dir="auto">{value}</strong></div>
-              ))}
-            </div>
+            <PlaceFacts place={place} lang={lang} />
             <FacilityFields place={place} lang={lang} />
             <CoordinateEvidence uid={p.uid} lang={lang} />
-            <PriceOffers uidPrices={publishedPrices[p.uid]} lang={lang} />
           </section>
 
           <section className="profile-card">
-            <SectionHead kicker={mediaForPlace(p.uid).length ? "PLACE PHOTOS" : "LOCATION VIEW"} title={mediaForPlace(p.uid).length ? (lang === 'ar' ? 'صور مرتبطة بالمكان' : 'Place photographs') : (lang === 'ar' ? 'استكشف موقع المكان' : 'Explore this location')} />
+            <SectionHead kicker={mediaForPlace(p.uid).length ? "PLACE PHOTOS" : "LOCATION VIEW"} title={mediaForPlace(p.uid).length ? (translate(lang, 'Place photographs', 'صور مرتبطة بالمكان')) : (translate(lang, 'Explore this location', 'استكشف موقع المكان'))} />
             <PlaceGallery place={place} lang={lang} limit={6} />
           </section>
 
           {!p.checkedOn && <section className="profile-card">
-            <SectionHead kicker="REVIEWS / TRAVEL PLATFORMS" title={lang === 'ar' ? 'روابط المراجعات والمنصات' : 'Review and travel platform links'} />
+            <SectionHead kicker={translate(lang, "REVIEWS / TRAVEL PLATFORMS")} title={translate(lang, 'Review and travel platform links', 'روابط المراجعات والمنصات')} />
             <ReviewPanel place={place} lang={lang} />
           </section>}
 
           {siblings.length > 1 ? (
             <section className="profile-card">
-              <SectionHead kicker="NEARBY CLUSTER" title={lang === 'ar' ? 'أماكن ضمن نفس Cluster المكاني' : 'Places in the same coordinate cluster'} />
+              <SectionHead kicker={translate(lang, "NEARBY CLUSTER")} title={translate(lang, 'Places in the same coordinate cluster', 'أماكن ضمن نفس Cluster المكاني')} />
               <div className="related-links">
                 {siblings.map((item) => (
                   <button onClick={() => open(item)} key={item.properties.uid} type="button">
@@ -404,12 +384,12 @@ function PlaceProfile({ lang, place }: { lang: Lang; place: Place }) {
           ) : null}
 
           <section className="profile-card">
-            <SectionHead kicker="NEARBY PLACES" title={lang === 'ar' ? 'أماكن قريبة داخل منطقة سفاجا' : 'Nearby places within Safaga'} />
+            <SectionHead kicker={translate(lang, "NEARBY PLACES")} title={translate(lang, 'Nearby places within Safaga', 'أماكن قريبة داخل منطقة سفاجا')} />
             <div className="related-grid equal-related-grid">
               {nearby.map((item) => (
                 <div key={item.item.properties.uid} className="related-grid-item">
                   <PlaceCard place={item.item} lang={lang} open={open} />
-                  <small>{item.km.toFixed(2)} km / Straight-line</small>
+                  <small>{item.km.toFixed(2)} {translate(lang, "km / Straight-line")}</small>
                 </div>
               ))}
             </div>
@@ -418,13 +398,13 @@ function PlaceProfile({ lang, place }: { lang: Lang; place: Place }) {
 
         <aside className="profile-sidebar">
           {!p.checkedOn && <section className="profile-card">
-            <SectionHead kicker="PLACE SNAPSHOT" title={lang === 'ar' ? 'بطاقة مختصرة' : 'Compact snapshot'} />
-            <SnapshotFields place={place} />
+            <SectionHead kicker={translate(lang, "PLACE SNAPSHOT")} title={translate(lang, 'Original workbook record', 'سجل الملف الأصلي')} />
+            <SnapshotFields place={place} lang={lang} />
           </section>}
           <section className="profile-card source-card">
             <Compass size={20} />
             <span>{safeText(p.sourceId || p.uid)} · {groupLabels[lang][p.group]}</span>
-            {source ? <a href={source} target="_blank" rel="noopener noreferrer">Open source link <ExternalLink size={16} /></a> : <p>Explore through map, profile, and travel platforms.</p>}
+            {source ? <a href={source} target="_blank" rel="noopener noreferrer">{translate(lang, "Open source link")} <ExternalLink size={16} /></a> : <p>{translate(lang, "Explore through map, profile, and travel platforms.")}</p>}
           </section>
         </aside>
       </div>
@@ -436,5 +416,5 @@ function PlaceProfile({ lang, place }: { lang: Lang; place: Place }) {
 export function PlaceRoute({ lang, uid }: { lang: Lang; uid: string }) {
   const place = sourceByUid.get(uid);
   return place ? <PlaceProfile lang={lang} place={place} />
-    : <main className="container inner-page"><h1>{lang === 'ar' ? 'المكان غير موجود' : 'Place not found'}</h1></main>;
+    : <main className="container inner-page"><h1>{translate(lang, 'Place not found', 'المكان غير موجود')}</h1></main>;
 }

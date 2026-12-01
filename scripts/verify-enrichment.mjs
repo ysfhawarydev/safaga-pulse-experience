@@ -18,7 +18,9 @@ const osm = read('src/data/safaga-facilities.json');
 const local = read('src/data/local-facilities.json');
 const corrections = read('src/data/coordinate-corrections.json');
 const images = read('src/data/venue-images.json');
-const fixtures = [...osm, ...local];
+const placeDetails = read('src/data/place-details.json');
+const restStops = read('src/data/rest-stops.json');
+const fixtures = [...osm, ...local, ...restStops];
 const catalog = normalizePlaces([...originals.map(applyCoordinateCorrection), ...fixtures.map(facilityPlace)]);
 const byUid = new Map(catalog.map(place => [place.uid, place]));
 const date = /^20\d\d-\d\d-\d\d$/;
@@ -58,11 +60,32 @@ test('corrections preserve original coordinates and provide separate evidence', 
   }
 });
 
+test('researched facts are attached to known places and retain bilingual source attribution', () => {
+  const sourcedFields = new Set(['category', 'activity', 'price', 'duration', 'hours', 'locationNote']);
+  for (const [uid, details] of Object.entries(placeDetails)) {
+    assert.ok(byUid.has(uid), uid);
+    assert.ok(Object.keys(details).length, uid);
+    for (const [key, field] of Object.entries(details)) {
+      if (key === 'booking') {
+        https(field);
+        continue;
+      }
+      assert.ok(sourcedFields.has(key), `${uid}: ${key}`);
+      assert.ok(field.en.trim() && field.ar.trim(), `${uid}: ${key}`);
+      https(field.source);
+    }
+  }
+  assert.match(placeDetails['activity-013'].duration.en, /60 minutes/);
+  assert.deepEqual(applyCoordinateCorrection(
+    originals.find(place => place.properties.uid === 'activity-013'),
+  ).geometry.coordinates, [33.8521691, 26.9909985]);
+});
+
 test('additional facilities have in-bounds distinct identities and category provenance', () => {
   const categories = {
     hospital: ['hospital'], clinic: ['clinic', 'hyperbaric clinic'], pharmacy: ['pharmacy'],
     restaurant: ['restaurant', 'cafe'], transport: ['ferry_terminal', 'bus_station', 'marina'],
-    fuel: ['fuel'], service: ['police'],
+    fuel: ['fuel'], service: ['police'], rest: ['roadside rest stop'],
   };
   for (const source of fixtures) {
     const place = byUid.get(source.uid);
@@ -180,4 +203,19 @@ test('facilities and both dedicated workflows use their respective candidates an
     destinations: [{ uid: 'activity-047', point: byUid.get('activity-047').point }],
   });
   assert.equal(offshore.outcomes[0].metrics, null);
+});
+
+test('rest stops are selectable and have actual road routes from Safaga', () => {
+  const graph = new RoadNetwork(JSON.parse(gunzipSync(readFileSync('src/gis/roads/safaga.json.gz'))));
+  const origin = { lat: 26.7692, lng: 33.9367 };
+  const scoped = candidates(catalog, { method: 'manual', point: origin }, 'rest', { kind: 'radius', meters: 60000 });
+  assert.deepEqual(new Set(scoped.map(row => row.place.uid)), new Set(restStops.map(stop => stop.uid)));
+  for (const { place } of scoped) {
+    const result = graph.measure({
+      id: 1, origin, objective: 'shortest-distance', purpose: 'selected',
+      destinations: [{ uid: place.uid, point: place.point }],
+    });
+    assert.ok(result.outcomes[0]?.metrics?.meters > 0, place.uid);
+    assert.equal(result.path?.uid, place.uid);
+  }
 });

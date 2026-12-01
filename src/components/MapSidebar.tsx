@@ -1,3 +1,4 @@
+import { translate } from '../locales';
 import { Compass, Hotel, MapPin, Search, Ship, Sparkles, TreePine, Waves, Wind, X } from 'lucide-react';
 import type { Group, GroupFilter, Lang, Place } from '../types';
 import { groupLabels, t } from '../lib/i18n';
@@ -35,17 +36,17 @@ export function MapSidebar({ lang, allPlaces, visible, selected, search, group, 
   const hasFilters = Boolean(search || group !== 'all' || verified || priced);
 
   return (
-    <aside className="atlas-sidebar" aria-label={ar ? 'لوحة استكشاف الأماكن' : 'Map place explorer'}>
+    <aside className="atlas-sidebar" aria-label={translate(lang, 'Map place explorer', 'لوحة استكشاف الأماكن')}>
       <div className="atlas-sidebar-scroll">
         <div className="atlas-sidebar-search">
           <Search size={18} aria-hidden="true" />
-          <input aria-label={ar ? 'بحث عن مكان' : 'Search places'} value={search} onChange={(event) => onSearch(event.target.value)} placeholder={ui.search} />
-          {search && <button type="button" aria-label={ar ? 'مسح البحث' : 'Clear search'} onClick={() => onSearch('')}><X size={15}/></button>}
+          <input aria-label={translate(lang, 'Search places', 'بحث عن مكان')} value={search} onChange={(event) => onSearch(event.target.value)} placeholder={ui.search} />
+          {search && <button type="button" aria-label={translate(lang, 'Clear search', 'مسح البحث')} onClick={() => onSearch('')}><X size={15}/></button>}
         </div>
         <details className="atlas-directory-filters">
-          <summary>{ar ? 'تصفية الدليل' : 'Directory filters'}{hasFilters ? ' •' : ''}</summary>
+          <summary>{translate(lang, 'Directory filters', 'تصفية الدليل')}{hasFilters ? ' •' : ''}</summary>
         <div className="atlas-category-grid" role="group" aria-label={ui.category}>
-          <button type="button" className={group === 'all' ? 'active' : ''} aria-pressed={group === 'all'} onClick={() => onGroup('all')}><Compass size={17}/><span>{ar ? 'الكل' : 'All'}</span><b>{countFor('all')}</b></button>
+          <button type="button" className={group === 'all' ? 'active' : ''} aria-pressed={group === 'all'} onClick={() => onGroup('all')}><Compass size={17}/><span>{translate(lang, 'All', 'الكل')}</span><b>{countFor('all')}</b></button>
           {[...new Set([...groups, ...allPlaces.map(place => place.properties.group)])].map(item => {
             const Icon = groupIcon[item];
             return <button type="button" key={item} className={group === item ? 'active' : ''} aria-pressed={group === item} onClick={() => onGroup(item)}>{Icon ? <Icon size={17}/> : <CategorySymbol category={markerCategory({ group: item, kind: item })} />}<span>{groupLabels[lang][item]}</span><b>{countFor(item)}</b></button>;
@@ -56,7 +57,7 @@ export function MapSidebar({ lang, allPlaces, visible, selected, search, group, 
           <label><input type="checkbox" checked={priced} onChange={(event) => onPriced(event.target.checked)}/><span>{ui.priced}</span></label>
         </div>
         </details>
-        <div className="atlas-sidebar-result-head"><div><span>{ar ? 'نتائج البحث' : 'Visible places'}</span><strong>{visible.length} <small>/ {allPlaces.length}</small></strong></div><div className="atlas-sidebar-action-row"><button type="button" onClick={onFit}>{ar ? 'إظهار الكل' : 'Fit map'}</button>{hasFilters && <button type="button" onClick={reset}>{ar ? 'إعادة ضبط' : 'Reset'}</button>}</div></div>
+        <div className="atlas-sidebar-result-head"><div><span>{translate(lang, 'Visible places', 'نتائج البحث')}</span><strong>{visible.length} <small>/ {allPlaces.length}</small></strong></div><div className="atlas-sidebar-action-row"><button type="button" onClick={onFit}>{translate(lang, 'Fit map', 'إظهار الكل')}</button>{hasFilters && <button type="button" onClick={reset}>{translate(lang, 'Reset', 'إعادة ضبط')}</button>}</div></div>
         <div className="atlas-place-list">
           {visible.length ? visible.map((place) => {
             const category = markerCategory(place.properties);
@@ -66,7 +67,7 @@ export function MapSidebar({ lang, allPlaces, visible, selected, search, group, 
               <span className="atlas-place-name"><strong dir="auto">{displayName(place, lang)}</strong><small>{categoryLabel(category, lang)} · {place.properties.sourceId || 'Safaga'}</small></span>
               <MapPin size={16} className="atlas-place-pin"/>
             </button>;
-          }) : <div className="atlas-sidebar-empty"><Search size={24}/><p>{ar ? 'جرّب بحثًا أو تصنيفًا آخر.' : 'Try a different search or category.'}</p><button type="button" onClick={reset}>{ar ? 'عرض كل الأماكن' : 'Show all places'}</button></div>}
+          }) : <div className="atlas-sidebar-empty"><Search size={24}/><p>{translate(lang, 'Try a different search or category.', 'جرّب بحثًا أو تصنيفًا آخر.')}</p><button type="button" onClick={reset}>{translate(lang, 'Show all places', 'عرض كل الأماكن')}</button></div>}
         </div>
       </div>
     </aside>

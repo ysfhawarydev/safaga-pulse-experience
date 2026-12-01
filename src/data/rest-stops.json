@@ -1,0 +1,50 @@
+[
+  {
+    "uid": "rest-qased-karim",
+    "group": "rest",
+    "subcategory": "roadside rest stop",
+    "name": "استراحة قاصد كريم",
+    "nameAr": "استراحة قاصد كريم",
+    "nameEn": "Qased Karim Rest Stop",
+    "point": [
+      33.9213129,
+      26.7720065
+    ],
+    "accuracy": "Google Maps listing point",
+    "source": "https://www.google.com/maps/place?q=place_id:ChIJk7r6wUFzTRQRqCLy9umsnZ0",
+    "checkedOn": "2026-11-30",
+    "address": "طريق الغردقة–قنا، سفاجا"
+  },
+  {
+    "uid": "osm-node-2551336812",
+    "group": "rest",
+    "subcategory": "roadside rest stop",
+    "name": "استراحة طريق سفاجا–قنا",
+    "nameAr": "استراحة طريق سفاجا–قنا",
+    "nameEn": "Safaga–Qena Road Rest Area",
+    "point": [
+      33.7460201,
+      26.6874092
+    ],
+    "accuracy": "OpenStreetMap mapped point",
+    "source": "https://www.openstreetmap.org/node/2551336812",
+    "checkedOn": "2026-11-30",
+    "address": "طريق سفاجا–قنا"
+  },
+  {
+    "uid": "rest-rast4",
+    "group": "rest",
+    "subcategory": "roadside rest stop",
+    "name": "رست ٤",
+    "nameAr": "رست ٤",
+    "nameEn": "Rast 4 Rest Stop",
+    "point": [
+      33.6014277,
+      26.7023413
+    ],
+    "accuracy": "Google Maps listing point",
+    "source": "https://www.google.com/maps/place?q=place_id:ChIJC6I6ueW7TRQRqZ1JncojfeQ",
+    "checkedOn": "2026-11-30",
+    "address": "طريق الغردقة–قنا، سفاجا"
+  }
+]

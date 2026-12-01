@@ -1,3 +1,4 @@
+import type { BaseLang } from '../locales';
 import type { Group, Lang, Place, PlaceProperties } from '../types';
 import { spotlightFor } from '../data/publicSpotlights.ts';
 import { mediaForPlace, type MediaAsset } from '../lib/media.ts';
@@ -29,7 +30,7 @@ export interface PublishedPrice extends CostBasis {
   max: number;
   source: string;
   date: string;
-  terms: Record<Lang, string>;
+  terms: Record<BaseLang, string>;
 }
 export const publishedPrices: Readonly<Partial<Record<string, readonly PublishedPrice[]>>> = prices as Record<string, PublishedPrice[]>;
 export const nightlyUSD: CostBasis = { currency: 'USD', unit: 'night', service: 'accommodation' };
